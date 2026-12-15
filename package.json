@@ -1,0 +1,29 @@
+{
+  "name": "blademania",
+  "version": "0.1.0",
+  "description": "BladeMania \u2014 idle blade-forging game: metallurgy & cutting physics engine with a test-grounds playground.",
+  "main": "dist/engine/index.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "tsc -p . && node --test test/*.test.mjs",
+    "sim": "tsc -p . && node scripts/calibrate.mjs",
+    "playground": "node scripts/build-playground.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CoziBoyB/blademania.git"
+  },
+  "license": "UNLICENSED", "private": true,
+  "bugs": {
+    "url": "https://github.com/CoziBoyB/blademania/issues"
+  },
+  "homepage": "https://github.com/CoziBoyB/blademania#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "type": "module",
+  "types": "dist/engine/index.d.ts"
+}

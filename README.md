@@ -1,0 +1,81 @@
+# BladeMania
+
+An idle blade-forging game built on a real metallurgy and cutting physics engine.
+
+Pick **any** steels and metals, in any combination, and forge them into a blade. The engine works out what happens from chemistry and process history: carbides, hardening, tempering, grain growth, forge welds, quench cracks, and how the edge wears. Then the **Test Grounds** put the blade through rope, wood, bone, metal, flex and corrosion tests. Mistakes made at the forge stay **hidden** until a test exposes them.
+
+- `src/engine/`: the physics engine (TypeScript, zero runtime dependencies, deterministic, seedable)
+- `playground/index.html`: a self-contained, playable forge and test-grounds page that runs the engine in the browser
+- `docs/RESEARCH.md`: the research report the engine is built on (steels, Damascus, heat treatment, cutting science), with every value tagged cited, derived, unverified or game-balance
+- `docs/PHYSICS.md`: every model and formula the engine uses, and how each was calibrated
+
+## Quick start
+
+```bash
+npm install
+npm test                 # builds + runs the test suite (includes a 120-combination fuzz test)
+npm run sim              # prints textbook properties for ~36 steels
+npm run playground       # rebuilds playground/index.html
+node scripts/scenario.mjs   # good vs sloppy forging, run through the test grounds
+```
+
+## Using the engine
+
+```ts
+import * as E from "./dist/engine/index.js";
+
+let b = E.createBillet({
+  construction: "pattern-welded",
+  body: [{ materialId: "1084", weight: 1 }, { materialId: "15n20", weight: 1 }],
+  bladeTypeId: "bowie", seed: "my-seed", skill: 0.7,
+});
+b = E.prepBillet(b, { cleanliness: 0.9, atmosphere: "flux" });
+b = E.forgeWeld(b, { tempC: 1270, seconds: 40, pressure: 0.8 });
+b = E.restack(b, { pieces: 4, times: 3, tempC: 1260, seconds: 30, pressure: 0.8 });
+b = E.manipulatePattern(b, { kind: "twist", tempC: 1150 });
+b = E.forgeToShape(b, { forgedEdgeMm: 1.5, tempC: 1100, finishTempC: 870, heats: 6 });
+b = E.normalize(b, { tempC: 870, cycles: 1, refineCycles: 2 });
+b = E.roughGrind(b, { removalMm: 0.5, behindEdgeMm: 1.2, symmetry: 0.9, plungeRadiusMm: 3 });
+b = E.austenitize(b, { tempC: 815, soakS: 300, atmosphere: "foil" });
+b = E.quench(b, { medium: "fast-oil", agitation: 0.5, straightEntry: 0.95 });
+b = E.temper(b, { tempC: 200, hours: 2, cycles: 2 });
+b = E.finalGrind(b, { behindEdgeMm: 0.4, edgeAngle: 36, coolant: "wet", aggression: 0.4 });
+b = E.applyFinish(b, { etchant: "ferric-chloride", etchDepth: 0.7 });
+b = E.sharpen(b, { grit: 3000, strop: true, consistency: 0.85 });
+
+b.log;                 // what the smith did (never what went wrong)
+E.appraise(b);         // bench estimate: textbook ranges, blind to hidden defects
+
+const s = E.startSession(b);         // Test Grounds
+const r = E.runTest(s, "rope");      // events, verdict, score, newly revealed defects
+E.revealedDefects(s);
+```
+
+Every step is a pure function: blade in, new blade out. Steps can be skipped or run in any order, and the physics deals with it. Quenching without austenitising does nothing; forging after heat treatment wipes it; skipping the temper leaves glass-brittle martensite.
+
+### Any combination of materials
+
+Materials are defined only by chemistry (wt%) plus a few physical constants, and every behaviour is derived from that. `E.customAlloy(id, name, composition)` adds a new alloy, and it immediately works everywhere: heat treatment, welding, testing. Joining rules (`E.analyzeJoin`) reason from base metal, melting points, oxide chemistry and known intermetallic systems, so even absurd pairings (titanium in a steel billet, copper at welding heat, zirconia in a Damascus stack) get physically sensible results.
+
+### Hidden defects
+
+Forge steps can plant defects: incomplete welds, inclusions, cold shuts, forging cracks, burnt steel, decarb, quench cracks, warp, soft spots, grinding burns, stress risers, intermetallics, liquid-metal embrittlement, cladding at the edge, and twist tears. When a session starts, the Test Grounds also diagnose process-state problems: never hardened, incomplete hardening, untempered, under-tempered, temper embrittlement, over-tempered, retained austenite, over-austenitised and coarse grain. All of these start `revealed: false`. They are revealed only when a test event they caused happens: a chip reveals untempered martensite, a snap at the ricasso reveals the sharp plunge line, rust bleeding from the pattern reveals unwelded layers. `teardown` reveals everything but destroys the blade.
+
+### For the idle loop
+
+`recipes.ts` turns a whole forging run into data (`Recipe`), and `runRecipe(recipe, { seed, skill })` replays it. An idle smith replays recipes on a timer, and quality emerges from the physics plus the smith's skill and luck. Higher skill narrows randomness (crack odds, soft spots, weld scatter) and tightens the bench-appraisal ranges.
+
+## Engine map
+
+| File | What it does |
+|---|---|
+| `materials.ts` | 82 materials (carbon, Japanese, stainless, tool, PM super steels, irons, wootz, meteorite, nickel, titanium, mokume metals, precious metals, Stellite, zirconia, obsidian); derived density, solidus, burn point, E, CTE, forging window |
+| `metallurgy.ts` | carbide partitioning, critical temperatures, Ms, martensite hardness, hardenability (Grossmann DI) and pearlite-nose quench model, grain growth, Hollomon–Jaffe tempering with secondary hardening, toughness, corrosion (PREN), KSN edge-retention regression, carbon diffusion |
+| `joining.ts` | weld/diffusion-bond windows, inert-atmosphere needs, intermetallics, liquid-phase attack, bond-quality model |
+| `patterns.ts` | 16 patterns (ladder, raindrop, twist, W's, feather, mosaic, mokume…), layer math, etch contrast (Ni bright / Mn dark), temper colours, titanium anodising |
+| `forge.ts` | the 16 process steps and hidden-defect generation |
+| `properties.ts` | true blade properties (edge/spine HRC, toughness, K_IC, TCC, corrosion, sharpness, mass, flaws), chemistry-derived heat-treat recommendations, bench appraisal |
+| `targets.ts` | 24 targets and 29 tests (CATRA, rope, tatami, bone, nails, armour, ABS flex, brass rod, salt soak, teardown) |
+| `testgrounds.ts` | energy-balance cutting, power-law blunting, edge rolling vs chipping, beam bending, set and fracture mechanics, defect reveal |
+| `blades.ts` | 35 blade types (kitchen, field, fighting knives, swords, axes, polearms) with geometry and swing speed |
+| `recipes.ts` | data-driven recipes for idle automation |

@@ -8,6 +8,7 @@ Pick **any** steels and metals, in any combination, and forge them into a blade.
 - `playground/index.html`: a self-contained, playable forge and test-grounds page that runs the engine in the browser
 - `docs/RESEARCH.md`: the research report the engine is built on (steels, Damascus, heat treatment, cutting science), with every value tagged cited, derived, unverified or game-balance
 - `docs/PHYSICS.md`: every model and formula the engine uses, and how each was calibrated
+- `app/` + `android/`: the rendered, touch-controlled mobile game and its APK wrapper (see below)
 
 ## Quick start
 
@@ -18,6 +19,37 @@ npm run sim              # prints textbook properties for ~36 steels
 npm run playground       # rebuilds playground/index.html
 node scripts/scenario.mjs   # good vs sloppy forging, run through the test grounds
 ```
+
+## Mobile app (Android)
+
+`app/` is a touch-first game that runs on the engine, and `android/` wraps it as an offline APK (a WebView with no network permission).
+
+- **Rendered, not drawn**: three.js physically based rendering under real HDR lighting (Poly Haven workshop, studio and warehouse HDRIs, CC0, via `pmndrs/assets`).
+  - The blade is a mesh built from its own geometry: profile per blade type, distal taper, the grind type actually chosen, the bevel from the real edge angle, and fullers.
+  - The steel surface is the engine's pattern and etch, with anisotropic polish, so you can see the hamon and the wootz banding.
+  - The handles and cord use scanned PBR wood and fabric from `KhronosGroup/glTF-Sample-Assets` (CC BY 4.0).
+  - Heat glow is real blackbody colour (Planck → CIE 1931), with bloom.
+- **Touch**:
+  - Drag to turn the blade, pinch to zoom, double-tap to re-frame.
+  - Swipe between forging steps, with big sliders whose thumbs glow at the heat they set.
+  - Bottom-sheet material pickers with search and family filters, plus haptics.
+- **Hammer it yourself**: hold to heat the bar in the fire, pull it out and tap to strike while it cools (radiation + convection, with the Curie bump). Every heat you take, including how hot it got and how cold you struck it, is fed to `forgeToShape`.
+- **Dunk it yourself**: drag the blade into the tank. Tilt on entry becomes `straightEntry` and swirling becomes agitation. A live cooling-curve chart shows the vapour, boiling and convection stages against the steel's nose and Ms.
+- **Combo Lab**:
+  - Analyses any 1–4 material stack: weld window across every interface, carbon migration, expansion-mismatch stress, intermetallics, liquid phases and etch contrast.
+  - Gives a procedural name and rarity, and a textbook prediction.
+  - Up to 1.84 million stacks from the stock materials, and every alloy you smelt or invent adds more.
+- **Crucible**: melt anything together. Carbon burns, zinc boils off, Al/Ti/Si/Mn slag out before iron (Ellingham order), charcoal and graphite carburise toward Fe–C saturation, and slag that didn't float out stays **hidden** in the ingot until a test finds it.
+- **Test Grounds**: animated chops, slices, flexes, pries, spine whacks, soaks and teardowns, with sparks and dust. Chips appear in the mesh, blades bend and snap, and rust is painted on.
+
+```bash
+node app/build.mjs                    # → app/dist/index.html (one self-contained file; open it in Chrome)
+ANDROID_SDK=~/Android/Sdk tools/build-apk.sh   # → BladeMania.apk (needs platforms;android-34 + build-tools;34.0.0 and a JDK)
+```
+
+The APK build uses no Gradle: aapt2 → javac → d8 → zipalign → apksigner. On first run it creates a local signing key in `build/`. Keep that key if you want later builds to install over earlier ones.
+
+Credits: game-icons.net icons (CC BY 3.0: Lorc, Delapouite and contributors), the Barlow typeface (OFL), three.js (MIT), Poly Haven HDRIs (CC0), Khronos glTF sample textures (CC BY 4.0, Wayfair). Licences are listed in-game under Book → Settings.
 
 ## Using the engine
 

@@ -448,6 +448,16 @@ function makeVerdict(test: TestDef, reps: number, through: number, b0: number, b
       const pass = !s.destroyed;
       return { text: pass ? "PASSED the 90° bend." : "FAILED the bend.", score: pass ? 100 : 0 };
     }
+    case "pry": case "spine-whack": {
+      // Pass = every load came back true. A permanent set costs; a break already scored 0 above.
+      const ok = events.filter((e) => e.type === "flex-ok").length;
+      const sets = events.filter((e) => e.type === "set").length;
+      const what = test.mode === "pry" ? "lever" : "blow";
+      return {
+        text: ok === reps ? `PASSED — took every ${what} and came back true.` : sets ? `Took a permanent ${s.setDeg.toFixed(1)}° set.` : `Survived ${ok}/${reps}.`,
+        score: Math.round(clamp((ok / Math.max(1, reps)) * 100 - (sets ? 25 : 0), 0, 100)),
+      };
+    }
     case "shave": {
       const ok = events.filter((e) => e.type === "shave").length;
       return { text: ok === reps ? "Shaves." : ok ? "Shaves patchily." : "Won't shave.", score: Math.round((ok / reps) * 100) };

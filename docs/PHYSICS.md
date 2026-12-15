@@ -102,9 +102,82 @@ At 30° the engine gives 1084 ≈ 290 mm, D2 ≈ 420, S90V ≈ 630 and Rex 121 �
   - The 90° flex test imposes a surface strain of t/(2R) with R = 2L/π, so a through-hardened blade snaps and a soft-spine blade passes, as the ABS test intends.
 - **Reveal rules**: each event type reveals only the defect kinds that physically cause it (see `runTest`). Teardown reveals everything.
 
+- **Pry and spine-whack verdicts** (changed): these used to fall through to the cutting verdict ("0/3 clean cuts", score ≈ 45 even when the blade passed). They now score `100 × flex-ok/reps`, minus 25 if any rep took a permanent set (G). A break still scores 0. No physics changed.
+
+## 4. Reactions: smelting and combos (`reactions.ts`)
+
+`smelt(charge, params)` melts **any** charge (any materials, any masses) and returns a new alloy registered through `customAlloy`, so it works everywhere. There are no recipe tables. Each effect is a rule about elements, base metal or melting point.
+
+- **Mass balance**: each element is tracked in kg. The base metal is the largest metallic mass.
+- **Melting range**:
+  - Ferrous: solidus from `solidusC()`, liquidus = solidus + 45 + 30·min(C, 2) (D, Fe–C diagram slope).
+  - Non-ferrous: solidus = 0.97 × the mass-weighted mean of the parts' solidus; liquidus = mean + 0.25 × (highest part solidus − mean) (G).
+  - Below the solidus nothing melts (`material: null`). Between solidus and liquidus the melt is "mushy" and every rate below is scaled by the liquid fraction.
+  - The furnace temperature scatters by `N(0, 25·(1 − skill))` °C (G).
+- **Carburising**: Fe, Ni and Co dissolve carbon up to saturation, Csat(Fe) ≈ 1.3 + 0.00257·T wt% (C, Fe–C liquidus/graphite line); Ni and Co are capped at 2% (U).
+  - Charcoal dissolves at 65% efficiency with τ = 15 min (G).
+  - A graphite crucible closes half the gap to saturation with τ = 90 min (G).
+  - This is the wootz route.
+- **Selective oxidation** in Ellingham order, Al > Ti ≈ Zr > Si > V ≈ Mn > C > Cr > … > Fe (C for the order; G for the rates, per hour at 1550 °C).
+  - Loss = `1 − exp(−k·A·e^{(T−1550)/220}·h)`.
+  - Cover factor A: open = 1, glass flux = 0.32, argon = 0.06, vacuum = 0.015 (G).
+  - Molten glass in the charge floats up and counts as a flux cover.
+  - Ferro-silicon multiplies A by 0.55 and leaves +0.35% Si; aluminium multiplies by 0.35 and leaves +0.06% Al (U, typical deoxidiser residuals).
+  - Oxide mass = 1.45 × the metal lost (D).
+- **Volatiles**:
+  - Zn boils at 907 °C (C) and leaves even under a cover.
+  - Mn, Cu, Ag and Sn evaporate only under vacuum (C trend; G rates).
+  - Argon halves the rate.
+- **Crucible erosion**: clay sheds silicate grit above about 1600 °C, rising smoothly to 1750 °C (U).
+- **Ceramics** never dissolve; they ride along as lumps. Glass that melts floats off as slag.
+- **Slag that stays in the ingot (hidden)**: retained oxide = oxide × (0.06 + 0.5·e^{−min/(18 + 10·skill)}), × 0.55 under glass flux, plus 60% of crucible grit and any lumps (G).
+  - It is stored as `castSlag` (0..1) on the new material and is **never shown**.
+  - When a billet is made from that alloy, `createBillet` plants a hidden `inclusions` defect (stage "smelt") of severity `castSlag·√fraction`, with flaw size 0.2 + 1.5·slag mm. Re-welding does not clear it.
+  - It reveals through chips, snaps and teardown, like any inclusion.
+  - The skimmed slag (kg) **is** shown, because the smith sees it come off the top.
+- **Non-ferrous melts** get rule-of-mixtures density, melting point, E and CTE. Their fixed hardness is the mass-weighted HV × 1.25 for a true alloy (solid-solution strengthening, G).
+- **Log**: actions only ("Fired to 1560 °C under a glass-flux cover…"). The banned-word test covers smelting.
+
+`analyzeCombo(ids)` describes any stack of 1–n materials for the Combo Lab and the Combo Book:
+
+- **Interfaces**: every neighbour pair, plus last against first when there are more than 2 layers (restacking puts every layer next to every neighbour). Each interface goes through `analyzeJoin`.
+- **Weld window**: the intersection of all the pair windows. If it is empty, the method becomes "impossible".
+- **Etch contrast**: spread of `etchTone()` (Ni = 1, Cu/Au = 0.55).
+- **Carbon migration**: spread of carbon between the steels and the equalised mean (§2).
+- **Interface stress**: σ = E·ΔCTE·ΔT/(1 − ν)/2, with ΔT from the weld heat down to 25 °C and ν = 0.3 (D, bimetal mismatch).
+  - Delamination risk = smoothstep(0.35, 1.3, σ / weakest yield) (G).
+- **Name, score and rarity** are pure functions of the chemistry and an FNV hash of the order-free key, so the same stack always gets the same name.
+- **Combo space**: `comboSpace(82, 4)` = 1,840,941 distinct stacks of up to four. Every smelted or invented alloy adds to it.
+- **Predictions**: `predictCombo()` forges a textbook blade and returns `appraise()`, so it is as blind to defects as the bench.
+
+## 5. Live heat transfer (`thermal.ts`)
+
+This drives the touch forge, quench and renderer only. The blade's true outcome is still decided by the pure steps, which receive the temperatures the player actually reached.
+
+- **Bar in air**: radiation (ε = 0.8, U; σ_SB, C) plus natural convection h = 6 + 1.3·ΔT^{1/3} W/m²K (U), from both faces.
+  - ρ = 7850 kg/m³ (C).
+  - c(T) = 450 + 0.28T J/kg·K, plus a 520 J/kg·K Gaussian Curie peak at 750 °C (D, handbook curve).
+  - A 6 mm bar loses about 10 °C/s at 1100 °C and about 3.6 °C/s at 800 °C. A forge at 1300 °C brings it from cold to 1100 °C in about 45 s. The touch forge runs at 3× game speed.
+- **Incandescence**: Planck spectrum → CIE 1931 colour matching (Wyman–Sloan–Shirley fit, C) → linear sRGB. Luminance is reported relative to 1300 °C and is zero below 400 °C. It sets the emissive glow, bloom and slider swatches.
+- **Quench**: lumped capacitance for the edge and the spine section, each with its own thickness. Effective h (W/m²K) = `QUENCH_MEDIA.h` × 1000 × (1 + 0.6·agitation), in three stages:
+  - **Vapour**: above Leidenfrost + 160·agitation, h × clamp(1 − 1.5·vapor·(1 − 0.7·agitation), 0.18, 1) × 0.55.
+  - **Nucleate boiling**: h × 1.35.
+  - **Convection**: h × 0.10–0.14 for oil and water.
+  - Bath, boiling and Leidenfrost temperatures per medium are U; the stage factors are G, tuned so the 700→500 °C time matches the order of `coolingTimeS()`.
+  - Salt, plates and air have no boiling stage.
+- **Touch quench → `quench()` params**:
+  - `straightEntry` = 1 − (mean |tilt| while entering)/35°.
+  - `agitation` = 0.15 + 0.35 × swirl reversals per quench-second (clamped 0..1).
+  - `interrupted` = lifted above half depth after 0.8 s.
+- **Touch hammering → `forgeToShape({ heatLog })`**: each heat is `{ peakC, strikeC }`.
+  - The bar soaks 15 s at its peak (grain growth and burning are judged there) and is then worked at its coldest strike temperature (cold-work cracking is judged there).
+  - Plain numbers are still accepted. The slider path is unchanged.
+
 ## Known simplifications
 
 - Hardness → yield and K_IC are single conversions, not per-steel data.
 - Grain growth, corrosion and Ms are fitted, not computed thermodynamically.
 - Pattern geometry is cosmetic apart from a small toughness factor per pattern (ladder −7%, etc.); layer count adds up to about +10% toughness (C trend).
 - Target fracture energies outside wood are game-balance values (U/G in the research).
+- Smelting has no thermodynamic solver: oxidation, volatilisation and carbon pickup are first-order rates in Ellingham / boiling-point order, not equilibrium calculations.
+- The live quench curve is lumped capacitance (no through-thickness gradient). The hardening outcome is still `hardenedFraction()` from §1, not this curve.

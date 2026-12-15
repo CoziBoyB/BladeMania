@@ -356,6 +356,17 @@ export function createBillet(spec: BilletSpec): Blade {
       });
     }
   }
+  // Home-smelted ingots carry whatever slag never floated out (hidden until a test exposes it).
+  for (const p of phases) {
+    const m = getMaterial(p.materialId);
+    const slag = (m.castSlag ?? 0) * Math.sqrt(p.frac);
+    if (slag > 0.12) {
+      addDefect(b, r, {
+        kind: "inclusions", stage: "smelt", severity: clamp(slag), location: "body", flawMm: 0.2 + 1.5 * slag,
+        description: `Dirty ingot: oxide slag from smelting ${m.name} never floated out of the melt and is strung through the steel.`,
+      });
+    }
+  }
   b.log.push(`Designed a ${spec.construction} billet: ${phases.map((p) => `${getMaterial(p.materialId).name} ${(p.frac * 100).toFixed(0)}%`).join(", ")}${bt ? ` for a ${bt.name}` : ""}.`);
   b.completed.add("billet");
   saveRng(b, r);
@@ -434,7 +445,8 @@ export function forgeWeld(b0: Blade, p: WeldParams): Blade {
 }
 
 function syncWeldDefects(b: Blade, r: Rng) {
-  removeDefects(b, ["incomplete-weld", "inclusions"]);
+  // Only weld inclusions are re-assessed; slag from a smelted ingot stays.
+  b.defects = b.defects.filter((d) => !(d.kind === "incomplete-weld" || (d.kind === "inclusions" && d.stage !== "smelt")));
   if (b.phases.length < 2 && b.sections.length < 2) return;
   if (b.bond.worst < 0.75) {
     const sev = clamp((0.75 - b.bond.worst) / 0.6);
@@ -538,6 +550,8 @@ export interface ShapeParams {
   /** Edge thickness left by forging the bevels (mm). Too thin decarbs/overheats. */
   forgedEdgeMm: number;
   tempC: number;
+  /** Optional: the coldest strike temperature of each heat, as actually hammered (touch forge). Overrides tempC/finishTempC/heats. */
+  heatLog?: (number | { peakC: number; strikeC: number })[];
   /** Final heats are cooler — lower finishing temp refines grain. */
   finishTempC: number;
   heats: number;
@@ -555,10 +569,21 @@ export function forgeToShape(b0: Blade, p: ShapeParams): Blade {
   if (p.widthMm) b.geometry.widthMm = p.widthMm;
   if (p.spineMm) b.geometry.spineMm = p.spineMm;
   b.geometry.behindEdgeMm = Math.max(0.2, p.forgedEdgeMm);
+  // A heat from the touch forge: soak at its peak (grain growth, burning), then hammer down to the coldest strike.
+  const log = p.heatLog
+    ?.map((x) => (typeof x === "number" ? { peakC: x, strikeC: x } : x))
+    .filter((x) => Number.isFinite(x.peakC) && Number.isFinite(x.strikeC));
+  if (log && log.length) {
+    const strikes = log.map((x) => x.strikeC);
+    p = { ...p, heats: log.length, tempC: strikes.slice(0, -1).reduce((a, x) => a + x, 0) / Math.max(1, strikes.length - 1) || strikes[0], finishTempC: strikes[strikes.length - 1] };
+  }
   const heats = Math.max(1, Math.round(p.heats));
   for (let i = 0; i < heats; i++) {
-    const t = i === heats - 1 ? p.finishTempC : p.tempC;
-    applyHeat(b, r, "shaping", t, 40, 0.6);
+    if (log && log.length) {
+      const h = log[i];
+      if (h.peakC > h.strikeC + 5) applyHeat(b, r, "shaping", h.peakC, 15, 0);
+      applyHeat(b, r, "shaping", h.strikeC, h.peakC > h.strikeC + 5 ? 25 : 40, 0.6);
+    } else applyHeat(b, r, "shaping", i === heats - 1 ? p.finishTempC : p.tempC, 40, 0.6);
   }
   // Grain after forging is set by the last (finishing) heat: deformation recrystallises it.
   for (const ph of b.phases) {

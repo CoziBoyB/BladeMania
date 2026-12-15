@@ -9,3 +9,5 @@ export * from "./properties.js";
 export * from "./targets.js";
 export * from "./testgrounds.js";
 export * from "./recipes.js";
+export * from "./thermal.js";
+export * from "./reactions.js";

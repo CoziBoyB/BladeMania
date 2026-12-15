@@ -39,6 +39,9 @@ export interface Material {
   cte?: number; // 1e-6 /K
   /** Vickers hardness when it cannot be quench-hardened (non-ferrous / austenitic). */
   hvFixed?: number;
+  /** Slag trapped when this alloy was smelted (0 clean .. 1 filthy). HIDDEN: planted as an
+   *  unrevealed defect when a billet is made from it; never shown at the bench. */
+  castSlag?: number;
   /** Fracture toughness for brittle non-metals, MPa·√m. */
   kIc?: number;
   /** Base display colour (polished, un-etched). */
@@ -157,7 +160,9 @@ export function getMaterial(id: string): Material {
 /** Register a player-invented alloy. Any composition is accepted. */
 export function registerMaterial(m: Material): Material {
   byId.set(m.id, m);
-  if (!MATERIALS.includes(m)) MATERIALS.push(m);
+  const i = MATERIALS.findIndex((x) => x.id === m.id);
+  if (i >= 0) MATERIALS[i] = m;
+  else MATERIALS.push(m);
   return m;
 }
 

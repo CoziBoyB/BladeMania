@@ -55,9 +55,21 @@ export interface PatternParams {
   /** How far features distort the layers 0..1. */
   amplitude?: number;
   seed?: number;
+  /** 0..1 how far badly aligned folds have skewed and stepped the layers (visible on the steel). */
+  drift?: number;
 }
 
 export function patternCoord(p: PatternParams, u: number, v: number): number {
+  const base = patternCoordBase(p, u, v);
+  const d = p.drift ?? 0;
+  if (!d || p.kind === "mono") return base;
+  // Misaligned folds: layers step and wander instead of running parallel.
+  const s0 = p.seed ?? 0;
+  const step = Math.floor(u * 5 + vnoise(s0, 3.1) * 3);
+  return base + d * (0.06 * Math.sin(u * 7 + s0) + 0.05 * (vnoise(u * 4 + s0, v * 2) - 0.5) + 0.03 * (step % 2 ? 1 : -1));
+}
+
+function patternCoordBase(p: PatternParams, u: number, v: number): number {
   const f = p.frequency ?? 6;
   const A = p.amplitude ?? 0.5;
   const s0 = p.seed ?? 0;

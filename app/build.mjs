@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 
 // 1. Icons: pull every game-icons name the UI mentions out of the CC BY 3.0 set.
 const set = require("@iconify-json/game-icons/icons.json");
-const src = readFileSync(join(here, "src/main.ts"), "utf8");
+const src = ["main.ts", "actions.ts"].map((f) => readFileSync(join(here, "src", f), "utf8")).join("\n");
 const names = [...new Set([...src.matchAll(/"([a-z0-9]+(?:-[a-z0-9]+)*)"/g)].map((m) => m[1]))].filter((n) => set.icons[n]);
 if (!names.includes("anvil-impact")) names.push("anvil-impact");
 const icons = Object.fromEntries(names.sort().map((n) => [n, set.icons[n].body]));

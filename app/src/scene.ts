@@ -14,7 +14,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import * as E from "../../src/engine/index.js";
 import { buildBlade, MM } from "./bladeGeom.js";
-import { cordMaterial, GlowMap, paintRust, propTextures, steelMaps, woodMaterial, type SteelMaps } from "./textures.js";
+import { cordMaterial, GlowMap, paintRust, paintSigns, propTextures, steelMaps, woodMaterial, type SteelMaps } from "./textures.js";
 import workshopExr from "../assets/hdri/workshop.exr";
 import studioExr from "../assets/hdri/studio.exr";
 import warehouseExr from "../assets/hdri/warehouse.exr";
@@ -25,6 +25,11 @@ interface Particle { p: THREE.Vector3; v: THREE.Vector3; life: number; max: numb
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+export type LockMode = "off" | "zoom" | "all";
+export type BackdropEnv = "auto" | "workshop" | "studio" | "warehouse" | "dark" | "light";
+export interface Backdrop { env: BackdropEnv; blur: number; bright: number }
+export interface MarkerSpot { u: number; v: number; color?: string }
 
 export interface BladeView {
   blade: E.Blade | null;
@@ -65,6 +70,15 @@ export class Stage {
   private needsFrame = true;
   private lastInteraction = 0;
   private fitBox: THREE.Box3 | null = null;
+  private at: ((u: number, v: number) => THREE.Vector3) | null = null;
+  /** World point on the edge where tests strike (at rest). */
+  strike = new THREE.Vector3();
+  lockMode: LockMode = "off";
+  backdrop: Backdrop = { env: "auto", blur: 0.55, bright: 1 };
+  private markerGroup = new THREE.Group();
+  private markers: THREE.Sprite[] = [];
+  private lastTypeId = "";
+  signs: E.SurfaceSigns | null = null;
   onFrame?: (dt: number) => void;
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -82,20 +96,21 @@ export class Stage {
     this.controls.rotateSpeed = 0.8;
     this.controls.zoomSpeed = 0.9;
     this.controls.minDistance = 0.4;
-    this.controls.maxDistance = 14;
+    this.controls.maxDistance = 40;
     this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
     this.controls.addEventListener("start", () => { this.lastInteraction = performance.now(); });
     let lastTap = 0;
     canvas.addEventListener("pointerup", () => {
       const now = performance.now();
-      if (now - lastTap < 300) this.frame(true);
+      if (now - lastTap < 300 && this.lockMode === "off") this.frame(true);
       lastTap = now;
     });
     this.steelMat = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.25, color: 0xffffff, envMapIntensity: 1.25, anisotropy: 0.55, anisotropyRotation: 0, emissive: 0xffffff, emissiveIntensity: 0 });
     this.bevelMat = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.1, color: 0xe9edf1, envMapIntensity: 1.25, emissive: 0xffffff, emissiveIntensity: 0 });
     this.steelMat.emissiveMap = this.glow.tex;
     this.bevelMat.emissiveMap = this.glow.tex;
-    this.root.add(this.bladeGroup);
+    this.root.add(this.bladeGroup, this.markerGroup);
+    this.renderer.localClippingEnabled = true;
     this.scene.add(this.root, this.tipGroup, this.props);
     // Particles (sparks / steam)
     const pg = new THREE.BufferGeometry();
@@ -156,14 +171,44 @@ export class Stage {
   private applyMood() {
     const name = this.mood === "test" ? "warehouse" : this.mood === "lab" ? "studio" : "workshop";
     const env = this.envs[name] ?? this.envs.workshop;
-    const bg = this.envs[name + "-bg"] ?? this.envs["workshop-bg"];
     if (env) this.scene.environment = env;
-    if (bg) {
-      this.scene.background = bg;
-      this.scene.backgroundBlurriness = 0.55;
-      this.scene.backgroundIntensity = this.mood === "test" ? 0.35 : this.mood === "lab" ? 0.18 : 0.4;
-      this.scene.environmentIntensity = this.mood === "lab" ? 0.55 : 1;
+    this.scene.environmentIntensity = this.mood === "lab" ? 0.55 : 1;
+    const b = this.backdrop;
+    if (b.env === "dark" || b.env === "light") {
+      const c = new THREE.Color(b.env === "dark" ? 0x15110e : 0xd8d3cb);
+      this.scene.background = c.multiplyScalar(Math.max(0.2, b.bright));
+    } else {
+      const bgName = b.env === "auto" ? name : b.env;
+      const bg = this.envs[bgName + "-bg"] ?? this.envs["workshop-bg"];
+      if (bg) {
+        this.scene.background = bg;
+        this.scene.backgroundBlurriness = b.blur;
+        const base = bgName === "warehouse" ? 0.35 : bgName === "studio" ? 0.18 : 0.4;
+        this.scene.backgroundIntensity = base * b.bright;
+      }
     }
+    this.needsFrame = true;
+  }
+
+  /** Background for every screen: auto (follows the tab) / a fixed HDRI / plain dark or light, plus blur and brightness. */
+  setBackdrop(b: Partial<Backdrop>) {
+    Object.assign(this.backdrop, b);
+    this.applyMood();
+  }
+
+  /** Picture settings for the 3D view: contrast and brightness (1 = neutral). */
+  setPicture(contrast: number, brightness: number) {
+    this.renderer.toneMappingExposure = 1.05 * brightness;
+    this.canvas.style.filter = Math.abs(contrast - 1) > 0.01 ? `contrast(${contrast})` : "";
+    this.needsFrame = true;
+  }
+
+  /** Lock the camera: "zoom" keeps the zoom level, "all" also stops turning. */
+  setLock(mode: LockMode) {
+    this.lockMode = mode;
+    this.controls.enableZoom = mode === "off";
+    this.controls.enableRotate = mode !== "all";
+    this.lastInteraction = performance.now();
     this.needsFrame = true;
   }
 
@@ -186,7 +231,9 @@ export class Stage {
     const tan = Math.tan((this.camera.fov * Math.PI) / 360);
     const dist = Math.max(0.6, ((size.x / 2) / (tan * this.camera.aspect)) * 1.1, ((size.y / 2) / tan) * 1.35) + size.z / 2;
     const target = new THREE.Vector3(c.x, c.y - size.y * 0.04, 0);
-    const to = new THREE.Vector3(target.x, target.y + dist * 0.06, dist);
+    // The test grounds are seen at an angle so cuts (in the blade's plane) read in depth.
+    const az = this.mood === "test" ? 0.5 : 0;
+    const to = new THREE.Vector3(target.x + dist * Math.sin(az), target.y + dist * (az ? 0.16 : 0.06), dist * Math.cos(az));
     if (!animate) {
       this.controls.target.copy(target);
       this.camera.position.copy(to);
@@ -211,15 +258,18 @@ export class Stage {
     const axe = t.cls === "axe";
     const shape = {
       type: t,
-      lengthMm: axe ? t.widthMm : g?.lengthMm ?? t.lengthMm,
-      widthMm: axe ? t.lengthMm : g?.widthMm ?? t.widthMm,
+      lengthMm: g?.lengthMm ?? t.lengthMm,
+      widthMm: g?.widthMm ?? t.widthMm,
       spineMm: Math.min(g?.spineMm ?? t.spineMm, t.spineMm * 1.3),
       behindEdgeMm: g ? Math.min(g.behindEdgeMm, 3) : t.behindEdgeMm,
       edgeAngle: g?.edgeAngle ?? t.edgeAngle,
       grind: g?.grind ?? t.grind,
       singleBevel: g?.singleBevel ?? !!t.singleBevel,
       chips: view.chips,
+      warpMm: view.blade?.warpMm ?? 0,
+      bevelSkew: view.blade?.geometry.bevelSkew ?? 0,
     };
+    this.clearMarkers();
     for (const c of [...this.bladeGroup.children, ...this.tipGroup.children]) disposeTree(c);
     this.bladeGroup.clear();
     this.tipGroup.clear();
@@ -228,14 +278,21 @@ export class Stage {
     this.tipGroup.position.set(0, 0, 0);
     this.tipGroup.rotation.set(0, 0, 0);
     this.basePositions = [];
+    // Before it's forged to shape the work piece is still a bar (a billet).
+    if (view.blade && !view.blade.completed.has("shape")) { this.setBillet(view.blade, refit); return; }
+    const ground = !view.blade || ["rough-grind", "final-grind", "sharpen"].some((k) => view.blade!.completed.has(k));
+    this.bevelMat.roughness = ground ? 0.1 : 0.5;
+    this.bevelMat.envMapIntensity = ground ? 1.25 : 0.55;
     const breakU = 0.55;
-    const ranges: [number, number][] = view.broken ? [[0, breakU], [breakU, 1]] : [[0, 1]];
+    const ranges: [number, number][] = view.broken && !axe ? [[0, breakU], [breakU, 1]] : [[0, 1]];
     let heel = { top: 0, bot: 0, thick: 0 };
     let double = false;
+    let eye: { x: number; y: number; ry: number; rz: number; topX: number; botX: number } | undefined;
     ranges.forEach((range, i) => {
       const m = buildBlade({ ...shape, uRange: range });
       double = m.profile.double;
-      if (i === 0) heel = m.heel;
+      if (i === 0) { heel = m.heel; eye = m.eye; if (!view.broken) this.at = m.at; }
+      if (view.broken && i === 0) this.at = buildBlade({ ...shape }).at;
       const body = new THREE.Mesh(m.body, this.steelMat);
       const bevel = new THREE.Mesh(m.bevel, this.bevelMat);
       const grp = i === 0 ? this.bladeGroup : this.tipGroup;
@@ -244,27 +301,35 @@ export class Stage {
     });
     // Surface from the engine
     if (view.blade) {
-      this.maps = steelMaps(view.blade, double, 1024, 256, this.maps ?? undefined);
+      this.maps = steelMaps(view.blade, double, this.quality >= 1 ? 2048 : 1024, this.quality >= 1 ? 512 : 256, this.maps ?? undefined);
       this.steelMat.map = this.maps.map;
       this.steelMat.roughnessMap = this.maps.rough;
       this.steelMat.roughness = 1;
       this.steelMat.color.set(view.blade.finish.kurouchi ? 0x777777 : 0xffffff);
+      // Physical evidence of how it was made (cracks, seams, slag, burn colours, pitting).
+      this.signs = E.surfaceSigns(view.blade);
+      paintSigns(this.maps, this.signs, axe ? shape.widthMm : shape.lengthMm, axe ? shape.lengthMm : shape.widthMm, double, view.blade.id);
+      this.bevelMat.map = this.maps.edge ?? null;
+      this.bevelMat.needsUpdate = true;
     } else {
+      this.signs = null;
+      this.bevelMat.map = null;
+      this.bevelMat.needsUpdate = true;
       this.steelMat.map = null;
       this.steelMat.roughnessMap = null;
       this.steelMat.roughness = 0.3;
       this.steelMat.color.set(0xd8dde2);
     }
     this.steelMat.needsUpdate = true;
-    this.bladeLen = shape.lengthMm * MM;
+    this.bladeLen = (axe ? shape.widthMm : shape.lengthMm) * MM;
     // Handle & fittings
-    this.addHandle(t, heel, view.handleWood ?? "walnut");
+    this.addHandle(t, heel, view.handleWood ?? "walnut", eye);
     // Centre the assembly
     const L = this.bladeLen;
     if (axe) {
-      this.root.rotation.z = Math.PI / 2;
-      this.root.position.set(0.1, -L / 2, 0);
-      this.bladeLen = Math.max(L, t.lengthMm * MM) + 0.6;
+      this.root.updateMatrixWorld(true);
+      const c = new THREE.Box3().setFromObject(this.bladeGroup).getCenter(new THREE.Vector3());
+      this.root.position.set(-c.x, -c.y, 0);
     } else {
       this.root.position.x = -L / 2 + 0.25;
     }
@@ -272,12 +337,87 @@ export class Stage {
     this.tipGroup.rotation.copy(this.root.rotation);
     this.root.updateMatrixWorld(true);
     this.fitBox = new THREE.Box3().setFromObject(this.root);
+    this.strike.copy(this.at ? this.at(axe ? 0.5 : 0.55, 1) : new THREE.Vector3(L * 0.55, -0.3, 0)).setZ(0);
+    this.root.localToWorld(this.strike);
     if (view.setDeg) this.bend(view.setDeg);
-    if (refit) this.frame(true);
+    const typeChanged = t.id !== this.lastTypeId;
+    this.lastTypeId = t.id;
+    if (refit && (this.lockMode === "off" || typeChanged)) this.frame(true);
     this.needsFrame = true;
   }
 
-  private addHandle(t: E.BladeType, heel: { top: number; bot: number; thick: number }, wood: string) {
+  private setBillet(b: E.Blade, refit: boolean) {
+    const axe = !!b.bladeTypeId && E.getBladeType(b.bladeTypeId).cls === "axe";
+    const Lmm = axe ? 140 : 200, Wmm = 40, Tmm = b.construction === "mono" || b.construction === "wootz" ? 10 : 18;
+    this.maps = steelMaps(b, false, 1024, 256, this.maps ?? undefined);
+    this.steelMat.map = this.maps.map;
+    this.steelMat.roughnessMap = this.maps.rough;
+    this.steelMat.roughness = 1;
+    this.steelMat.color.set(0x8a8580); // forge scale
+    this.steelMat.needsUpdate = true;
+    this.signs = E.surfaceSigns(b);
+    paintSigns(this.maps, this.signs, Lmm, Wmm, false, b.id);
+    const geo = new RoundedBoxGeometry(Lmm * MM, Wmm * MM, Tmm * MM, 3, 0.012);
+    const bar = new THREE.Mesh(geo, this.steelMat);
+    bar.position.set((Lmm * MM) / 2, (-Wmm * MM) / 2, 0);
+    this.bladeGroup.add(bar);
+    this.basePositions = [];
+    this.bladeLen = Lmm * MM;
+    this.at = (u, v) => new THREE.Vector3(u * Lmm * MM, -v * Wmm * MM, (Tmm * MM) / 2);
+    this.root.position.set((-Lmm * MM) / 2, (Wmm * MM) / 2, 0);
+    this.root.updateMatrixWorld(true);
+    this.fitBox = new THREE.Box3().setFromObject(this.root);
+    // Frame a billet a little looser so it reads as a bar on the anvil, not a close-up.
+    this.fitBox.expandByVector(new THREE.Vector3(0.6, 0.35, 0));
+    this.strike.copy(this.surfacePoint(0.5, 1)).setZ(0);
+    const typeChanged = b.bladeTypeId + ":bar" !== this.lastTypeId;
+    this.lastTypeId = b.bladeTypeId + ":bar";
+    if (refit && (this.lockMode === "off" || typeChanged)) this.frame(true);
+    this.needsFrame = true;
+  }
+
+  // -------------------------------------------------------------------------
+  // Inspection: pulsing markers on the steel, and a close-up camera
+  // -------------------------------------------------------------------------
+  /** Blade-local → world point on the front face. */
+  surfacePoint(u: number, v: number) {
+    const p = this.at ? this.at(u, v) : new THREE.Vector3(u * this.bladeLen, -0.15, 0);
+    return this.root.localToWorld(p);
+  }
+  clearMarkers() {
+    for (const m of this.markers) (m.material as THREE.SpriteMaterial).dispose();
+    this.markerGroup.clear();
+    this.markers = [];
+    this.needsFrame = true;
+  }
+  showMarkers(spots: MarkerSpot[]) {
+    this.clearMarkers();
+    if (!this.at) return;
+    for (const sp of spots) {
+      const mat = new THREE.SpriteMaterial({ map: ringSprite(), color: new THREE.Color(sp.color ?? "#ff5a3c"), depthTest: false, transparent: true });
+      const s = new THREE.Sprite(mat);
+      s.renderOrder = 20;
+      s.position.copy(this.at(sp.u, sp.v)).add(new THREE.Vector3(0, 0, 0.02));
+      s.scale.setScalar(0.08);
+      this.markerGroup.add(s);
+      this.markers.push(s);
+    }
+    this.needsFrame = true;
+  }
+  /** Fly the camera to a spot on the blade face (u along, v spine→edge). */
+  focusOn(u: number, v: number, dist = 0.75) {
+    const p = this.surfacePoint(u, v);
+    const fromP = this.camera.position.clone(), fromT = this.controls.target.clone();
+    const to = p.clone().add(new THREE.Vector3(0, dist * 0.08, dist));
+    this.lastInteraction = performance.now();
+    this.animate(500, (k) => {
+      const e = ease(k);
+      this.camera.position.lerpVectors(fromP, to, e);
+      this.controls.target.lerpVectors(fromT, p, e);
+    });
+  }
+
+  private addHandle(t: E.BladeType, heel: { top: number; bot: number; thick: number }, wood: string, eye?: { x: number; y: number; ry: number; rz: number; topX: number; botX: number }) {
     const h = Math.max(0.12, heel.top - heel.bot);
     const mid = (heel.top + heel.bot) / 2;
     const metal = new THREE.MeshPhysicalMaterial({ color: 0xd8c08a, metalness: 1, roughness: 0.28, envMapIntensity: 1.2 });
@@ -285,11 +425,19 @@ export class Stage {
     const add = (m: THREE.Mesh) => { this.bladeGroup.add(m); return m; };
     const japanese = ["gyuto", "santoku", "nakiri", "deba", "yanagiba"].includes(t.id);
     const nihonto = ["katana", "wakizashi", "naginata"].includes(t.id);
-    if (t.cls === "axe") {
-      const haft = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 3.2, 6, 20), woodMaterial(wood, [1, 4])));
-      haft.rotation.z = Math.PI / 2;
-      haft.scale.set(1, 1, 0.7);
-      haft.position.set(this.bladeLen / 2, 0.12, 0);
+    if (t.cls === "axe" && eye) {
+      // The haft runs through the eye, parallel to the cutting edge, end grain flush with the top of
+      // the head, with a slim waist and a swelled knob at the hand end.
+      const Lh = t.id === "felling-axe" ? 4.4 : t.id === "bearded-axe" ? 3.8 : 3.0;
+      const prof: [number, number][] = [[0, 0], [1, 0], [1, 0.08], [0.98, 0.16], [0.86, 0.42], [0.84, 0.62], [0.9, 0.84], [1.05, 0.93], [1.2, 0.965], [1.12, 0.988], [0.7, 0.998], [0, 1]];
+      const geo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y * Lh)), 36);
+      const haft = add(new THREE.Mesh(geo, woodMaterial(wood, [1, 5])));
+      haft.rotation.z = Math.PI / 2; // lathe +y → scene −x (toward the hand)
+      haft.scale.set(eye.ry, 1, eye.rz);
+      haft.position.set(eye.topX + 0.004, eye.y, 0);
+      // Steel wedge across the end grain
+      const wedge = add(new THREE.Mesh(new THREE.BoxGeometry(0.008, eye.ry * 1.7, eye.rz * 0.25), new THREE.MeshPhysicalMaterial({ color: 0x9aa0a6, metalness: 1, roughness: 0.4 })));
+      wedge.position.set(eye.topX + 0.006, eye.y, 0);
       return;
     }
     if (t.cls === "polearm") {
@@ -468,13 +616,13 @@ export class Stage {
     };
     switch (tgt) {
       case "pine": case "oak": { const m = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.9, 0.9, 3, 0.03), new THREE.MeshPhysicalMaterial({ map: tx.woodAlbedo, normalMap: tx.woodNormal, color: new THREE.Color(tgt === "pine" ? "#d9b77e" : "#a77f4f").multiplyScalar(1.5), roughness: 0.75 })); g.add(m); break; }
-      case "bamboo": { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.6, 32), new THREE.MeshPhysicalMaterial({ color: 0x7c9a3a, roughness: 0.35, clearcoat: 0.6 })); g.add(m); break; }
-      case "manila": case "nylon": { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.8, 24), new THREE.MeshPhysicalMaterial({ map: tx.cordAlbedo, normalMap: tx.cordNormal, color: tgt === "nylon" ? 0xffffff : 0xd8c08a, roughness: 0.9, sheen: 1 })); g.add(m); break; }
-      case "tatami": { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.8, 40), new THREE.MeshPhysicalMaterial({ map: tx.cordAlbedo, normalMap: tx.cordNormal, color: 0xe8d9a0, roughness: 0.95, sheen: 1 })); g.add(m); break; }
-      case "bone": { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.8, 8, 24), new THREE.MeshPhysicalMaterial({ color: 0xeee3cc, roughness: 0.55, clearcoat: 0.2 })); m.rotation.z = Math.PI / 2; g.add(m); break; }
+      case "bamboo": { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.6, 32), new THREE.MeshPhysicalMaterial({ color: 0x7c9a3a, roughness: 0.35, clearcoat: 0.6 })); m.rotation.x = Math.PI / 2; g.add(m); break; }
+      case "manila": case "nylon": { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.6, 24), new THREE.MeshPhysicalMaterial({ map: tx.cordAlbedo, normalMap: tx.cordNormal, color: tgt === "nylon" ? 0xffffff : 0xd8c08a, roughness: 0.9, sheen: 1 })); m.rotation.x = Math.PI / 2; g.add(m); break; }
+      case "tatami": { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.6, 40), new THREE.MeshPhysicalMaterial({ map: tx.cordAlbedo, normalMap: tx.cordNormal, color: 0xe8d9a0, roughness: 0.95, sheen: 1 })); m.rotation.x = Math.PI / 2; g.add(m); break; }
+      case "bone": { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.8, 8, 24), new THREE.MeshPhysicalMaterial({ color: 0xeee3cc, roughness: 0.55, clearcoat: 0.2 })); m.rotation.x = Math.PI / 2; g.add(m); break; }
       case "bottle": { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 1.1, 40), new THREE.MeshPhysicalMaterial({ color: 0xcfe8ff, roughness: 0.02, transmission: 1, thickness: 0.4, ior: 1.33 })); g.add(m); break; }
       case "tomato": { const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 48, 32), new THREE.MeshPhysicalMaterial({ color: 0xc62a1a, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.15 })); m.scale.set(1, 0.85, 1); g.add(m); break; }
-      case "paper": case "cardboard": case "catra-card": { const m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, tgt === "paper" ? 0.004 : 0.06), new THREE.MeshPhysicalMaterial({ color: tgt === "paper" ? 0xf4f4f0 : tgt === "cardboard" ? 0xb08a5a : 0x9aa0a6, roughness: 0.95 })); g.add(m); break; }
+      case "paper": case "cardboard": case "catra-card": { const m = new THREE.Mesh(new THREE.BoxGeometry(tgt === "paper" ? 0.006 : 0.06, 0.9, 1.4), new THREE.MeshPhysicalMaterial({ color: tgt === "paper" ? 0xf4f4f0 : tgt === "cardboard" ? 0xb08a5a : 0x9aa0a6, roughness: 0.95 })); g.add(m); break; }
       case "leather": case "rawhide": case "meat": case "fish": { const m = new THREE.Mesh(new RoundedBoxGeometry(1.3, 0.12, 0.7, 3, 0.04), new THREE.MeshPhysicalMaterial({ map: tx.cordAlbedo, color: tgt === "meat" ? 0xb03a3a : tgt === "fish" ? 0xa8b4bc : 0x9a5a2a, roughness: 0.6, sheen: 0.6 })); g.add(m); break; }
       case "copper-wire": case "brass-rod": case "nail": { const m = new THREE.Mesh(new THREE.CylinderGeometry(tgt === "nail" ? 0.025 : 0.04, tgt === "nail" ? 0.025 : 0.04, 1.6, 20), new THREE.MeshPhysicalMaterial({ color: tgt === "copper-wire" ? 0xc8754a : tgt === "brass-rod" ? 0xd4b25a : 0xb0b6bc, metalness: 1, roughness: 0.25 })); m.rotation.x = Math.PI / 2; g.add(m); break; }
       case "sheet-steel": case "armor": case "chainmail": { const m = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.05, 0.9, 2, 0.02), new THREE.MeshPhysicalMaterial({ color: 0xa9b0b6, metalness: 1, roughness: tgt === "chainmail" ? 0.6 : 0.35 })); g.add(m); break; }
@@ -499,29 +647,64 @@ export class Stage {
     const home = this.root.position.clone();
     const homeRot = this.root.rotation.clone();
     if (prop) { this.props.add(prop); }
-    const impactX = L * 0.15;
     const hits = report.events.filter((e) => ["cut", "partial", "stall", "chip", "roll", "snap", "slip"].includes(e.type)).length;
     const anyChip = report.events.some((e) => e.type === "chip");
     const snapped = report.events.some((e) => e.type === "snap");
     const metalTgt = ["copper-wire", "brass-rod", "nail", "sheet-steel", "armor", "chainmail", "granite"].includes(test.targetId ?? "");
-    if (test.mode === "chop" && prop) {
-      prop.position.set(impactX, -0.75, 0);
-      const swings = Math.min(3, Math.max(1, hits));
-      for (let s = 0; s < swings; s++) {
-        await this.run(260, (k) => { const e = easeOut(k); this.root.position.set(home.x, home.y + 0.6 * e, home.z); this.root.rotation.z = homeRot.z + 0.25 * e; });
-        await this.run(140, (k) => { const e = k * k; this.root.position.set(home.x, home.y + 0.6 - 0.95 * e, home.z); this.root.rotation.z = homeRot.z + 0.25 - 0.25 * e; });
+    const through = report.cutsThrough > 0;
+    const partial = report.events.some((e) => e.type === "partial");
+    const cutting = (test.mode === "chop" || test.mode === "slice" || test.mode === "push") && prop;
+    if (cutting && prop) {
+      // Sit the target on a bench just under the edge, centred on the strike point.
+      const st = this.strike.clone();
+      const pb = new THREE.Box3().setFromObject(prop);
+      const ph = pb.max.y - pb.min.y;
+      prop.position.set(st.x, st.y - 0.03 - pb.max.y, 0);
+      const benchTop = st.y - 0.03 - ph;
+      const bench = new THREE.Mesh(new RoundedBoxGeometry(2.2, 0.14, 1.4, 3, 0.03), new THREE.MeshPhysicalMaterial({ map: propTextures().woodAlbedo, color: new THREE.Color("#6b4a2c").multiplyScalar(1.4), roughness: 0.85 }));
+      bench.position.set(st.x, benchTop - 0.07, 0);
+      this.props.add(bench);
+      const capHex = propCapColor(test.targetId ?? "");
+      const contactFx = () => {
         this.shake(metalTgt ? 0.05 : 0.025);
-        if (metalTgt || anyChip) this.sparks(metalTgt ? 50 : 18, new THREE.Vector3(impactX, -0.35, 0.05), 1.3);
-        else this.dust(26, new THREE.Vector3(impactX, -0.35, 0.05), 1);
+        if (metalTgt || anyChip) this.sparks(metalTgt ? 50 : 18, new THREE.Vector3(st.x, st.y, 0.05), 1.3);
+        else this.dust(22, new THREE.Vector3(st.x, st.y - 0.05, 0.05), 1);
         vibrate(metalTgt ? 35 : 18);
-        await this.run(220, (k) => { const e = ease(k); this.root.position.set(home.x, home.y - 0.35 * (1 - e), home.z); });
+      };
+      const strokes = test.mode === "chop" ? Math.min(3, Math.max(1, hits)) : Math.min(3, Math.max(1, Math.ceil(report.repsRun / 20)));
+      for (let s = 0; s < strokes; s++) {
+        const last = s === strokes - 1;
+        const sweep = test.mode === "chop" ? 0 : 0.55; // draw cuts travel along the edge
+        // Wind-up
+        await this.run(test.mode === "chop" ? 260 : 200, (k) => { const e = easeOut(k); this.root.position.set(home.x + sweep * e, home.y + 0.55 * e, home.z); this.root.rotation.z = homeRot.z + (test.mode === "chop" ? 0.22 * e : 0); });
+        // Down to the target surface
+        await this.run(test.mode === "chop" ? 110 : 160, (k) => { const e = k * k; this.root.position.set(home.x + sweep * (1 - 0.3 * e), home.y + 0.55 - 0.55 * e, home.z); this.root.rotation.z = homeRot.z + (test.mode === "chop" ? 0.22 * (1 - e) : 0); });
+        contactFx();
+        if (last && through) {
+          // Clean through: the blade passes all the way and the target falls apart in two.
+          void this.splitProp(prop, capHex);
+          await this.run(test.mode === "chop" ? 170 : 300, (k) => { const e = easeOut(k); this.root.position.set(home.x + sweep * (0.7 - 1.4 * e), home.y - (ph + 0.02) * e, home.z); });
+          this.dust(14, new THREE.Vector3(st.x, benchTop, 0.1), 1);
+          vibrate(12);
+          await this.run(160, () => {});
+        } else if (partial || (last && !through && !metalTgt)) {
+          // Bites in and stops: stuck for a moment, then wrenched free.
+          const bite = Math.max(0.05, ph * (partial ? 0.45 : 0.15));
+          await this.run(160, (k) => { const e = easeOut(k); this.root.position.set(home.x + sweep * (0.7 - 0.4 * e), home.y - bite * e, home.z); });
+          this.shake(0.02);
+          await this.run(200, (k) => { this.root.rotation.z = homeRot.z + 0.04 * Math.sin(k * Math.PI * 4); });
+          await this.run(220, (k) => { const e = ease(k); this.root.position.y = home.y - bite + (bite + 0.3) * e; prop.position.y += k < 0.5 ? 0.002 : -0.002; });
+        } else {
+          // Glances / stalls on the surface.
+          await this.run(180, (k) => { this.root.position.y = home.y + 0.18 * Math.sin(Math.PI * k); });
+        }
+        await this.run(220, (k) => { const e = ease(k); this.root.position.lerp(home, e); this.root.rotation.z = homeRot.z; });
       }
-    } else if ((test.mode === "slice" || test.mode === "push" || test.mode === "shave") && (prop || test.mode === "shave")) {
-      if (prop) prop.position.set(0, -0.55, 0);
+    } else if (test.mode === "shave" || ((test.mode === "slice" || test.mode === "push") && !prop)) {
       const strokes = Math.min(3, Math.max(1, Math.ceil(report.repsRun / 20)));
       for (let s = 0; s < strokes; s++) {
         await this.run(160, (k) => { this.root.position.set(home.x + 0.5 * ease(k), home.y - 0.2 * ease(k), home.z); });
-        await this.run(420, (k) => { const e = ease(k); this.root.position.set(home.x + 0.5 - 1.0 * e, home.y - 0.2 - 0.12 * Math.sin(Math.PI * e), home.z); if (k > 0.3 && k < 0.7 && Math.random() < 0.3) this.dust(2, new THREE.Vector3(0, -0.45, 0.1), 1); });
+        await this.run(420, (k) => { const e = ease(k); this.root.position.set(home.x + 0.5 - 1.0 * e, home.y - 0.2 - 0.12 * Math.sin(Math.PI * e), home.z); });
         vibrate(8);
         await this.run(200, (k) => { this.root.position.set(home.x - 0.5 * (1 - ease(k)), home.y - 0.2 * (1 - ease(k)), home.z); });
       }
@@ -565,7 +748,52 @@ export class Stage {
       });
       this.shake(0.03);
     }
-    setTimeout(() => this.clearProps(), 600);
+    setTimeout(() => this.clearProps(), through ? 1600 : 700);
+  }
+
+  /** Sever a prop along the blade's plane (z = 0): two clipped halves with solid cut faces fall apart. */
+  private async splitProp(prop: THREE.Object3D, capHex: number) {
+    prop.updateMatrixWorld(true);
+    const halves: { g: THREE.Group; local: THREE.Plane; world: THREE.Plane; dir: number }[] = [];
+    for (const dir of [1, -1]) {
+      const g = new THREE.Group();
+      g.position.copy(prop.position);
+      const c = prop.clone(true);
+      c.position.set(0, 0, 0);
+      g.add(c);
+      const local = new THREE.Plane(new THREE.Vector3(0, 0, dir), 0);
+      const world = local.clone();
+      c.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        const conv = (mat: THREE.Material) => {
+          const k = mat.clone() as THREE.MeshPhysicalMaterial;
+          k.clippingPlanes = [world];
+          k.side = THREE.DoubleSide;
+          const cap = new THREE.Color(capHex);
+          k.onBeforeCompile = (sh) => {
+            sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>\n if (!gl_FrontFacing) diffuseColor.rgb = vec3(${cap.r.toFixed(3)}, ${cap.g.toFixed(3)}, ${cap.b.toFixed(3)});`);
+          };
+          k.customProgramCacheKey = () => "cap" + capHex;
+          return k;
+        };
+        m.material = Array.isArray(m.material) ? m.material.map(conv) : conv(m.material);
+      });
+      this.props.add(g);
+      halves.push({ g, local, world, dir });
+    }
+    this.props.remove(prop);
+    const y0 = prop.position.y;
+    const upd = () => { for (const h of halves) { h.g.updateMatrixWorld(true); h.world.copy(h.local).applyMatrix4(h.g.matrixWorld); } };
+    upd();
+    await this.run(900, (k) => {
+      for (const h of halves) {
+        h.g.position.z = h.dir * (0.05 + 0.35 * easeOut(k));
+        h.g.position.y = y0 - 0.25 * k * k;
+        h.g.rotation.x = h.dir * 0.9 * easeOut(k);
+      }
+      upd();
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -604,8 +832,13 @@ export class Stage {
       this.camera.position.y += (Math.random() - 0.5) * this.shakeAmt;
       this.shakeAmt *= 0.86;
     }
+    if (this.markers.length) {
+      const k = 1 + 0.22 * Math.sin(now / 170);
+      for (const m of this.markers) m.scale.setScalar(0.08 * k);
+      active = true;
+    }
     // Idle turntable when nobody is touching it
-    if (!active && now - this.lastInteraction > 6000 && this.mood !== "forge") {
+    if (!active && this.lockMode === "off" && !this.markers.length && now - this.lastInteraction > 6000 && this.mood !== "forge") {
       this.root.rotation.y = Math.sin(now / 2600) * 0.35;
       this.tipGroup.rotation.y = this.root.rotation.y;
       active = true;
@@ -629,6 +862,46 @@ function sparkSprite() {
   x.fillStyle = g;
   x.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
+}
+
+/** Colour of the freshly cut face of a target. */
+function propCapColor(t: string): number {
+  switch (t) {
+    case "pine": return 0xf0d9a8;
+    case "oak": return 0xd8b07a;
+    case "bamboo": return 0xe8e0b0;
+    case "manila": case "tatami": return 0xe9dcae;
+    case "nylon": return 0xf2f2f2;
+    case "bone": return 0xf5ead2;
+    case "tomato": return 0xe8503a;
+    case "meat": return 0xc0404a;
+    case "fish": return 0xf0c8c0;
+    case "copper-wire": return 0xf0a070;
+    case "brass-rod": return 0xf0d070;
+    case "bottle": return 0xd0e8ff;
+    default: return 0xd8d0c4;
+  }
+}
+
+let ringTex: THREE.Texture | null = null;
+function ringSprite() {
+  if (ringTex) return ringTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d")!;
+  const g = x.createRadialGradient(64, 64, 30, 64, 64, 62);
+  g.addColorStop(0, "rgba(255,255,255,0)");
+  g.addColorStop(0.55, "rgba(255,255,255,0.15)");
+  g.addColorStop(0.75, "rgba(255,255,255,1)");
+  g.addColorStop(0.85, "rgba(255,255,255,0.9)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 128, 128);
+  x.fillStyle = "white";
+  x.beginPath(); x.arc(64, 64, 5, 0, Math.PI * 2); x.fill();
+  ringTex = new THREE.CanvasTexture(c);
+  ringTex.colorSpace = THREE.SRGBColorSpace;
+  return ringTex;
 }
 
 function disposeTree(o: THREE.Object3D) {

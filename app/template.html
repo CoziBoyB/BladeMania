@@ -35,6 +35,7 @@ button:disabled{opacity:.45;pointer-events:none}
 .brand b{color:var(--hot)}
 .hint{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);font-size:11px;color:var(--muted);background:#0008;padding:4px 8px;border-radius:99px;pointer-events:none}
 body.gaming #panel{filter:brightness(.4);pointer-events:none}
+body.gaming #stageWrap .brand,body.gaming #stageWrap .hint,body.gaming #lockBtn{opacity:0;pointer-events:none}
 
 /* Panel */
 #panel{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 24px;scroll-behavior:smooth}
@@ -161,6 +162,61 @@ details{margin-top:10px} summary{font-weight:600;min-height:40px;display:flex;al
 .tile{display:flex;flex-direction:column;padding:10px;border-radius:12px;background:var(--raise);border:1px solid var(--line);text-align:left;min-height:62px}
 .tile.on{border-color:var(--hot)} .tile small{color:var(--muted)}
 h3.grp{margin:16px 0 8px} h3.grp .ic{color:var(--hot2)}
+
+
+/* Contrast themes (Settings → Display) */
+:root[data-contrast=high]{--bg:#000;--surface:#0e0e0e;--raise:#1c1c1c;--line:#7a7a7a;--text:#fff;--muted:#d6d6d6;--hot:#ff6a1a;--hot2:#ffb066;--cold:#5aaaff}
+:root[data-contrast=high] .tip,:root[data-contrast=high] .learn{color:#fff;background:#1a1a1a;border:1px solid #7a7a7a}
+:root[data-contrast=soft]{--bg:#1d1915;--surface:#26211c;--raise:#2f2822;--line:#3d352d;--text:#d9cfc4;--muted:#958a7e;--hot:#c9683a;--hot2:#e0955e}
+
+/* Guided forge */
+.statcard{border-top:4px solid var(--rc,var(--hot))}
+.statcard h3{font-family:"Barlow Condensed";font-size:24px;margin:0}
+.statcard .stats{margin-top:8px;grid-template-columns:repeat(4,1fr);gap:6px}
+.statcard .stats>div{padding:6px 7px} .statcard .stats b{font-size:17px;white-space:nowrap} .statcard .stats small{font-size:11px;white-space:nowrap} .statcard .stats i{white-space:normal;font-size:10px;line-height:1.15}
+.statcard p.small{margin:4px 0 0}
+.bar.prog{height:10px;margin:8px 0 2px} .bar.prog i{background:linear-gradient(90deg,var(--hot),var(--hot2))}
+.learn{font-size:14px;line-height:1.45;margin:6px 0 10px}
+.tip{display:flex;gap:8px;align-items:flex-start} .tip .ic{flex:none;width:18px;height:18px;color:var(--hot2);margin-top:1px}
+.skiptip .ic{color:var(--muted)}
+.stepbtns{gap:10px;margin-top:12px} .stepbtns .grow{flex:1}
+.adv{margin-top:6px} .adv summary{font-size:14px;color:var(--muted)}
+.stepchip.done{border-color:#3d6b44} .stepchip.done .ic{color:var(--good)}
+.stepchip.skip{opacity:.55} .stepchip.lock{opacity:.45}
+.btn.big{min-height:60px;font-size:19px;margin-top:6px} .btn.big small{font-weight:500;opacity:.8;font-size:13px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px} .btn.sm .ic{width:16px;height:16px}
+.center{text-align:center}
+.wide{width:100%}
+
+/* Test grounds: inspection and explanations */
+.why{border-color:#8a3a2c;border-top:4px solid var(--bad)}
+.why .happened{margin:6px 0 4px;padding-left:20px;font-size:14px;line-height:1.45}
+.flaw.sev3{border-left:4px solid #ff4a3c;padding-left:10px} .flaw.sev2{border-left:4px solid #ff9a3d;padding-left:10px} .flaw.sev1{border-left:4px solid #ffd27a;padding-left:10px}
+.flaw .row{gap:8px} .flaw small{margin-left:0;display:block}
+.fix{display:flex;gap:6px;font-size:13px;color:#cfe9d2} .fix .ic{flex:none;width:16px;height:16px;color:var(--good);margin-top:2px}
+.inspect .row{gap:8px;flex-wrap:wrap}
+#lockBtn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 44px);width:44px;height:44px;border-radius:12px;background:#000a;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);z-index:2}
+#lockBtn .ic{width:24px;height:24px} #lockBtn.on{color:var(--hot2);border-color:var(--hot)}
+
+/* Action screens */
+.game.act::before{content:"";position:absolute;left:0;right:0;bottom:0;top:max(200px,38vh);background:var(--bg);z-index:-1}
+.a-body{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom));max-height:calc(62vh - 10px);overflow-y:auto}
+.coach{margin:0;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px;line-height:1.4}
+.coach b{color:var(--hot2)}
+.a-canvas{width:100%;height:150px;border-radius:14px;background:#0d0a08;border:1px solid var(--line);touch-action:none;display:block}
+.a-canvas.tall{height:170px} .a-canvas.short{height:90px}
+.a-seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center} .a-seg.scroll{flex-wrap:nowrap;overflow-x:auto}
+.chip.rec::after{content:"★";margin-left:4px;color:var(--good)} .chip.ok{border-color:var(--good)}
+.a-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.a-big{flex:1;display:flex;flex-direction:column;align-items:center;background:var(--surface);border-radius:12px;padding:6px} .a-big b{font-family:"Barlow Condensed";font-size:30px;line-height:1} .a-big small{color:var(--muted)}
+.a-cycles{display:flex;gap:6px;flex-wrap:wrap;min-height:30px} .a-cycles span{padding:4px 10px;border-radius:99px;background:var(--raise);font-size:13px} .a-cycles .hi{border:1px solid #fff8} .a-cycles .lo{border:1px solid var(--good)}
+.a-dial{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--surface);border-radius:12px;padding:6px 12px} .a-dial b{min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.a-check{display:flex;gap:8px;align-items:center;font-size:14px} .a-check input{width:22px;height:22px;accent-color:var(--hot)}
+.a-sides{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center} .a-sides>div{background:var(--surface);border-radius:12px;padding:6px 10px;border:1px solid var(--line)} .a-sides>div.on{border-color:var(--hot)} .a-sides .bar i{background:var(--good)}
+.a-pads{padding:0;background:none} .a-pads .pad{height:min(18vh,130px);font-size:22px} .a-pads.one{grid-template-columns:1fr}
+.pad.ghost{border-style:dashed;color:var(--muted);background:transparent} .pad.cold{color:#9fd0ff} .pad.cold.on{background:radial-gradient(circle at 50% 60%,#2d7fd6,#0d2c4f);color:#fff;border-color:#9fd0ff}
+.thermo.cool{background:linear-gradient(90deg,#2a3a4a,#6b7b8b 30%,#d9c27a 55%,#b4793a 70%,#7b3f6e 82%,#3d5aa8)}
+.a-done{flex:none}
 
 /* Mini-game overlay */
 #overlay{position:fixed;left:0;right:0;top:0;height:100%;z-index:15;pointer-events:none;display:none}

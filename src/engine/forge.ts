@@ -111,6 +111,8 @@ export interface Blade {
     lengthMm: number; widthMm: number; spineMm: number;
     behindEdgeMm: number; edgeAngle: number; grind: Grind; plungeRadiusMm: number;
     singleBevel: boolean;
+    /** 0 = matched bevels, 1 = badly lopsided (set by rough grinding; visible). */
+    bevelSkew?: number;
   };
   /** Mean / worst bond quality across all weld interfaces (1 if mono). */
   bond: { mean: number; worst: number; inclusionFrac: number; welded: boolean };
@@ -467,27 +469,38 @@ function syncWeldDefects(b: Blade, r: Rng) {
 // ---------------------------------------------------------------------------
 // Step 4: draw out, cut and restack (or fold)
 // ---------------------------------------------------------------------------
-export interface RestackParams { pieces: number; tempC: number; seconds: number; pressure: number; times?: number }
+/** One hand-made fold from the touch forge: how square it landed and how hot it was welded. */
+export interface FoldAction { alignment: number; tempC: number; cutOffset?: number }
+export interface RestackParams { pieces: number; tempC: number; seconds: number; pressure: number; times?: number; folds?: FoldAction[] }
 
 export function restack(b0: Blade, p: RestackParams): Blade {
   let b = clone(b0);
-  const times = Math.max(1, Math.round(p.times ?? 1));
+  const folds = p.folds?.filter((f) => Number.isFinite(f.alignment) && Number.isFinite(f.tempC));
+  const times = folds?.length ? folds.length : Math.max(1, Math.round(p.times ?? 1));
+  const pieces = folds?.length ? 2 : Math.max(2, Math.round(p.pieces));
   for (let i = 0; i < times; i++) {
-    for (const s of b.sections) if (s.role === "body" || b.construction === "pattern-welded") s.layers *= Math.max(2, Math.round(p.pieces));
+    const f = folds?.[i];
+    for (const s of b.sections) if (s.role === "body" || b.construction === "pattern-welded") s.layers *= pieces;
     const r = rngOf(b);
-    // Folding over badly traps scale → cold shut.
-    const p0 = 0.08 * (1 - b.skill) * (b.prep.atmosphere === "open" ? 2 : 1) * (1.3 - b.prep.cleanliness);
-    if (r.chance(p0)) {
+    // Folding over badly traps scale → cold shut. A crooked fold leaves a scaled lip at the edges of the bar.
+    const misalign = f ? clamp(1 - f.alignment) : 0;
+    const p0 = 0.08 * (1 - b.skill) * (b.prep.atmosphere === "open" ? 2 : 1) * (1.3 - b.prep.cleanliness) + 0.55 * misalign ** 1.5 * (1.1 - b.skill);
+    if (r.chance(clamp(p0))) {
       addDefect(b, r, {
-        kind: "cold-shut", stage: "restack", severity: r.range(0.3, 0.8), location: r.pick(["edge", "body"] as Location[]), flawMm: r.range(1, 4),
-        description: "Cold shut: a fold lapped over scale and never welded — a hidden seam.",
+        kind: "cold-shut", stage: "restack", severity: clamp(r.range(0.3, 0.8) + 0.3 * misalign), location: misalign > 0.3 ? "edge" : r.pick(["edge", "body"] as Location[]), flawMm: r.range(1, 4) + 3 * misalign,
+        description: misalign > 0.25
+          ? `Cold shut: fold ${i + 1} landed ${Math.round(misalign * 100)}% off square and the overhanging lip lapped over scale — a hidden seam.`
+          : "Cold shut: a fold lapped over scale and never welded — a hidden seam.",
       });
     }
+    if (f) b.pattern = { ...b.pattern, drift: clamp((b.pattern.drift ?? 0) + 0.45 * misalign + 0.25 * clamp(Math.abs(f.cutOffset ?? 0) * 2)) };
     saveRng(b, r);
-    b = forgeWeld(b, { tempC: p.tempC, seconds: p.seconds, pressure: p.pressure });
+    b = forgeWeld(b, { tempC: f ? f.tempC : p.tempC, seconds: p.seconds, pressure: p.pressure });
     b.log.pop();
   }
-  b.log.push(`Cut and restacked ×${p.pieces}${times > 1 ? `, ${times} times` : ""} → ${totalLayers(b)} layers.`);
+  b.log.push(folds?.length
+    ? `Folded the billet by hand ${times} time${times > 1 ? "s" : ""} → ${totalLayers(b)} layers.`
+    : `Cut and restacked ×${p.pieces}${times > 1 ? `, ${times} times` : ""} → ${totalLayers(b)} layers.`);
   b.completed.add("restack");
   return b;
 }
@@ -668,6 +681,7 @@ export function roughGrind(b0: Blade, p: { removalMm: number; behindEdgeMm: numb
   b.geometry.plungeRadiusMm = p.plungeRadiusMm;
   // Asymmetric bevels → warp later in the quench (stored as residual asymmetry).
   b.residualStress = clamp(b.residualStress + (1 - p.symmetry) * 0.4);
+  b.geometry.bevelSkew = clamp(1 - p.symmetry);
   // Surface flaws shallower than the grind are removed.
   b.defects = b.defects.filter((d) => !(d.kind === "forging-crack" && d.flawMm < p.removalMm));
   if (p.plungeRadiusMm < 1) {

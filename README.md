@@ -30,9 +30,22 @@ node scripts/scenario.mjs   # good vs sloppy forging, run through the test groun
   - The handles and cord use scanned PBR wood and fabric from `KhronosGroup/glTF-Sample-Assets` (CC BY 4.0).
   - Heat glow is real blackbody colour (Planck → CIE 1931), with bloom.
 - **Touch**:
-  - Drag to turn the blade, pinch to zoom, double-tap to re-frame.
-  - Swipe between forging steps, with big sliders whose thumbs glow at the heat they set.
+  - Drag to turn the blade, pinch to zoom, double-tap to re-frame. The padlock locks zoom, or zoom and turning.
   - Bottom-sheet material pickers with search and family filters, plus haptics.
+- **Guided forge (newbie friendly)**:
+  - The blade's stats sit at the top, in plain words.
+  - One step at a time, in order, each with "what this does / why it matters", a target and a hands-on screen. Skip a step, or open "Advanced" to type the numbers.
+  - Hands-on screens:
+    - **Scrub & flux**: rub the faces bright.
+    - **Forge weld**: heat into the band, then strike.
+    - **Fold**: draw out, cut, drag the half over and weld each fold. A crooked fold can leave a cold shut and wobbles the pattern.
+    - **Pattern**: press the marks or twist.
+    - **Normalise / anneal / wootz**: heat-and-cool cycles.
+    - **Harden / temper**: a kiln dial with lag and soak.
+    - **Grind**: keep inside the angle band, flip between sides, dunk before the edge burns.
+    - **Hammer** and **dunk**: as below.
+    - **Cryo, etch, sharpen**: a cryo bath, an etch dip to the green zone, and stones from 400 to 6000 grit plus the strop.
+  - **Quick forge** runs the recommended recipe in one tap.
 - **Hammer it yourself**: hold to heat the bar in the fire, pull it out and tap to strike while it cools (radiation + convection, with the Curie bump). Every heat you take, including how hot it got and how cold you struck it, is fed to `forgeToShape`.
 - **Dunk it yourself**: drag the blade into the tank. Tilt on entry becomes `straightEntry` and swirling becomes agitation. A live cooling-curve chart shows the vapour, boiling and convection stages against the steel's nose and Ms.
 - **Combo Lab**:
@@ -40,7 +53,13 @@ node scripts/scenario.mjs   # good vs sloppy forging, run through the test groun
   - Gives a procedural name and rarity, and a textbook prediction.
   - Up to 1.84 million stacks from the stock materials, and every alloy you smelt or invent adds more.
 - **Crucible**: melt anything together. Carbon burns, zinc boils off, Al/Ti/Si/Mn slag out before iron (Ellingham order), charcoal and graphite carburise toward Fe–C saturation, and slag that didn't float out stays **hidden** in the ingot until a test finds it.
-- **Test Grounds**: animated chops, slices, flexes, pries, spine whacks, soaks and teardowns, with sparks and dust. Chips appear in the mesh, blades bend and snap, and rust is painted on.
+- **Mistakes show on the steel**: seams, hairline cracks, slag specks, grinding-burn colours, pitting, warp, lopsided bevels and wobbly layers are drawn on the blade (`surfaceSigns`). They are never named on the bench, so finding them is the game.
+- **Test Grounds**:
+  - Animated chops, slices, flexes, pries, spine whacks, soaks and teardowns, with sparks and dust. A cut-through splits the target and the halves fall apart. A weak cut bites, sticks and is wrenched free.
+  - Chips appear in the mesh, blades bend and snap, and rust is painted on.
+  - A failed test gets a **"Why it failed"** card: what happened, the hidden flaws it revealed, and "Show me", which flies the camera to each flaw and rings it. Each flaw comes with a "Next time" fix.
+  - A loupe slider lets you inspect the steel from tang to tip.
+- **Settings → Display**: interface contrast (standard, high or soft), 3D contrast and brightness, background (auto, workshop, studio, warehouse, plain dark or plain light), background blur, and the camera lock.
 
 ```bash
 node app/build.mjs                    # → app/dist/index.html (one self-contained file; open it in Chrome)

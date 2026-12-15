@@ -173,6 +173,32 @@ This drives the touch forge, quench and renderer only. The blade's true outcome 
   - The bar soaks 15 s at its peak (grain growth and burning are judged there) and is then worked at its coldest strike temperature (cold-work cracking is judged there).
   - Plain numbers are still accepted. The slider path is unchanged.
 
+## 6. Hand folding and surface evidence (`forge.ts`, `inspect.ts`)
+
+### Fold actions (`restack({ folds })`)
+Each hand fold is `{ alignment 0..1, tempC, cutOffset? }`. `misalign = 1 − alignment`.
+- **Cold-shut chance per fold**: `p = 0.08·(1−skill)·atmo·(1.3−clean) + 0.55·misalign^1.5·(1.1−skill)` (G). A square fold adds nothing. At skill 0.5, a fold 40% off square adds about 0.08.
+- **Seam size**: severity `U(0.3, 0.8) + 0.3·misalign`; flaw `U(1, 4) + 3·misalign` mm (G). Above 30% misalignment the lip sits at the edge, where cuts load it.
+- **Pattern drift**: `drift += 0.45·misalign + 0.25·clamp(2·|cutOffset|)` (G, clamped 0..1). Drift steps and wanders the layer lines in `patternCoord`, by up to about ±0.12 of the pattern coordinate at drift 1. It is cosmetic: it is the visible record of sloppy folding and has no strength effect.
+- Weld heat per fold uses `tempC` through the same window check as `forgeWeld`.
+
+### Bevel skew (`roughGrind({ symmetry })`)
+`geometry.bevelSkew = 1 − symmetry`. The renderer widens one bevel ×(1 + 1.1·skew) and narrows the other ×max(0.3, 1 − 0.6·skew). It is the visual counterpart of the existing `wander` rule.
+
+### Surface signs (`surfaceSigns(blade)`, render-only)
+Physical evidence a player could see with a loupe. It never names a defect, so design rule 2 holds: the bench card stays blind, and only Test Grounds events reveal and name flaws.
+| Defect | Mark | Strength |
+|---|---|---|
+| quench / forging crack, twist tear | hairline | severity × (0.35 + 0.65·etched) |
+| cold shut | seam along the layers, length ≈ 6·flawMm | severity × (0.25 + 0.75·etched) |
+| incomplete weld, non-bonding | 1–3 broken seams | severity × (0.3 + 0.7·etched) |
+| inclusions | dark specks | severity × (0.3 + 0.7·etched) |
+| grinding burn | temper-colour rings at the edge; colour = heatColor(260 + 120·severity) | severity × (1 − 0.4·etched) |
+| burnt (overheated) | pitting | 0.4 + 0.6·severity |
+| liquid-metal embrittlement | hairline | severity × (0.2 + 0.8·etched) |
+`etched` = `finish.etchDepth`. Etching makes layer-line defects far plainer, which is why smiths etch a test coupon (C, qualitative). A burn's colour is polished off partly by etching.
+`warpMm` and `patternDrift` are passed through for the renderer. Positions come from `defectSpot()`, which uses the defect's location band and a seeded `Rng`, so a defect always shows in the same place.
+
 ## Known simplifications
 
 - Hardness → yield and K_IC are single conversions, not per-steel data.
@@ -180,4 +206,5 @@ This drives the touch forge, quench and renderer only. The blade's true outcome 
 - Pattern geometry is cosmetic apart from a small toughness factor per pattern (ladder −7%, etc.); layer count adds up to about +10% toughness (C trend).
 - Target fracture energies outside wood are game-balance values (U/G in the research).
 - Smelting has no thermodynamic solver: oxidation, volatilisation and carbon pickup are first-order rates in Ellingham / boiling-point order, not equilibrium calculations.
+- Surface signs are drawn from defects, not simulated: a crack's path is a seeded random walk, not a fracture solution.
 - The live quench curve is lumped capacitance (no through-thickness gradient). The hardening outcome is still `hardenedFraction()` from §1, not this curve.

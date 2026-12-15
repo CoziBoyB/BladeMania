@@ -1,0 +1,78 @@
+{
+  "id": "patience_wreck",
+  "title": "Act 1: The wreck",
+  "draft": true,
+  "location": "saltmarrow_reef",
+  "weather": "storm",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "speaker": "narrator",
+      "text": "Brass glints in the shallows. A ship's stern sticks out of the reef. Painted on it, half-scraped away: PATIENCE.",
+      "next": "n2",
+      "effects": [
+        {
+          "setFlag": "found_patience_wreck"
+        }
+      ]
+    },
+    "n2": {
+      "speaker": "narrator",
+      "text": "Something stands in the flooded hold. Tall, brass, very still. A Brass Steward, the kind that serves on Charter ships.",
+      "next": [
+        {
+          "if": {
+            "home": "throne"
+          },
+          "to": "t1"
+        },
+        {
+          "if": {
+            "home": "wardens"
+          },
+          "to": "w1"
+        },
+        {
+          "to": "c1"
+        }
+      ],
+      "effects": [
+        {
+          "setFlag": "met_brass_steward"
+        }
+      ]
+    },
+    "t1": {
+      "speaker": "throne_sister_mireille",
+      "expr": "shocked",
+      "text": "On a Throne tithe-ship? Why would the Patience carry a Charter machine?",
+      "next": "s"
+    },
+    "w1": {
+      "speaker": "wardens_crake",
+      "expr": "nervous",
+      "text": "I've seen these on Charter barques. Polite as anything. Until they're not.",
+      "next": "s"
+    },
+    "c1": {
+      "speaker": "charter_engineer_hadiza",
+      "expr": "nervous",
+      "text": "A company Steward. They're kind to the crew, until a company key changes their orders. Stay back.",
+      "next": "s"
+    },
+    "s": {
+      "speaker": "narrator",
+      "text": "Its eyes light. A ledger-voice clicks inside its chest: \"ORDERS RECEIVED. RECOVER THE ASSET.\"",
+      "next": "s2"
+    },
+    "s2": {
+      "speaker": "narrator",
+      "text": "Boss battle! It fights by sealed orders. When it warns you, Defend.",
+      "effects": [
+        {
+          "startBattle": "steward_boss"
+        }
+      ]
+    }
+  }
+}

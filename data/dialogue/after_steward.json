@@ -1,0 +1,107 @@
+{
+  "id": "after_steward",
+  "title": "Act 1: Clause Nine",
+  "draft": true,
+  "location": "saltmarrow_reef",
+  "weather": "overcast",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "speaker": "narrator",
+      "text": "The Steward folds onto its knees. Its chest-plate swings open. Inside, folded small, is a sealed page.",
+      "next": [
+        {
+          "if": {
+            "home": "throne"
+          },
+          "to": "t1"
+        },
+        {
+          "if": {
+            "home": "wardens"
+          },
+          "to": "w1"
+        },
+        {
+          "to": "c1"
+        }
+      ]
+    },
+    "c1": {
+      "speaker": "charter_engineer_hadiza",
+      "expr": "neutral",
+      "text": "Its memory's sealed, but I can open it. Give me a moment... There. Its last orders. Read them.",
+      "next": "r"
+    },
+    "t1": {
+      "speaker": "throne_ser_odo",
+      "expr": "neutral",
+      "text": "It is stamped with a company seal. Not the Throne's.",
+      "next": "r"
+    },
+    "w1": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "nervous",
+      "text": "There's writing on it. Company writing.",
+      "next": "r"
+    },
+    "r": {
+      "speaker": "narrator",
+      "text": "\"Clause Nine. Recover the asset. All other matters are secondary. The crew are a cost.\"",
+      "next": [
+        {
+          "if": {
+            "home": "throne"
+          },
+          "to": "t2"
+        },
+        {
+          "if": {
+            "home": "wardens"
+          },
+          "to": "w2"
+        },
+        {
+          "to": "c2"
+        }
+      ]
+    },
+    "t2": {
+      "speaker": "throne_sister_mireille",
+      "expr": "angry",
+      "text": "\"The crew are a cost.\" Twelve Bell-wards were on this ship.",
+      "next": "e"
+    },
+    "w2": {
+      "speaker": "wardens_crake",
+      "expr": "angry",
+      "text": "A cost. That's what they think of a crew. I'll remember that.",
+      "next": "e"
+    },
+    "c2": {
+      "speaker": "charter_deckhand_juno",
+      "expr": "angry",
+      "text": "\"A cost.\" That's us. That's every crew in the Charter.",
+      "next": "e"
+    },
+    "e": {
+      "speaker": "narrator",
+      "text": "The strongbox is gone. Whatever the asset was, someone recovered it first. The storm is passing, and you have questions for the Moot.",
+      "next": "end",
+      "effects": [
+        {
+          "setFlag": "m5_complete"
+        }
+      ]
+    },
+    "end": {
+      "speaker": "narrator",
+      "text": "End of the milestone 5 slice. Sailing, and Act 1's next leg, come in milestone 6.",
+      "effects": [
+        {
+          "end": true
+        }
+      ]
+    }
+  }
+}

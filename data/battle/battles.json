@@ -1,0 +1,10 @@
+{
+  "note": "Encounters. Start one from dialogue with { \"startBattle\": \"<id>\" }. onWin/onLose are dialogue effects (a goto continues the story). With no onLose, losing offers Retry. backdrop: a location id from data/locations.json, or \"wreck\".",
+  "battles": {
+    "smugglers_quay":   { "title": "Smugglers on the quay", "draft": true, "enemies": ["enemy_smuggler", "enemy_smuggler", "enemy_smuggler"], "backdrop": "low_saltmarrow_harbour", "weather": "rain", "canFlee": true, "tutorial": true, "onWin": [{ "setFlag": "won_smugglers" }, { "goto": "after_smugglers" }] },
+    "bellguard_patrol": { "title": "A Bellguard patrol", "draft": true, "enemies": ["enemy_bellguard", "enemy_bellguard"], "backdrop": "low_saltmarrow_harbour", "weather": "overcast", "canFlee": false, "onWin": [{ "setFlag": "won_patrol" }, { "goto": "to_the_reef" }] },
+    "liquidator_patrol":{ "title": "Charter Liquidators", "draft": true, "enemies": ["enemy_company_enforcer", "enemy_company_enforcer"], "backdrop": "low_saltmarrow_harbour", "weather": "overcast", "canFlee": false, "onWin": [{ "setFlag": "won_patrol" }, { "goto": "to_the_reef" }] },
+    "reef_eels":        { "title": "Wrack-eels at the reef", "draft": true, "enemies": ["enemy_wrack_eel", "enemy_wrack_eel", "enemy_wrack_eel"], "backdrop": "saltmarrow_reef", "weather": "rough", "canFlee": true, "onWin": [{ "setFlag": "won_eels" }, { "goto": "patience_wreck" }] },
+    "steward_boss":     { "title": "The Brass Steward", "draft": true, "enemies": ["boss_patience_brass_steward"], "backdrop": "wreck", "weather": "storm", "canFlee": false, "boss": true, "onWin": [{ "setFlag": "beat_steward" }, { "giveEvidence": "clause_nine_order" }, { "goto": "after_steward" }] }
+  }
+}

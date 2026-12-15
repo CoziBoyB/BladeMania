@@ -1,0 +1,282 @@
+{
+  "note": "portrait and sprite are ids from assets/index.json. Quips are optional lines a character may say after a weather reaction.",
+  "characters": [
+    {
+      "id": "throne_prelate_marrow",
+      "name": "Prelate Marrow",
+      "faction": "throne",
+      "portrait": "throne_prelate_marrow",
+      "sprite": "throne_prelate_marrow",
+      "quips": {
+        "lightning": [
+          "...I'll be billing the Church for this hat."
+        ],
+        "wave": [
+          "The sea is reminding me who holds it back. Poorly, today."
+        ],
+        "glare": [
+          "Saint Aurek, a cloud. One cloud. I have filed the request."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "warden_ilse_varr",
+      "name": "Warden Ilse",
+      "faction": "wardens",
+      "portrait": "warden_ilse_varr",
+      "sprite": "warden_ilse_varr",
+      "quips": {
+        "lightning": [
+          "The current said that would happen. I didn't listen."
+        ],
+        "wave": [
+          "Wet. Nothing new."
+        ],
+        "glare": [
+          "Gloam eyes prefer the dark."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "charter_commodore_hale",
+      "name": "Commodore Hale",
+      "faction": "charter",
+      "portrait": "charter_commodore_hale",
+      "sprite": "charter_commodore_hale",
+      "quips": {
+        "lightning": [
+          "I'll be expensing that.",
+          "Still handsome? Don't answer."
+        ],
+        "wave": [
+          "This coat was company property. Was."
+        ],
+        "glare": [
+          "Somebody sell me a hat with a wider brim."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "halcyon_emissary",
+      "name": "The Emissary",
+      "faction": "halcyon",
+      "portrait": "halcyon_emissary",
+      "sprite": "halcyon_emissary"
+    },
+    {
+      "id": "throne_tithe_collector_brann",
+      "name": "Brann",
+      "faction": "throne",
+      "portrait": "throne_tithe_collector_brann",
+      "sprite": "throne_tithe_collector_brann",
+      "quips": {
+        "lightning": [
+          "This will be noted. In the ledger. In ink."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "throne_sister_mireille",
+      "name": "Sister Mireille",
+      "faction": "throne",
+      "portrait": "throne_sister_mireille",
+      "sprite": "throne_sister_mireille",
+      "quips": {
+        "wave": [
+          "Is it a sign? It feels like a sign."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "throne_ser_odo",
+      "name": "Ser Odo",
+      "faction": "throne",
+      "portrait": "throne_ser_odo",
+      "sprite": "throne_ser_odo",
+      "quips": {
+        "lightning": [
+          "Helm is regulation. Regulation is conductive."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "throne_inquisitor_vashti",
+      "name": "Inkquisitor Vashti",
+      "faction": "throne",
+      "portrait": "throne_inquisitor_vashti",
+      "sprite": "throne_inquisitor_vashti"
+    },
+    {
+      "id": "throne_old_tamsin",
+      "name": "Old Tamsin",
+      "faction": "throne",
+      "portrait": "throne_old_tamsin",
+      "sprite": "throne_old_tamsin",
+      "quips": {
+        "wave": [
+          "Ha! Same sea that took my grandmother's city. Still rude."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "wardens_apprentice_kio",
+      "name": "Kio",
+      "faction": "wardens",
+      "portrait": "wardens_apprentice_kio",
+      "sprite": "wardens_apprentice_kio",
+      "quips": {
+        "wave": [
+          "Sorry! Sorry. That one's on me. I think."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "wardens_harbourmaster_greaves",
+      "name": "Greaves",
+      "faction": "wardens",
+      "portrait": "wardens_harbourmaster_greaves",
+      "sprite": "wardens_harbourmaster_greaves",
+      "quips": {
+        "lightning": [
+          "My pipe's lit, at least."
+        ],
+        "wave": [
+          "Harbour fee just went up."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "wardens_marla_brine",
+      "name": "Marla Brine",
+      "faction": "wardens",
+      "portrait": "wardens_marla_brine",
+      "sprite": "wardens_marla_brine",
+      "quips": {
+        "wave": [
+          "Oh, that's lovely, that is. Fresh fish down me front."
+        ],
+        "glare": [
+          "Who ordered sun? Not me."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "wardens_elder_thessaly",
+      "name": "Elder Thessaly",
+      "faction": "wardens",
+      "portrait": "wardens_elder_thessaly",
+      "sprite": "wardens_elder_thessaly"
+    },
+    {
+      "id": "wardens_crake",
+      "name": "Crake",
+      "faction": "wardens",
+      "portrait": "wardens_crake",
+      "sprite": "wardens_crake",
+      "quips": {
+        "lightning": [
+          "Missed my good side."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "charter_debt_clerk_abernathy",
+      "name": "Abernathy",
+      "faction": "charter",
+      "portrait": "charter_debt_clerk_abernathy",
+      "sprite": "charter_debt_clerk_abernathy",
+      "quips": {
+        "lightning": [
+          "Is that covered? Please say that's covered."
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "charter_deckhand_juno",
+      "name": "Juno",
+      "faction": "charter",
+      "portrait": "charter_deckhand_juno",
+      "sprite": "charter_deckhand_juno",
+      "quips": {
+        "wave": [
+          "Ha! Do it again!"
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "charter_engineer_hadiza",
+      "name": "Hadiza",
+      "faction": "charter",
+      "portrait": "charter_engineer_hadiza",
+      "sprite": "charter_engineer_hadiza"
+    },
+    {
+      "id": "charter_enforcer_krell",
+      "name": "Liquidator Krell",
+      "faction": "charter",
+      "portrait": "charter_enforcer_krell",
+      "sprite": "charter_enforcer_krell"
+    },
+    {
+      "id": "charter_lady_ottilie_gilt",
+      "name": "Lady Ottilie",
+      "faction": "charter",
+      "portrait": "charter_lady_ottilie_gilt",
+      "sprite": "charter_lady_ottilie_gilt",
+      "quips": {
+        "glare": [
+          "I have people for this. Where are my people?"
+        ]
+      },
+      "quipsDraft": true
+    },
+    {
+      "id": "halcyon_mr_calloway_vane",
+      "name": "Mr. Vane",
+      "faction": "halcyon",
+      "portrait": "halcyon_mr_calloway_vane",
+      "sprite": "halcyon_mr_calloway_vane"
+    },
+    {
+      "id": "halcyon_dr_orsolya_pell",
+      "name": "Dr. Pell",
+      "faction": "halcyon",
+      "portrait": "halcyon_dr_orsolya_pell",
+      "sprite": "halcyon_dr_orsolya_pell"
+    },
+    {
+      "id": "halcyon_agent_seven",
+      "name": "Agent Seven",
+      "faction": "halcyon",
+      "portrait": "halcyon_agent_seven",
+      "sprite": "halcyon_agent_seven"
+    },
+    {
+      "id": "halcyon_sister_clear",
+      "name": "Sister Clear",
+      "faction": "halcyon",
+      "portrait": "halcyon_sister_clear",
+      "sprite": "halcyon_sister_clear"
+    },
+    {
+      "id": "halcyon_hollis",
+      "name": "Hollis",
+      "faction": "halcyon",
+      "portrait": "halcyon_hollis",
+      "sprite": "halcyon_hollis"
+    }
+  ]
+}

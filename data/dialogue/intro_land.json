@@ -1,0 +1,21 @@
+{
+  "id": "intro_land", "title": "Prologue: The Seal and the Sea", "draft": true,
+  "location": "at_sea_saltmarrow", "weather": "rain", "start": "a1",
+  "nodes": {
+    "a1": { "speaker": "narrator", "text": "AtD 301. The Saltmarrow Reach. Rain on the deck, salt in the rigging, and a Prelate of the Sunken Throne aboard your ship.", "next": "a2", "effects": [{ "setFlag": "met_marrow" }] },
+    "a2": { "speaker": "throne_prelate_marrow", "expr": "neutral", "text": "Captain {captain}. The Ledgerhouse thanks you for your service. I am to say that. I have the form here.", "next": "a3" },
+    "a3": { "speaker": "throne_prelate_marrow", "expr": "nervous", "text": "The tithe-ship Patience has vanished. A year's tithe of the Reach. Twelve Bell-wards. And a sealed Charter strongbox nobody will explain.", "next": "a4", "effects": [{ "setFlag": "heard_patience" }] },
+    "a4": { "speaker": "throne_prelate_marrow", "expr": "angry", "text": "The Office says smugglers. Or the Wardens. The Office says that about everything, including the weather.", "next": "a5" },
+    "a5": { "speaker": "throne_prelate_marrow", "expr": "neutral", "text": "You will go ashore at Low Saltmarrow, find the tithe, and find those twelve souls. The Emperor holds back the sea. We pay what is owed.",
+      "choices": [
+        { "text": "By the Seal and the Sea, Prelate.", "next": "a6", "effects": [{ "standing": { "faction": "throne", "delta": 5 } }] },
+        { "text": "And if the Emperor isn't holding anything?", "next": "a7" },
+        { "text": "Who pays me if I find the strongbox first?", "next": "a8", "effects": [{ "standing": { "faction": "throne", "delta": -3 } }, { "standing": { "faction": "charter", "delta": 3 } }] }
+      ] },
+    "a6": { "speaker": "throne_prelate_marrow", "expr": "smile", "text": "Good. Faith is cheaper than wages, and the Ledgerhouse adores cheap things.", "next": "a9" },
+    "a7": { "speaker": "throne_prelate_marrow", "expr": "shocked", "text": "...I will pretend the rain swallowed that. Ask me again on dry land. Perhaps in a few centuries.", "next": "a9", "effects": [{ "setFlag": "marrow_doubt_seed" }] },
+    "a8": { "speaker": "throne_prelate_marrow", "expr": "angry", "text": "The Charter, I expect. They pay everyone eventually. Then they own them. Find the souls first, Captain.", "next": "a9" },
+    "a9": { "speaker": "throne_prelate_marrow", "expr": "neutral", "text": "Ser Odo and Sister Mireille sail with you. Odo obeys any order with a stamp on it. Mireille asks questions. Between them you have a whole priest.", "next": "a10" },
+    "a10": { "speaker": "narrator", "text": "Through the rain, the lamps of Low Saltmarrow harbour. Three powers share this little island. None of them share well.", "effects": [{ "goto": "harbour_arrival" }] }
+  }
+}

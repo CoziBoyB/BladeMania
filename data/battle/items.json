@@ -1,0 +1,10 @@
+{
+  "note": "Items. target: ally | ko_ally | all_allies. Draft names and numbers. price is in marks (shops come in milestone 6).",
+  "items": {
+    "salt_tonic":     { "name": "Salt Tonic",     "target": "ally",    "heal": 30, "price": 10, "desc": "Restores 30 HP. Tastes of the harbour." },
+    "kelp_biscuit":   { "name": "Kelp Biscuit",   "target": "ally",    "focus": 8, "price": 12, "desc": "Restores 8 Focus." },
+    "dry_towel":      { "name": "Dry Towel",      "target": "ally",    "cure": ["soaked"], "price": 6, "desc": "Cures Soaked. Suspiciously fluffy." },
+    "burn_salve":     { "name": "Burn Salve",     "target": "ally",    "cure": ["singed"], "heal": 10, "price": 8, "desc": "Cures Singed and restores 10 HP." },
+    "smelling_salts": { "name": "Smelling Salts", "target": "ko_ally", "revive": 0.25, "price": 25, "desc": "Revives a fallen ally with a quarter of their HP." }
+  }
+}

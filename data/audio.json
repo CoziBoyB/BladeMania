@@ -1,0 +1,12 @@
+{
+  "note": "Placeholder cues. Replace src with a file in public/audio/ (for example \"audio/lightning.ogg\") when Will's recordings arrive.",
+  "music": {},
+  "sfx": {
+    "lightning": { "src": "synth:crack", "volume": 0.5 },
+    "wave": { "src": "synth:splash", "volume": 0.4 },
+    "glare": { "src": "synth:chime", "volume": 0.3 },
+    "tap": { "src": "synth:tick", "volume": 0.15 },
+    "notice": { "src": "synth:chime", "volume": 0.25 },
+    "callout": { "src": "synth:sting", "volume": 0.4 }
+  }
+}

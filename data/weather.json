@@ -1,0 +1,14 @@
+{
+  "note": "Reaction chances are per dialogue line, outdoors only. Battle and sailing values are read by later milestones.",
+  "reactionLimits": { "lightning": 1, "wave": 2, "glare": 2 },
+  "quipChance": 0.5,
+  "glareShieldChance": 0.6,
+  "states": {
+    "calm":     { "name": "Calm",     "sky": ["#1e2c38", "#3a4e5c"], "sea": ["#1d3a48", "#2b5566"], "haze": 0.18, "rain": 0,   "wind": 0,   "wave": 0.3, "skyFlash": 0,    "reactions": {},                  "battle": {},                         "sailing": { "drift": 0.2 } },
+    "overcast": { "name": "Overcast", "sky": ["#232c34", "#3a4650"], "sea": ["#16303d", "#23475a"], "haze": 0,    "rain": 0,   "wind": 6,   "wave": 0.6, "skyFlash": 0,    "reactions": {},                  "battle": { "gloamSkills": 0.10 },    "sailing": { "gust": 0.3 } },
+    "rain":     { "name": "Rain",     "sky": ["#151e26", "#2c3a46"], "sea": ["#12293a", "#1f4253"], "haze": 0,    "rain": 90,  "wind": 14,  "wave": 0.9, "skyFlash": 0,    "reactions": {},                  "battle": { "soakedStartChance": 0.20 }, "sailing": { "gust": 0.6 } },
+    "storm":    { "name": "Storm",    "sky": ["#090d12", "#1c2631"], "sea": ["#0f2230", "#1b3a4a"], "haze": 0,    "rain": 220, "wind": 34,  "wave": 1.6, "skyFlash": 0.12, "reactions": { "lightning": 0.04 }, "battle": { "stormSkills": 0.25 },  "sailing": { "gust": 1.4, "swell": 1.5 } },
+    "rough":    { "name": "Rough sea","sky": ["#10222d", "#2a5266"], "sea": ["#123445", "#25607a"], "haze": 0,    "rain": 0,   "wind": 22,  "wave": 2.2, "skyFlash": 0,    "reactions": { "wave": 0.06 },    "battle": { "accuracy": -0.10 },      "sailing": { "pitch": 1.6 } },
+    "glare":    { "name": "Glare",    "sky": ["#6b5422", "#c49a42"], "sea": ["#2a5566", "#5a8a90"], "haze": 0.3,  "rain": 0,   "wind": 0,   "wave": 0.3, "skyFlash": 0,    "reactions": { "glare": 0.10 },   "battle": { "dazzleChance": 0.10 },   "sailing": { "shimmer": 1 } }
+  }
+}

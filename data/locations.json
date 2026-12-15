@@ -1,0 +1,55 @@
+{
+  "locations": [
+    {
+      "id": "low_saltmarrow_harbour",
+      "name": "Low Saltmarrow Harbour",
+      "reach": "The Saltmarrow Reach",
+      "outdoors": true,
+      "backgrounds": [
+        "low_saltmarrow_harbour_far",
+        "low_saltmarrow_harbour_mid",
+        "low_saltmarrow_harbour_near"
+      ],
+      "horizon": 97,
+      "weatherTable": {
+        "storm": 3,
+        "rain": 3,
+        "overcast": 2,
+        "rough": 2,
+        "glare": 2,
+        "calm": 1
+      }
+    },
+    {
+      "id": "at_sea_saltmarrow",
+      "name": "Off Low Saltmarrow",
+      "reach": "The Saltmarrow Reach",
+      "outdoors": true,
+      "backgrounds": [
+        "low_saltmarrow_harbour_far"
+      ],
+      "horizon": 97,
+      "showShip": true,
+      "weatherTable": {
+        "rough": 2,
+        "overcast": 2,
+        "rain": 1,
+        "glare": 1
+      }
+    },
+    {
+      "id": "saltmarrow_reef",
+      "name": "The Saltmarrow Reef",
+      "reach": "The Saltmarrow Reach",
+      "outdoors": true,
+      "backgrounds": [],
+      "horizon": 84,
+      "draft": true,
+      "weatherTable": {
+        "rough": 3,
+        "overcast": 2,
+        "storm": 1
+      }
+    }
+  ]
+}

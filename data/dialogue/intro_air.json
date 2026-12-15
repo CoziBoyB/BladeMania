@@ -1,0 +1,20 @@
+{
+  "id": "intro_air", "title": "Prologue: Lifting Every Isle", "draft": true,
+  "location": "at_sea_saltmarrow", "weather": "glare", "start": "c1",
+  "nodes": {
+    "c1": { "speaker": "narrator", "text": "AtD 301. A rare clear crossing window, paid for in advance. Sun on the brass. A Commodore of Vantage and Holm on your deck.", "next": "c2", "effects": [{ "setFlag": "met_hale" }] },
+    "c2": { "speaker": "charter_commodore_hale", "expr": "smile", "text": "Captain {captain}! The Company is grateful for your continued service. I'm told I have to open with that.", "next": "c3" },
+    "c3": { "speaker": "charter_commodore_hale", "expr": "neutral", "text": "The Throne's tithe-ship Patience vanished in a dead calm. Aboard her: a sealed Charter strongbox. The Company would like it back.", "next": "c4", "effects": [{ "setFlag": "heard_patience" }] },
+    "c4": { "speaker": "charter_commodore_hale", "expr": "nervous", "text": "What's in it? Company property. What kind? The expensive kind. Next question.",
+      "choices": [
+        { "text": "You'll get your strongbox, Commodore.", "next": "c5", "effects": [{ "standing": { "faction": "charter", "delta": 5 } }] },
+        { "text": "There were twelve Bell-wards aboard too.", "next": "c6" },
+        { "text": "You don't know what's in it either, do you?", "next": "c7" }
+      ] },
+    "c5": { "speaker": "charter_commodore_hale", "expr": "smile", "text": "Splendid. I do love a contractor who doesn't read the clauses.", "next": "c8" },
+    "c6": { "speaker": "charter_commodore_hale", "expr": "nervous", "text": "...Yes. Twelve. If you find them, find them. I'm not a monster. I'm a Commodore. It's different paperwork.", "next": "c8", "effects": [{ "standing": { "faction": "throne", "delta": 2 } }] },
+    "c7": { "speaker": "charter_commodore_hale", "expr": "shocked", "text": "I know it's worth more than this ship. And more than me, according to my contract. Which I did read. Once.", "next": "c8", "effects": [{ "setFlag": "hale_doesnt_know" }] },
+    "c8": { "speaker": "charter_commodore_hale", "expr": "neutral", "text": "Juno and Hadiza sail with you. Juno is forty bond-hours from freedom, so don't let her near the rigging during a quota review.", "next": "c9" },
+    "c9": { "speaker": "narrator", "text": "The window holds, as the forecast promised. Low Saltmarrow rises out of the haze: a Throne island, leased to the Charter, with a Warden harbour.", "effects": [{ "goto": "harbour_arrival" }] }
+  }
+}

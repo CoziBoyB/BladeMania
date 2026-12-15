@@ -1,0 +1,85 @@
+{
+  "id": "tidemoot_after",
+  "title": "Act 1: After the Moot",
+  "draft": true,
+  "location": "low_saltmarrow_harbour",
+  "weather": "overcast",
+  "start": "a1",
+  "nodes": {
+    "a1": {
+      "speaker": "narrator",
+      "text": "The Moot breaks up. The tide comes in over the steps where it sat.",
+      "next": [
+        {
+          "if": {
+            "flag": "greaves_confessed"
+          },
+          "to": "w1"
+        },
+        {
+          "to": "l1"
+        }
+      ]
+    },
+    "w1": {
+      "speaker": "wardens_marla_brine",
+      "expr": "smile",
+      "text": "Held at anchor all night and gone by morning, with not a breath of wind! I told you. Lights in the sky.",
+      "next": "w2"
+    },
+    "w2": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "smile",
+      "text": "You believed me. Nobody believes apprentices. Thank you, Captain.",
+      "effects": [
+        {
+          "standing": {
+            "faction": "wardens",
+            "delta": 5
+          }
+        }
+      ],
+      "next": "w3"
+    },
+    "w3": {
+      "speaker": "narrator",
+      "text": "A man who smells of nothing. A ship moved without wind. You think of Mr. Vane's dry coat, and the handkerchief in your pocket.",
+      "next": "h1"
+    },
+    "l1": {
+      "speaker": "wardens_marla_brine",
+      "expr": "neutral",
+      "text": "Don't fret, love. Greaves owes me eleven marks. Owing men talk, sooner or later.",
+      "next": "l2"
+    },
+    "l2": {
+      "speaker": "wardens_harbourmaster_greaves",
+      "expr": "smile",
+      "text": "Still here, Captain? The Patience sailed. It's in my log.",
+      "next": "h1"
+    },
+    "h1": {
+      "speaker": "wardens_marla_brine",
+      "expr": "nervous",
+      "text": "One more thing. Old Brannigan went out past the reef at dawn. Says there's brass glinting in the shallows. Something big went down there.",
+      "effects": [
+        {
+          "setFlag": "heard_reef_brass"
+        },
+        {
+          "setFlag": "m4_complete"
+        }
+      ],
+      "next": "h2"
+    },
+    "h2": {
+      "speaker": "narrator",
+      "text": "If Brannigan is right, the Patience is out past the reef. You'll need a crew, and a boat, by tonight.",
+      "effects": [
+        {
+          "goto": "night_docks"
+        }
+      ]
+    }
+  }
+}

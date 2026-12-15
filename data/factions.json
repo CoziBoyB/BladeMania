@@ -1,0 +1,157 @@
+{
+  "startingStanding": {
+    "home": 30,
+    "otherVisible": 0,
+    "halcyon": 0
+  },
+  "tiers": [
+    {
+      "id": "hostile",
+      "name": "Hostile",
+      "min": -100,
+      "max": -50
+    },
+    {
+      "id": "wary",
+      "name": "Wary",
+      "min": -49,
+      "max": -10
+    },
+    {
+      "id": "neutral",
+      "name": "Neutral",
+      "min": -9,
+      "max": 19
+    },
+    {
+      "id": "friendly",
+      "name": "Friendly",
+      "min": 20,
+      "max": 39
+    },
+    {
+      "id": "trusted",
+      "name": "Trusted",
+      "min": 40,
+      "max": 79
+    },
+    {
+      "id": "sworn",
+      "name": "Sworn",
+      "min": 80,
+      "max": 100
+    }
+  ],
+  "factions": [
+    {
+      "id": "throne",
+      "side": "Land",
+      "name": "The Sunken Throne",
+      "short": "Throne",
+      "motto": "The Emperor holds back the sea. Pay what is owed.",
+      "colour": "#8e2b2b",
+      "accent": "#c9a23a",
+      "text": "#e07068",
+      "lead": "throne_prelate_marrow",
+      "party": [
+        "throne_ser_odo",
+        "throne_sister_mireille"
+      ],
+      "ship": "player_ship_throne",
+      "intro": "intro_land",
+      "hidden": false,
+      "pitch": "Faith, law and paperwork. Litanies heal, Edicts bind, and every form is filed in triplicate.",
+      "latinName": "Solium Submersum",
+      "latinMotto": "Imperator mare arcet. Debitum solvite.",
+      "homeland": "Hallowmere",
+      "theme": {
+        "frame": "#8e2b2b",
+        "light": "#d8c9a3",
+        "fill": "#1a1214",
+        "button": "#2a1a1d"
+      }
+    },
+    {
+      "id": "wardens",
+      "side": "Sea",
+      "name": "The Tidewardens",
+      "short": "Wardens",
+      "motto": "Every crossing has a price.",
+      "colour": "#235f63",
+      "accent": "#7ef0e6",
+      "text": "#7ef0e6",
+      "lead": "warden_ilse_varr",
+      "party": [
+        "wardens_apprentice_kio",
+        "wardens_crake"
+      ],
+      "ship": "player_ship_wardens",
+      "intro": "intro_sea",
+      "hidden": false,
+      "pitch": "Ferrymen and bankers who alone can cross the Wrack. Read the current; see the blow before it lands.",
+      "latinName": "Custodes Aestus",
+      "latinMotto": "Omnis transitus pretium habet.",
+      "homeland": "The Tidecastle",
+      "theme": {
+        "frame": "#235f63",
+        "light": "#7ef0e6",
+        "fill": "#0b1a1c",
+        "button": "#12292c"
+      }
+    },
+    {
+      "id": "charter",
+      "side": "Air",
+      "name": "The Gilded Charter",
+      "short": "Charter",
+      "motto": "We lift every isle.",
+      "colour": "#2c3c6e",
+      "accent": "#b08d3c",
+      "text": "#9db0ee",
+      "lead": "charter_commodore_hale",
+      "party": [
+        "charter_deckhand_juno",
+        "charter_engineer_hadiza"
+      ],
+      "ship": "player_ship_charter",
+      "intro": "intro_air",
+      "hidden": false,
+      "pitch": "Airships, clockwork and contracts. Progress for anyone willing to sign.",
+      "latinName": "Charta Aurata",
+      "latinMotto": "Omnes insulas attollimus.",
+      "homeland": "Highcount",
+      "theme": {
+        "frame": "#2c3c6e",
+        "light": "#c7af76",
+        "fill": "#0e1323",
+        "button": "#172039"
+      }
+    },
+    {
+      "id": "halcyon",
+      "side": "Atmosphere",
+      "name": "Halcyon",
+      "short": "???",
+      "motto": "Fair weather, faithfully foretold.",
+      "colour": "#eef2f5",
+      "accent": "#9fd8ff",
+      "text": "#9fd8ff",
+      "lead": "halcyon_emissary",
+      "party": [],
+      "ship": null,
+      "intro": null,
+      "hidden": true,
+      "pitch": "",
+      "latinName": "Societas Halcyonia",
+      "latinMotto": "Serenitas, fideliter praedicta.",
+      "homeland": "The Still Spire",
+      "theme": {
+        "frame": "#d9e3ea",
+        "light": "#9fd8ff",
+        "fill": "#1b2833",
+        "button": "#253747"
+      }
+    }
+  ],
+  "note": "theme: the interface colours once this is your faction (frames, buttons, standing bar). The brass frame art is recoloured: frame = border, light = highlight and accent, fill = panel, button = button face."
+}

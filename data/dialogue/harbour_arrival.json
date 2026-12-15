@@ -1,0 +1,203 @@
+{
+  "id": "harbour_arrival",
+  "title": "Act 1: The Patience",
+  "draft": true,
+  "location": "low_saltmarrow_harbour",
+  "weather": "storm",
+  "start": "h1",
+  "nodes": {
+    "h1": {
+      "speaker": "narrator",
+      "text": "Low Saltmarrow harbour. By the time you tie up, the sky has turned. Rain hammers the quay.",
+      "next": "h2",
+      "effects": [
+        {
+          "setFlag": "arrived_saltmarrow"
+        }
+      ]
+    },
+    "h2": {
+      "speaker": "wardens_harbourmaster_greaves",
+      "expr": "neutral",
+      "text": "Mooring's two marks a night. Storm surcharge, one more. Complaints, five.",
+      "next": "h3",
+      "effects": [
+        {
+          "setFlag": "met_greaves"
+        }
+      ]
+    },
+    "h3": {
+      "speaker": "wardens_harbourmaster_greaves",
+      "expr": "nervous",
+      "text": "The Patience? Departed. It's in my log. Clear as day. Don't look at my log.",
+      "choices": [
+        {
+          "text": "Departed, during a dead calm?",
+          "next": "h4"
+        },
+        {
+          "text": "Can I see that log?",
+          "next": "h5"
+        }
+      ]
+    },
+    "h4": {
+      "speaker": "wardens_harbourmaster_greaves",
+      "expr": "angry",
+      "text": "Ships leave in calms. That's what calms are for. Ask the Almanac man. He sells them.",
+      "next": "h6"
+    },
+    "h5": {
+      "speaker": "wardens_harbourmaster_greaves",
+      "expr": "angry",
+      "text": "You can see the back of my coat. Harbour business. Warden business.",
+      "next": "h6",
+      "effects": [
+        {
+          "setFlag": "asked_greaves_log"
+        }
+      ]
+    },
+    "h6": {
+      "speaker": "wardens_marla_brine",
+      "expr": "smile",
+      "text": "Don't mind Greaves, love, he's all pipe and no tobacco. You want the Patience? I'll tell you what I saw.",
+      "next": "h7"
+    },
+    "h7": {
+      "speaker": "wardens_marla_brine",
+      "expr": "nervous",
+      "text": "Night of the calm. Lights up in the sky. Not stars. Not lanterns. Moving, careful-like, like they had somewhere to be.",
+      "next": "h8",
+      "effects": [
+        {
+          "setFlag": "heard_sky_lights"
+        }
+      ]
+    },
+    "h8": {
+      "speaker": "wardens_marla_brine",
+      "expr": "neutral",
+      "text": "Nobody believes a fishwife. That's how fishwives hear everything.",
+      "next": "h9"
+    },
+    "h9": {
+      "speaker": "halcyon_mr_calloway_vane",
+      "expr": "smile",
+      "text": "Almanac, Captain? Spring edition, one mark. Fair weather, faithfully foretold.",
+      "next": "h10"
+    },
+    "h10": {
+      "speaker": "halcyon_mr_calloway_vane",
+      "expr": "neutral",
+      "text": "The calm of the fourteenth? Page nine. Fourth bell to the ninth, exactly as printed. We're never wrong. It's rather the point of us.",
+      "choices": [
+        {
+          "text": "Buy the Almanac.",
+          "next": "h11",
+          "effects": [
+            {
+              "giveEvidence": "almanac"
+            },
+            {
+              "giveEvidence": "almanac_calm_page"
+            }
+          ]
+        },
+        {
+          "text": "Never wrong? About weather?",
+          "next": "h12",
+          "effects": [
+            {
+              "giveEvidence": "almanac"
+            },
+            {
+              "giveEvidence": "almanac_calm_page"
+            }
+          ]
+        }
+      ]
+    },
+    "h11": {
+      "speaker": "halcyon_mr_calloway_vane",
+      "expr": "smile",
+      "text": "Splendid. Keep it dry, now.",
+      "next": "h13"
+    },
+    "h12": {
+      "speaker": "halcyon_mr_calloway_vane",
+      "expr": "smile",
+      "text": "Weather is only the future, Captain, and the future is very well behaved if you plan it properly. One mark. Have one on the house.",
+      "next": "h13"
+    },
+    "h13": {
+      "speaker": "narrator",
+      "text": "You notice his coat. It is raining hard enough to drown a gull, and Mr. Vane's coat is perfectly dry.",
+      "next": "h14"
+    },
+    "h14": {
+      "speaker": "halcyon_hollis",
+      "expr": "neutral",
+      "text": "Evening. Bad night for it.",
+      "next": "h15"
+    },
+    "h15": {
+      "speaker": "narrator",
+      "text": "A dockworker. Friendly. Forgettable. He tips his cap and walks off into the rain.",
+      "choices": [
+        {
+          "text": "Look at where he was standing.",
+          "next": "h16",
+          "effects": [
+            {
+              "giveEvidence": "dry_handkerchief"
+            },
+            {
+              "setFlag": "found_handkerchief"
+            }
+          ]
+        },
+        {
+          "text": "Let him go.",
+          "next": "h17"
+        }
+      ]
+    },
+    "h16": {
+      "speaker": "narrator",
+      "text": "On the boards: a white handkerchief. The rain has been falling for an hour. The handkerchief is bone dry. So are the boards beneath it.",
+      "next": "h17"
+    },
+    "h17": {
+      "speaker": "wardens_harbourmaster_greaves",
+      "expr": "nervous",
+      "text": "You're still here. Fine. Tomorrow, at the Tide-Moot, you can ask your questions properly. In front of witnesses. Gods help me.",
+      "next": "h18",
+      "present": [
+        {
+          "evidence": "almanac_calm_page",
+          "next": "h17a"
+        }
+      ]
+    },
+    "h18": {
+      "speaker": "narrator",
+      "text": "You find a bunk above the chandler's. The storm wears itself out against the shutters.",
+      "effects": [
+        {
+          "setFlag": "m3_complete"
+        },
+        {
+          "goto": "harbour_morning"
+        }
+      ]
+    },
+    "h17a": {
+      "speaker": "wardens_harbourmaster_greaves",
+      "expr": "nervous",
+      "text": "A torn page. Lovely. Save it for the Moot, Captain. Wind or no wind, it's in my log.",
+      "next": "h18"
+    }
+  }
+}

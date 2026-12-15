@@ -1,0 +1,19 @@
+{
+  "id": "weather_demo", "title": "Test: weather reactions", "draft": true, "test": true,
+  "location": "low_saltmarrow_harbour", "weather": "storm", "noWeatherGags": true, "start": "w1",
+  "nodes": {
+    "w1": { "speaker": "narrator", "text": "Weather reaction test. Commodore Hale has volunteered. He was not asked.", "next": "w2" },
+    "w2": { "speaker": "charter_commodore_hale", "expr": "smile", "text": "Lightning first, I'm told. The Company assures me it's perfectly safe.", "next": "w3" },
+    "w3": { "speaker": "charter_commodore_hale", "expr": "neutral", "react": "lightning", "text": "As I was saying, perfectly safe.", "next": "w4", "quip": true },
+    "w4": { "speaker": "narrator", "weather": "rough", "text": "The sea gets up.", "next": "w5" },
+    "w5": { "speaker": "charter_commodore_hale", "expr": "neutral", "react": "wave", "text": "Rough water, they said. Stand at the rail, they said.", "next": "w6", "quip": true },
+    "w6": { "speaker": "narrator", "weather": "glare", "text": "The clouds part. Suddenly, unreasonably, the sun.", "next": "w7" },
+    "w7": { "speaker": "charter_commodore_hale", "expr": "neutral", "react": "glare", "text": "Ah. Lovely. Can't see a thing.", "next": "w8" },
+    "w8": { "speaker": "charter_commodore_hale", "expr": "neutral", "text": "Still bright. Still can't see.", "next": "w9" },
+    "w9": { "speaker": "narrator", "weather": "storm", "text": "And now the rule that never breaks: weather never touches Halcyon.", "next": "w10" },
+    "w10": { "speaker": "halcyon_hollis", "expr": "smile", "react": "lightning", "text": "Close one.", "next": "w11" },
+    "w11": { "speaker": "halcyon_hollis", "expr": "neutral", "react": "wave", "text": "Bit damp out.", "next": "w12" },
+    "w12": { "speaker": "halcyon_hollis", "expr": "neutral", "react": "glare", "text": "Fair weather, eh?", "next": "w13" },
+    "w13": { "speaker": "narrator", "text": "Test complete.", "effects": [{ "end": true }] }
+  }
+}

@@ -1,0 +1,362 @@
+{
+ "version": 1,
+ "note": "Room ids match the room backgrounds in the asset index. A lock lists what opens the room; rooms without a lock are open. Act 4 palaces stay hidden until the story reveals them.",
+ "palaces": [
+  {
+   "id": "throne_palace",
+   "faction": "throne",
+   "name": "The Cathedral-Palace of Hallowmere",
+   "latin": "Aula Campanae",
+   "latinMeaning": "Hall of the Bell",
+   "lead": "throne_prelate_marrow",
+   "entry": "throne_cloister",
+   "hub": "throne_nave",
+   "rooms": [
+    {
+     "id": "throne_cloister",
+     "name": "Cliff Cloister",
+     "role": "entry",
+     "background": "rooms/throne/throne_cloister.png",
+     "npcs": [
+      "throne_old_tamsin"
+     ],
+     "purpose": "Arrival. Old Tamsin tells the story of the Drowning as her grandmother told it.",
+     "dryText": "The Night the Sea Stood Up (Tamsin's telling)",
+     "connects": [
+      "throne_nave"
+     ]
+    },
+    {
+     "id": "throne_nave",
+     "name": "Nave of the Undrowned",
+     "role": "hub",
+     "background": "rooms/throne/throne_nave.png",
+     "npcs": [
+      "throne_prelate_marrow",
+      "throne_ser_odo"
+     ],
+     "purpose": "Audiences with Prelate Marrow, faction quests, blessings before voyages.",
+     "dryText": "Saints of the Undrowned",
+     "connects": [
+      "throne_cloister",
+      "throne_archive",
+      "throne_bell_loft",
+      "throne_inkquisition"
+     ]
+    },
+    {
+     "id": "throne_archive",
+     "name": "Ledgerhouse Archive",
+     "role": "room",
+     "background": "rooms/throne/throne_archive.png",
+     "npcs": [
+      "throne_tithe_collector_brann"
+     ],
+     "purpose": "Look up records, find evidence, settle tithes. A hidden door leads to the Sealed Stacks in Act 3.",
+     "dryText": "Ledgerhouse Record 4471-B",
+     "connects": [
+      "throne_nave"
+     ]
+    },
+    {
+     "id": "throne_bell_loft",
+     "name": "Bell Loft of the Toll-keepers",
+     "role": "room",
+     "background": "rooms/throne/throne_bell_loft.png",
+     "npcs": [
+      "throne_sister_mireille"
+     ],
+     "purpose": "The Choir sings here. Mireille asks where the last twelve Bell-wards went. Best view of the sea.",
+     "dryText": "The Toll-keepers' Hymn (with the missing names)",
+     "connects": [
+      "throne_nave"
+     ]
+    },
+    {
+     "id": "throne_inkquisition",
+     "name": "Chamber of the Seal",
+     "role": "room",
+     "background": "rooms/throne/throne_inkquisition.png",
+     "npcs": [
+      "throne_inquisitor_vashti"
+     ],
+     "purpose": "Inkquisition tribunals: Throne-style showdowns.",
+     "dryText": "Inkquisition warrant for the deserted Bell-ward",
+     "connects": [
+      "throne_nave"
+     ],
+     "lock": {
+      "any": [
+       {
+        "flag": "summoned_by_inkquisition"
+       },
+       {
+        "standing": {
+         "throne": 40
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "wardens_palace",
+   "faction": "wardens",
+   "name": "The Tidecastle",
+   "latin": "Arx Aestus",
+   "latinMeaning": "Citadel of the Tide",
+   "lead": "warden_ilse_varr",
+   "entry": "wardens_undertow_docks",
+   "hub": "wardens_moonpool",
+   "rooms": [
+    {
+     "id": "wardens_undertow_docks",
+     "name": "Undertow Docks",
+     "role": "entry",
+     "background": "rooms/wardens/wardens_undertow_docks.png",
+     "npcs": [
+      "wardens_crake"
+     ],
+     "purpose": "Arrive by sea through the sea-cave. Crake hides a boat here and offers side deals.",
+     "dryText": "Smugglers' chart of the storm-gaps",
+     "connects": [
+      "wardens_moonpool"
+     ]
+    },
+    {
+     "id": "wardens_moonpool",
+     "name": "Moon-Pool Hall",
+     "role": "hub",
+     "background": "rooms/wardens/wardens_moonpool.png",
+     "npcs": [
+      "warden_ilse_varr"
+     ],
+     "purpose": "Audiences with Warden Ilse beside the glowing pool. Tide-Moot showdowns.",
+     "dryText": "The Accord of Still Water",
+     "connects": [
+      "wardens_undertow_docks",
+      "wardens_salt_vault",
+      "wardens_sounding_room",
+      "wardens_elders_tanks"
+     ]
+    },
+    {
+     "id": "wardens_salt_vault",
+     "name": "Salt Vault",
+     "role": "room",
+     "background": "rooms/wardens/wardens_salt_vault.png",
+     "npcs": [
+      "wardens_harbourmaster_greaves"
+     ],
+     "purpose": "The Wardens' bank. Deposit and borrow marks; Greaves comes here to beg for more time on his debts.",
+     "dryText": "Brine Ledger extract: the Patience's crossing fee, paid in advance",
+     "connects": [
+      "wardens_moonpool"
+     ]
+    },
+    {
+     "id": "wardens_sounding_room",
+     "name": "Sounding Room",
+     "role": "room",
+     "background": "rooms/wardens/wardens_sounding_room.png",
+     "npcs": [
+      "wardens_apprentice_kio"
+     ],
+     "purpose": "Plan crossings on the great chart; opens the sailing map.",
+     "dryText": "Current chart: the calm that should not be",
+     "connects": [
+      "wardens_moonpool"
+     ]
+    },
+    {
+     "id": "wardens_elders_tanks",
+     "name": "Elders' Tanks",
+     "role": "room",
+     "background": "rooms/wardens/wardens_elders_tanks.png",
+     "npcs": [
+      "wardens_elder_thessaly"
+     ],
+     "purpose": "The Drowned Elders float in brine. Their riddles are forecasts.",
+     "dryText": "Thessaly's riddle of the dry man",
+     "connects": [
+      "wardens_moonpool"
+     ],
+     "lock": {
+      "standing": {
+       "wardens": 20
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "charter_palace",
+   "faction": "charter",
+   "name": "Holm Spire",
+   "latin": "Turris Rationum",
+   "latinMeaning": "Tower of Accounts",
+   "lead": "charter_commodore_hale",
+   "entry": "charter_sky_dock",
+   "hub": "charter_boardroom",
+   "rooms": [
+    {
+     "id": "charter_sky_dock",
+     "name": "Sky Dock",
+     "role": "entry",
+     "background": [
+      "rooms/charter/charter_sky_dock_back.png",
+      "rooms/charter/charter_sky_dock_front.png"
+     ],
+     "npcs": [
+      "charter_deckhand_juno"
+     ],
+     "purpose": "Arrive by airship. Juno works the moorings and hates her quota.",
+     "dryText": "Bond-hour quota notice (revised again)",
+     "connects": [
+      "charter_boardroom",
+      "charter_counting_house"
+     ]
+    },
+    {
+     "id": "charter_boardroom",
+     "name": "Boardroom of the Overboard",
+     "role": "hub",
+     "background": "rooms/charter/charter_boardroom.png",
+     "npcs": [
+      "charter_commodore_hale"
+     ],
+     "purpose": "Audiences with Commodore Hale under the five company portraits. Contract-arbitration showdowns.",
+     "dryText": "Charter Articles, Clause Nine (redacted)",
+     "connects": [
+      "charter_sky_dock",
+      "charter_counting_house",
+      "charter_orrery_workshop",
+      "charter_salon"
+     ]
+    },
+    {
+     "id": "charter_counting_house",
+     "name": "Counting-House",
+     "role": "room",
+     "background": "rooms/charter/charter_counting_house.png",
+     "npcs": [
+      "charter_debt_clerk_abernathy",
+      "charter_enforcer_krell"
+     ],
+     "purpose": "Contracts, debts and bribes under the quota board. Liquidator Krell patrols.",
+     "dryText": "Ledger of payments to the H. Met. Society",
+     "connects": [
+      "charter_boardroom",
+      "charter_sky_dock"
+     ]
+    },
+    {
+     "id": "charter_orrery_workshop",
+     "name": "Orrery Workshop",
+     "role": "room",
+     "background": "rooms/charter/charter_orrery_workshop.png",
+     "npcs": [
+      "charter_engineer_hadiza"
+     ],
+     "purpose": "Hadiza opens Brass Steward memories and upgrades gear.",
+     "dryText": "Brass Steward service manual: company keys",
+     "connects": [
+      "charter_boardroom"
+     ]
+    },
+    {
+     "id": "charter_salon",
+     "name": "Lady Gilt's Salon",
+     "role": "room",
+     "background": "rooms/charter/charter_salon.png",
+     "npcs": [
+      "charter_lady_ottilie_gilt"
+     ],
+     "purpose": "High-society intrigue over tea; Ottilie trades secrets.",
+     "dryText": "A letter sealed in sky-blue wax",
+     "connects": [
+      "charter_boardroom"
+     ],
+     "lock": {
+      "flag": "invited_by_ottilie"
+     }
+    }
+   ]
+  },
+  {
+   "id": "halcyon_palace",
+   "faction": "halcyon",
+   "name": "The Still Spire",
+   "latin": "Turris Tranquilla",
+   "latinMeaning": "The Calm Tower",
+   "lead": "halcyon_emissary",
+   "entry": "halcyon_forecast_gallery",
+   "hub": "halcyon_engine_choir",
+   "hiddenUntil": "act4_high_calm",
+   "rooms": [
+    {
+     "id": "halcyon_forecast_gallery",
+     "name": "Forecast Gallery",
+     "role": "entry",
+     "background": "rooms/halcyon/halcyon_forecast_gallery.png",
+     "npcs": [
+      "halcyon_mr_calloway_vane"
+     ],
+     "purpose": "Vane welcomes the player like an old friend. Barometers, almanac presses.",
+     "dryText": "The Almanac, first edition, AtD 0",
+     "connects": [
+      "halcyon_engine_choir",
+      "halcyon_still_air_lab"
+     ]
+    },
+    {
+     "id": "halcyon_still_air_lab",
+     "name": "Laboratory of Still Air",
+     "role": "room",
+     "background": "rooms/halcyon/halcyon_still_air_lab.png",
+     "npcs": [
+      "halcyon_dr_orsolya_pell"
+     ],
+     "purpose": "Dr. Pell bottles calm and doubts what it is for.",
+     "dryText": "Lab notes: on bottling a calm",
+     "connects": [
+      "halcyon_forecast_gallery",
+      "halcyon_engine_choir"
+     ]
+    },
+    {
+     "id": "halcyon_engine_choir",
+     "name": "Engine Choir",
+     "role": "hub",
+     "background": "rooms/halcyon/halcyon_engine_choir.png",
+     "npcs": [
+      "halcyon_sister_clear"
+     ],
+     "purpose": "The weather engines turn while the choir sings to them.",
+     "dryText": "Hymn to the Engines",
+     "connects": [
+      "halcyon_forecast_gallery",
+      "halcyon_still_air_lab",
+      "halcyon_observatory"
+     ]
+    },
+    {
+     "id": "halcyon_observatory",
+     "name": "The Emissary's Observatory",
+     "role": "room",
+     "background": "rooms/halcyon/halcyon_observatory.png",
+     "npcs": [
+      "halcyon_emissary",
+      "halcyon_agent_seven"
+     ],
+     "purpose": "The final offer, made above the whole Dominion.",
+     "dryText": "Minutes of Cloud Nine",
+     "connects": [
+      "halcyon_engine_choir"
+     ]
+    }
+   ]
+  }
+ ]
+}

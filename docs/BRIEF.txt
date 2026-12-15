@@ -1,0 +1,1074 @@
+
+The Drowned Dominion – Claude Code build prompt
+ · 
+How to use this prompt
+This whole document is the brief for Claude Code. Hand it over as a file, together with the art asset pack, so Claude Code can reread it at any time.
+- 
+- 
+Export this doc as Markdown and save it in an empty project folder as BRIEF.md.
+- 
+Unzip the asset pack (drowned-dominion-v5.1.zip) into that folder. It creates an assets/ folder holding every portrait, sprite, effect overlay, icon and background, plus an index file that describes each one and how its sheets are laid out (section 8 has the details). It also adds tools/art (the code that draws all character art), docs/ART_STYLE_GUIDE.md, docs/CLAUDE_CODE_CONNECTORS.md (how to make art with Will's pixel-art and Canva connectors), a Claude Code art skill in .claude/skills, and a concept/ folder of painted reference art.
+- 
+Open Claude Code in that folder and send it this message: "Read BRIEF.md in full, then assets/index.json. Then propose the tech stack and a milestone plan, and wait for my OK before writing any code."
+- 
+Work through the milestones in section 12 one at a time, testing each on a phone before moving on.
+Claude Code needs both files. Given only the asset pack, it will just audit the art and ask what to do with it.
+The original design canvas (character styles, weather reactions, phone mockup and NPC cast) is here for reference: 
+- Drowned Dominion design canvas. Will needs to share it with you before you can open it.
+1. Project brief and working style
+Build The Drowned Dominion, a mobile, portrait-mode, turn-based pixel-art RPG. It combines Final Fantasy-style menu battles with Ace Attorney-style dialogue showdowns, set on an original storm-ocean world ruled by four factions. The owner is Will, who is not a developer. Everything from section 2 onward is the game's design.
+What the player does: picks one of three factions at the start (Land, Sea or Air), captains a small crew between islands, fights turn-based battles, and wins arguments by pressing witnesses and presenting evidence. Their choices shift their standing with every faction, and a hidden fourth power, Halcyon, slowly comes into view.
+How to work with Will:
+- 
+- 
+Before writing code, propose a tech stack and a milestone plan in plain language, and wait for his OK.
+- 
+Recommended default stack, unless you have a better reason: TypeScript + Vite + HTML5 Canvas 2D, run as an installable mobile web app (PWA), wrapped later with Capacitor for an Android build. It can be tested on a phone over Wi-Fi from day one, and it gives full control for the custom physics engine and pixel-perfect rendering. If you recommend something else, explain the trade-off in one paragraph.
+- 
+Work in the milestones from section 12. After each one, tell Will exactly how to open and test it on his Android phone, and what to look for.
+- 
+Explain every new system in plain language with a small example, as if to a smart beginner. Keep a running CHANGELOG.md.
+- 
+Ask before making big design decisions this brief doesn't cover. Make small ones yourself and list them in the milestone summary.
+- 
+Never invent lore that contradicts this brief. Add new lore only to the data files, marked draft: true, so Will can review it.
+- 
+Keep all story content (dialogue, characters, factions, evidence, Dry Texts entries, enemies, weather tables) in data files, never hard-coded. Will must be able to add chapters without touching code.
+2. Tone and themes
+The game should feel like three famous sci-fi power structures, rebuilt as an original age-of-sail world: a guild that owns all travel, corporations that own people's lives, and a god-emperor's empire held together by faith and paperwork. Borrow the feeling, never the names (section 12 lists the guardrails).
+Source feeling
+What it means in the real lore
+How it lives in the Drowned Dominion
+The travel guild (Dune)
+A guild holds a monopoly on interstellar travel and banking. Its navigators are humans mutated by a drug that gives them limited foresight to find safe paths. It stays officially neutral, balancing the Emperor and the noble houses, and works from the shadows.
+The Tidewardens. Only they can cross the storm-walls. They are changed by Gloam, a glowing deep-sea substance, and they also hold everyone's money.
+The corporations (Alien)
+Five corporations rule Earth after governments collapsed, starting as a triumvirate of three. Workers are expendable line items: secret orders put the cargo first and the crew last, synthetic crew carry hidden loyalties, and work contracts get extended at the last minute.
+The Gilded Charter. Five charter companies own the islands and the people on them, with smiling slogans, secret sealed clauses and clockwork stewards who serve the company first.
+The empire (Warhammer 40k)
+An emperor kept alive on a throne for millennia, worshipped as a god. His throne powers the beacon that makes travel possible. An endless bureaucracy collects tithes of goods and people, and its errors can doom whole worlds.
+The Sunken Throne. An emperor sealed under the sea for 300 years. His Lantern guides the Wardens through the storms. The Ledgerhouse taxes islands that sank decades ago.
+Tone rules for every scene:
+- 
+- 
+Grim world, warm wink. The world is oppressive, but the characters are funny, expressive and human, as in Ace Attorney. Comedy comes from character (a sweating debt-clerk, a guard who follows the rules to the letter) and from the absurdity of the systems. It never mocks real suffering.
+- 
+No clean hands. Every faction does real good and real harm. The player should never feel one faction is simply right.
+- 
+Systems are the villains. Most antagonists are ordinary people doing their jobs inside cruel machines: a clerk who must enforce a quota, a guard who must collect a tithe.
+- 
+Power comes from dependence. Whoever controls passage, money, faith or weather controls everyone. Every faction needs the others, and each would like to need them less.
+- 
+Small people, big leverage. The player can't defeat an empire in battle. They win with evidence, timing, secrets and choosing who to stand with.
+- 
+The price of power shows on the body. Wardens glow and grow gills. Halcyon agents have pale sky-blue eyes. Throne clergy go grey and hollow-eyed from vigil. Charter workers carry the marks of bond-labour.
+- 
+The weather is never neutral. Storms, calms and glare are a constant presence, and late in the story the player learns someone is making them.
+3. The world: the Drowned Dominion
+The game is set in the year 301 After the Drowning (AtD), on the drowned remains of a continent now broken into hundreds of islands. The technology is age of sail: wooden and iron-clad ships, gas-bag airships with brass engines, clockwork, gaslight, flintlocks and cutlasses, and early steam. Only Halcyon has anything more advanced, and it hides it.
+History in five beats
+- 
+- 
+The Dominion. An empire ruled the continent from the great city of Castellane, under the Aurek dynasty.
+- 
+The Drowning (AtD 0). In one season the sea stood up. Castellane sank with Emperor Aurek IV sealed inside his cathedral-palace, the Bell. The survivors fled to the high ground.
+- 
+The Wrack rises. Permanent walls of storm, the Maelstrom (sailors call them the Wrack), formed between island groups. Ordinary ships that try to cross them vanish.
+- 
+The Wardens and the Lantern. Divers discovered Gloam in the trenches around drowned Castellane, and with it the ability to cross the Wrack. At the same time a beam of light, the Lantern, began to rise from the Bell. Only Gloam-changed eyes can see it, and the Wardens steer by it. The Church declared the Emperor alive, holding back the sea from below.
+- 
+The Charter era. The surviving empire, the Sunken Throne, borrowed heavily to rebuild. It paid in island concessions to merchant companies, which became the Gilded Charter. Today the Throne rules in name, the Charter owns in practice, and the Wardens decide who goes where.
+Key substances and wonders
+- 
+- 
+Gloam: a glowing blue-green brine harvested only by the Wardens from vents around drowned Castellane. It lets the user hear the currents, sensing safe channels a few minutes ahead. It extends life, it is addictive, and it changes the body: glowing eyes first, then glowing veins, gills and webbed hands. The oldest Wardens live in brine tanks.
+- 
+The Lantern of Castellane: a beam rising from the Bell, kept lit by the Choir, priests who sing to the Emperor in shifts that never stop. The Throne also sends people down into the Bell as tithe, the Bell-wards, and none come back. Without the Lantern, even Wardens get lost.
+- 
+The Almanac: a cheap yearly weather almanac printed by the quaint Halcyon Meteorological Society, bought by every sailor and fisher. It is never wrong.
+- 
+Rain tax: fresh water is scarce, so the Throne taxes rain barrels. Collecting rainwater without a stamped cistern licence is a crime.
+The Reaches
+The islands sit in five clusters called Reaches. Inside a Reach, local boats can sail on calm days. Crossing between Reaches means crossing the Wrack, which needs a Warden.
+Reach
+What it is
+Who holds it
+The Spire Reach
+Steep mountain-islands, cathedrals carved into cliffs, and Hallowmere, the capital-in-exile
+Sunken Throne
+The Saltmarrow Reach
+Fishing, salt-pan and kelp-farm islands; v1 takes place on Low Saltmarrow
+Throne by law, leased to the Charter, with a Warden harbour
+The Gilded Reach
+Company islands with airship docks on cliff-masts, company towns and counting-houses at Highcount
+Gilded Charter
+The Fathoms
+The waters over drowned Castellane, with the floating Warden citadel, the Tidecastle, and the Gloam vents
+Tidewardens
+The High Calm
+A rumoured region above the clouds where it never storms; ships that look for it don't return
+Unknown (secretly Halcyon)
+4. The four factions
+Four powers share the Dominion, and each one depends on the others. Land, Sea and Air can be chosen at the start. Atmosphere, Halcyon, stays hidden until late in the story.
+Land: the Sunken Throne (Solium Submersum)
+"Imperator mare arcet. Debitum solvite." The Emperor holds back the sea. Pay what is owed.
+- 
+- 
+Public face: the lawful empire and the true faith. It keeps order, crowns governors, blesses ships and keeps the Lantern lit.
+- 
+Reality: an empire run by an absent, possibly dead emperor, held together by ritual, debt and paperwork. It is deeply in debt to the Charter and can't cross a single storm-wall without the Wardens.
+- 
+Institutions:
+- 
+- 
+The Church of the Undrowned: worships Aurek IV as the saint who holds back the sea. Its sermons, saints' days and relic trade shape everyday life.
+- 
+The Ledgerhouse: the imperial bureaucracy. It records every tithe on salt-cured vellum and moves at the speed of a Warden mail-run. Its errors are legendary: tithe bills sent to islands that sank 80 years ago, a garrison posted to a reef, a governor declared dead while still in office.
+- 
+The Choir of the Bell: keeps the Lantern lit with endless song and receives the Bell-wards. Its singers are the Toll-keepers: they keep the Bell tolling, and they collect the tolls.
+- 
+The Bellguard: temple soldiers in crested helms, loyal to the letter of the law.
+- 
+The Inkquisition: Inkquisitors, who judge by what is written and answer only to the Emperor's Seal. They hunt heresy, smuggling and desertion under the motto "Quod scriptum est, est" (What is written, is).
+- 
+Voice: formal, scriptural, full of titles and forms. "By the Seal and the Sea."
+- 
+Battle flavour: Litanies (party buffs and heals), Edicts (debuffs such as Writ of Seizure, which locks an enemy's item use) and holy smites.
+- 
+Buried secret: in the Ledgerhouse's sealed archive sits Aurek IV's last decree, written as the water rose. It forbids his own worship: "I am a man, and I am drowning." The Church has buried it for three centuries.
+Sea: the Tidewardens (Custodes Aestus, "guardians of the tide")
+"Omnis transitus pretium habet." Every crossing has a price.
+- 
+- 
+Public face: neutral ferrymen and bankers. They carry anyone who pays, keep everyone's deposits and take no side.
+- 
+Reality: the most powerful faction alive. No tithe, cargo, army or letter crosses the Wrack without them, and because they move all money between Reaches, they hold the Brine Ledger, the Dominion's real bank. When an island defies them, they Strand it: no ships in, no ships out, until it gives in.
+- 
+The Accord of Still Water: the founding treaty. The Wardens stay neutral and the other powers never attack a Warden ship. Breaking it means Stranding.
+- 
+Ranks by depth: Shallows (apprentices with faint glowing veins), Fathom-Wardens (full Gloam-sight), Deep Wardens (gills, webbed hands) and the Drowned Elders, who live in brine tanks in the Tidecastle and speak in riddles that are usually forecasts.
+- 
+Voice: calm, sparse, sea-metaphors, unsettling certainty. They answer questions with tide-songs.
+- 
+Battle flavour: Read the Current (reveals the enemy's next action, the gameplay echo of Gloam foresight), tidal crowd control, bleed-style "undertow" damage.
+- 
+Buried secret: the Gloam vents are running dry. Within a generation the Wardens could lose their monopoly. Some Elders whisper about striking a deal with whoever controls the storms.
+Air: the Gilded Charter (Charta Aurata)
+"Omnes insulas attollimus." We lift every isle. (The Charter's motto, first used by Vantage and Holm.)
+- 
+- 
+Public face: progress. Airships, clockwork, jobs, bread and opportunity for anyone willing to sign.
+- 
+Reality: five companies that own most islands outright, through concessions bought from the indebted Throne. Workers sign bond-contracts to earn passage off company islands, counted in bond-hours. The Charter regularly revises the quota just as someone reaches it.
+- 
+Clause Nine: every Charter ship's articles include a sealed clause, opened only by company officers or the ship's clockwork Steward. Its standard wording: "Recover the asset. All other matters are secondary. The crew are a cost."
+- 
+Brass Stewards: clockwork automata that serve as clerks, quartermasters and nannies on Charter ships. They are kind, polite and loyal to the crew until a company key changes their orders.
+- 
+Origin: it began as a triumvirate of three companies, then grew to five. A sixth charter once existed and was "dissolved" by imperial decree a year before the Drowning (see Halcyon).
+- 
+Voice: cheerful corporate politeness over cold arithmetic. "The Company is grateful for your continued service."
+- 
+Battle flavour: contracts and ledgers (Garnish steals items, Collateral trades HP for damage), airship bombardment, Steward summons.
+- 
+Why they want the sky: airships fly over most low weather, but only on calm crossing windows, which the Charter buys from Halcyon's private forecasts. That is the thread that eventually leads the player to Halcyon.
+Company
+Business
+Motto
+Concessions
+Vantage and Holm Aerial Concern
+Airships, sky-freight, the Charter's private navy
+"Lifting Every Isle"
+Highcount and most of the Gilded Reach
+Corvane Mercantile
+Banking against Gloam futures, debt-buying, the company store
+"Your Future, Fairly Priced"
+Trading posts across every Reach
+Sable Reach Salt and Mining
+Salt-pans, seabed mining, bond-labour camps
+"Honest Work, Honest Salt"
+The Saltmarrow Reach (leased from the Throne)
+Orrery Automata Works
+Brass Stewards, clockwork, and the promise of minds preserved in brass
+"Tireless, Faithful, Yours"
+Workshops on Highcount
+Fenwick-Lysle Provisions
+Food, water, rain-licences, tinned fish
+"Nobody Goes Hungry on a Contract"
+Granaries and cisterns everywhere
+The first three companies are the old triumvirate; Orrery and Fenwick-Lysle joined later.
+Atmosphere: Halcyon (Societas Halcyonia, hidden)
+"Serenitas, fideliter praedicta." Fair weather, faithfully foretold.
+- 
+- 
+Public face: the Halcyon Meteorological Society, a quaint, harmless club of gentlemen-scientists who publish the Almanac and sell private forecasts to ship-owners.
+- 
+Reality: the hidden biggest power in the Dominion. Halcyon doesn't predict the weather. It makes it, using weather engines in the High Calm above the clouds. It sells calm crossing windows to the Charter, keeps the Wrack strong enough that the Wardens stay necessary, and holds the debt of all five companies through front banks.
+- 
+Who they are: the sixth charter company, Halcyon Atmospheric, which was dissolved by Aurek IV a year before the Drowning. The Drowning was its first product.
+- 
+Marks of the faction: pale sky-blue eyes from long exposure to the upper air, white tailoring, a tiny cloud-and-sun pin, and stillcharms that keep rain off them, so their agents are always perfectly dry.
+- 
+Voice: warm, reasonable, helpful and completely sure of itself. They never raise their voices, and they offer the player a deal.
+- 
+Rule for the whole game: weather effects never hit Halcyon agents. Lightning, waves and glare always miss them. This is the biggest clue the game gives.
+How the powers depend on each other
+The three visible powers form a loop of dependence: Throne to Wardens to Charter and back. The Wardens also ferry the Throne's tithes and mail, and the Charter pays the Wardens' crossing fees. Halcyon's links stay invisible to the player until Act 4.
+Formal names, mottos and street names
+Latin is the old court tongue of the Dominion. Every faction has a formal Latin name and motto, used on seals, banners and in ceremony. Ordinary people use punning nicknames for each faction's officials, and the officials have quietly adopted them. Every faction has the same four kinds of official, so the names follow one pattern.
+Sunken Throne
+Tidewardens
+Gilded Charter
+Halcyon
+Formal name
+Solium Submersum ("the sunken throne")
+Custodes Aestus ("guardians of the tide")
+Charta Aurata ("the gilded charter")
+Societas Halcyonia ("the Halcyon Society")
+Motto
+Imperator mare arcet. Debitum solvite. ("The Emperor holds back the sea. Pay what is owed.")
+Omnis transitus pretium habet. ("Every crossing has a price.")
+Omnes insulas attollimus. ("We lift every isle.")
+Serenitas, fideliter praedicta. ("Fair weather, faithfully foretold.")
+Enforcers
+Inkquisitors of the Inkquisition: they judge by what is written. Quod scriptum est, est ("What is written, is").
+The Undertow: they pull people under without a ripple. Sub aqua, sine sono ("Under water, without a sound").
+Liquidators: they settle debts, and sometimes people. Omnia solvuntur ("Everything is settled", and also "everything dissolves").
+Dry Cleaners: they clean up loose ends and never get wet. Semper siccus ("Always dry").
+Paper and money
+Ledgermen of the Ledgerhouse
+Brine-brokers of the Salt Vault
+The Fine Print, the company lawyers
+Forecasters, who sell the Almanac
+Inner circle
+Toll-keepers, the Choir of the Bell
+The Drowned Elders
+The Overboard, the council of the five company heads
+Cloud Nine, Halcyon's ruling circle (a deliberate echo of Clause Nine)
+Spies
+Eavesdrops: informants listening under the eaves
+Soundings: Warden informants who take the depth of every rumour
+Inside Traders: company spies inside rival factions
+Fair-Weather Friends: smiling field agents who befriend you
+Character ids in the asset pack stay the same after renames (for example, Liquidator Krell is still charter_enforcer_krell), so existing code keeps working.
+5. Story spine, defection and the Dry Texts
+The full game runs in five acts. v1 builds only the Prologue and the opening of Act 1, but the data and systems must be ready for all of it.
+The acts
+- 
+- 
+Prologue: Choose Your Colours. The player picks Land, Sea or Air, meets their faction lead and arrives on Low Saltmarrow, an island where all three visible powers overlap.
+- 
+Act 1: The Patience. The Throne's tithe-ship Patience vanished during a dead calm that the Almanac had promised to the hour. On board were a year's tithe from the Saltmarrow Reach, twelve Bell-wards and a sealed Charter strongbox. The Throne blames smugglers and the Wardens. The Wardens say the Patience never booked a crossing. The Charter wants its strongbox back and won't say what was in it. The player's investigation leads to the ship's Brass Steward, wrecked on the reef and still carrying its Clause Nine orders. (v1 ends here.)
+- 
+Act 2: Clause Nine. The strongbox held a sealed jar of perfectly still air, technology nobody in the Dominion should have. The Charter and the Throne move towards open conflict, the Wardens Strand Low Saltmarrow, and the player must broker, betray or choose. The first defection chances open.
+- 
+Act 3: The Calm Before. Storms and calms now follow the Almanac to the minute. Elder Thessaly's riddles, Aurek IV's forbidden decree in the Ledgerhouse archive, and an always-dry stranger named Hollis all point upward. Agent Seven starts hunting the player.
+- 
+Act 4: The High Calm. With an airship, a Warden and the Lantern's light, the player reaches the High Calm and finds Halcyon's weather engines. The Drowning was made. Halcyon's Emissary offers the player a seat at the table.
+- 
+Finale: Fair Weather. The ending depends on the player's faction, defections and key choices:
+- 
+- 
+Expose: reveal Halcyon to every Reach, and the old order cracks.
+- 
+Seize: take the weather engines for your faction.
+- 
+Bargain: join Halcyon, bringing calm for some and storms for others.
+- 
+Break: destroy the engines. The Wrack fades, the Wardens' monopoly ends, and nobody knows what the sea will do.
+- 
+Secret ending: carry Aurek IV's decree down into the Bell. What the player finds there is for the lore bible to decide.
+Layers of secrets
+Reveal these in order and never early. Each layer recolours the one before it.
+- 
+- 
+Somebody took the Patience during a calm.
+- 
+The Charter had a secret cargo and a secret order.
+- 
+Someone sells the weather, and that someone is Halcyon.
+- 
+Halcyon caused the Drowning 301 years ago.
+- 
+(Left open for the lore bible.) What the Lantern really is, and whether Aurek IV is alive.
+Halcyon breadcrumbs
+Plant these from the first hour so a sharp player can guess the twist before Act 4:
+- 
+- 
+The Almanac is right about every weather change, to the minute.
+- 
+Weather reactions never hit Halcyon agents (section 7). Hollis stands dry in the rain.
+- 
+Several unrelated NPCs share the same pale sky-blue eyes.
+- 
+Charter receipts show quiet payments to the "H. Met. Society".
+- 
+Some entries in the Dry Texts appear partly redacted until the right clue is found.
+Defection
+Defection is never a menu option. It happens only in a special defection scene, a showdown in which the player must convince the new faction to take them in.
+- 
+- 
+To unlock a defection scene the player needs all three: a key evidence item, standing of at least Trusted (+40) with the target faction, and a specific story flag (for example, having seen their own faction betray them).
+- 
+Consequences: the old faction drops to Hostile (-50). The player keeps learned skills but can't upgrade that faction's tree, and gains the new faction's tree. The old faction lead becomes a rival, some NPCs refuse service, and new "turncoat" dialogue appears.
+- 
+Limits: at most one defection per act. A player who defects twice becomes a Drifter, and every faction treats them with suspicion.
+- 
+In v1: one hidden scene, The Wardens' Offer. A Land or Air player who holds the Clause Nine Order and has Warden standing of +40 or more can hand it to Warden Ilse instead of reporting it, and she offers them a place at the Tidecastle. Sea players see a locked teaser instead.
+The Dry Texts
+The Dry Texts (Libri Sicci) are the in-game lore journal. In a drowned world, anything written that stayed dry is precious, so the player's collected records carry that name. They are the main home for Will's worldbuilding. Entries unlock through dialogue, exploration, evidence and battles.
+- 
+- 
+Categories: Factions, People, Places, Wonders, Weather, Bestiary, Evidence Archive, and Sealed (entries shown with blacked-out words until a clue unlocks them).
+- 
+Each faction writes its own entries in its own voice: Throne entries are Ledgerhouse records with form numbers, Charter entries are cheerful company brochures, Warden entries are tide-songs, and Halcyon material appears as Almanac excerpts.
+- 
+Data fields per entry: id, title, category, voice, body, unlockedBy (flag or evidence id), redactions (text spans hidden until a flag is set), draft (true for unreviewed lore).
+- 
+Two examples of the voice:
+- 
+- 
+Ledgerhouse Record 4471-B, "Low Saltmarrow": Tithe assessed, 1 ship-load salt, 3 souls. Note: prior assessment of 12 souls returned unpaid; island listed as "underwater" in error since AtD 214. Error noted. Assessment stands.
+- 
+Almanac, Spring AtD 301: "Saltmarrow Reach, 14th day: a perfect calm from the fourth bell to the ninth. Fishers may rejoice." (This is the calm in which the Patience vanished.)
+Open questions for Will
+- 
+- 
+What is inside the Bell, and is Aurek IV alive?
+- 
+Do the Wardens know Halcyon makes the Wrack, or have they been fooled too?
+- 
+Does the player have a name and backstory, or a blank captain?
+- 
+How many Reaches does the full game visit before Act 4?
+6. Characters
+The cast is four faction leads plus 20 NPCs, five per faction. Every one has a finished portrait in the asset pack. Use the art as given, and draw any new expressions in the same style (section 8). Every one also has a chibi sprite for battles and the field.
+The player is "the Captain", named by the player, with a small ship and crew. In v1 the Captain has no portrait: their lines appear as dialogue choices.
+Party members: the Captain plus up to two recruits, depending on the starting faction. Land gets Ser Odo and Sister Mireille, Sea gets Apprentice Kio and Crake, and Air gets Deckhand Juno and Engineer Hadiza.
+Faction leads
+Name
+Faction
+Who they are
+Asset file
+Prelate Ossian Marrow
+Sunken Throne
+Keeper of the Saltmarrow tithe-rolls and Land mentor. Weary, devout and dryly funny, he privately suspects the Emperor is dead and hates himself for it.
+portraits/leads/throne_prelate_marrow_neutral.png
+Warden Ilse Varr
+Tidewardens
+Fathom-Warden of the Low Saltmarrow harbour and Sea mentor. Deadpan and calm, with glowing eyes. She protects her apprentices fiercely, and she knows the Gloam vents are failing.
+portraits/leads/warden_ilse_varr_neutral.png
+Commodore Rennick Hale
+Gilded Charter (Vantage and Holm)
+Air mentor. Dashing, scarred and a charming liar with a conscience he resents. He holds the company's claim on the Patience strongbox. He also models all the weather reactions.
+portraits/leads/charter_commodore_hale_*.png (neutral, struck, sooty, soaked, squint, shielding)
+The Emissary
+Halcyon
+Never named. Porcelain mask, glowing visor, floating halo. Speaks only in forecasts. Appears in person only in Act 4; in v1, only as a silhouette in one Dry Texts entry.
+portraits/leads/halcyon_emissary_neutral.png
+NPC cast
+Asset files are in portraits/npcs/, named <faction>_<name>.png.
+Name
+Faction
+Role
+Personality
+Story hook
+Tithe-Collector Brann
+Throne
+Counts every coin, forgives none
+Pompous, precise, secretly terrified of error
+His ledger shows the Patience's tithe as received a day before it sailed
+Sister Mireille
+Throne
+Young acolyte of the Choir
+Curious, kind, asks dangerous questions
+Chosen as next year's Bell-ward; wants to know where the last twelve went
+Ser Odo
+Throne
+Bellguard temple guard
+Loyal to the letter, unexpectedly gentle
+Obeys any properly stamped order, even a forged one
+Inkquisitor Vashti
+Throne
+The Inkquisition
+Cold, patient, never surprised
+Hunting a Bell-ward who deserted the Patience before it vanished
+Old Tamsin
+Throne
+Pilgrim who tells the old capital's stories
+Rambling, sharp-eyed, funny
+Her grandmother's map shows the Bell had a sea-door
+Apprentice Kio
+Wardens
+First voyage, first glowing veins
+Eager, nervous, over-honest
+Was on the Warden boat that turned the Patience away
+Harbourmaster Greaves
+Wardens (harbour)
+Knows every ship and its debts
+Gruff, pipe-smoking, owes everyone
+Took a bribe to log the Patience as departed. First showdown witness.
+Marla Brine
+Wardens (harbour)
+Fishwife and rumour mill
+Loud, warm, misses nothing
+Saw strange lights in the sky on the night of the calm
+Elder Thessaly
+Wardens
+Deep Warden, more sea than woman
+Speaks in riddles, then laughs at you
+Her riddles predict the weather as exactly as the Almanac does
+Crake
+Wardens (harbour)
+Smuggler who runs the storm-gaps
+Smirking, loyal to his crew, hates the Inkquisition
+Smuggled the missing Bell-ward off the Patience
+Debt-Clerk Abernathy
+Charter
+"Your contract, in triplicate"
+Sweating, polite, decent underneath
+Holds the Patience's bond papers; will trade them for protection
+Deckhand Juno
+Charter
+Lives in the rigging
+Cheerful, fearless, furious about her quota
+Was 40 bond-hours from freedom when the quota was raised
+Engineer Hadiza
+Charter
+Keeps the engines singing
+Dry wit, steady hands, trusts machines more than people
+Can open a Brass Steward's sealed memory
+Liquidator Krell
+Charter
+Collects what the clerks can't
+Quiet, scarred, professional
+Sent to recover the strongbox "at any cost"
+Lady Ottilie Gilt
+Charter
+Heiress to a fifth of the sky
+Smug, bored, cleverer than she lets on
+Secretly bankrupt; her shares are pledged to the "H. Met. Society"
+Mr. Calloway Vane
+Halcyon (disguised)
+Friendly forecaster who sells the Almanac at the port
+Endlessly pleasant, never in a hurry
+Never wrong, never wet
+Dr. Orsolya Pell
+Halcyon
+Atmospheric chemist
+Brilliant, guilty, precise
+Made the jar of still air; a possible late-game informant
+Agent Seven
+Halcyon
+Dry Cleaner with no file
+Silent, efficient, behind a respirator
+Cleans up loose ends, starting with the Patience survivors
+Sister Clear
+Halcyon
+Singer in the weather choir
+Serene, glowing eyes, unsettlingly happy
+Sings to the weather engines the way the Choir sings to the Bell
+Hollis
+Halcyon (disguised)
+Fair-Weather Friend posing as a dockworker
+Friendly, forgettable, always nearby
+Halcyon's watcher on Low Saltmarrow in v1, the main breadcrumb
+Every character has a full portrait sheet: five conversation expressions (neutral, smile, angry, shocked, nervous) and, except for Halcyon, five weather reactions (struck, sooty, soaked, squint, shielding). Each expression has blink and talk frames, and every character also has an animated battle sprite.
+7. Gameplay systems
+The core loop: explore an island hub, talk and gather evidence, win a showdown, fight a battle, sail to the next location, save. Every number below lives in a data file so it can be tuned.
+Faction choice and standing
+- 
+- 
+On a new game the player picks Land, Sea or Air, each with its own intro, mentor, party and first quest. All three routes converge on the same Act 1 mystery.
+- 
+Standing is tracked with all four factions on a scale from -100 to +100. Halcyon shows as "???" until Act 4.
+- 
+Starting standing: home faction +30, the other two visible factions 0, Halcyon 0.
+Tier
+Range
+Effect
+Hostile
+-100 to -50
+Attacked on sight, shops closed, no crossings
+Wary
+-49 to -10
+Higher prices, some dialogue locked
+Neutral
+-9 to +19
+Normal service
+Friendly
++20 to +39
+Discounts, extra rumours
+Trusted
++40 to +79
+Faction quests, unlocks defection scenes
+Sworn
++80 to +100
+Faction secrets, best gear, unique endings
+Battles (Final Fantasy-style)
+- 
+- 
+Party: up to 3 active members. Turn-based, with a visible turn-order strip at the top of the screen, ordered by Speed.
+- 
+Commands: Attack, Skill, Item, Defend, Flee. Every target and menu must be usable with one thumb.
+- 
+Stats: HP, Focus (skill points), Power, Guard, Wits (skill power and resistance), Speed.
+- 
+Elements: Tide, Storm, Brass, Faith, Gloam.
+- 
+Status effects: Soaked (slower, takes +50% Storm damage), Singed (damage over time), Dazzled (accuracy down), Bound (can't use items), Undertow (bleed).
+- 
+Faction skill trees: Throne Litanies and Edicts, Warden currents and Read the Current (shows the enemy's next action), Charter contracts and Steward summons. Halcyon weather skills unlock late.
+- 
+v1 enemies: Crake's smugglers, a Bellguard patrol or Charter Liquidators (depending on the player's faction), wrack-eels at the reef, and the boss: the Patience's Brass Steward, which fights by its sealed orders.
+- 
+Rewards: XP, marks (the single v1 currency), items and evidence.
+Dialogue showdowns (Ace Attorney-style)
+- 
+- 
+A witness gives testimony in 3 to 6 statements.
+- 
+During cross-examination the player steps through the statements and can:
+- 
+- 
+Press a statement (callout: "AVAST!") to get more detail, which sometimes reveals new statements or evidence.
+- 
+Present evidence against a statement (callout: "MARK THIS!"). The right evidence on the right statement exposes a contradiction (callout: "BELAY THAT!") and moves the showdown on.
+- 
+A wrong presentation costs 1 of 5 Composure. At 0 the showdown is lost. That is a story branch with consequences, not a game over.
+- 
+Each faction has its own showdown setting: an Inkquisition tribunal, a Charter contract arbitration, or a Warden Tide-Moot.
+- 
+Big full-screen callout text in the pixel font, a screen shake, and a short sting sound for each callout.
+Evidence
+Each evidence item has an id, name, short description, longer "examine" text, a small pixel icon, a source (who gave it or where it was found) and flags it unlocks. v1 evidence includes the Almanac page for the calm, Brann's ledger entry, Greaves's departure log, the Clause Nine Order and a still-dry handkerchief found where Hollis was standing.
+Weather
+Weather is a shared state that drives visuals, dialogue reactions, battle modifiers and sailing physics. Each location has a weather table in data, and story scenes can override it.
+Weather
+Look
+Dialogue reaction
+Battle effect
+Sailing
+Calm
+Flat sea, haze
+None
+None
+Slow drift
+Overcast
+Grey dithered sky
+None
+Gloam skills +10%
+Normal
+Rain
+Rain particles, wet sheen
+None
+20% chance to start Soaked
+Light gusts
+Storm
+Dark sky, lightning flashes
+Lightning: 4% per line
+Storm skills +25%
+Strong gusts, heavy swell
+Rough sea (deck scenes)
+Big waves, spray
+Wave splash: 6% per line
+Accuracy -10%
+Heavy pitch and roll
+Glare
+Sun bloom, bleached colours
+Glare: 10% per line outdoors
+10% chance of Dazzled each turn
+Heat shimmer, calm
+Weather reaction rules:
+- 
+- 
+A reaction hits the character who is currently speaking. Lightning plays a two-frame white flash with a dark bolt, a 4-pixel screen shake and a crack, then switches the portrait to sooty. A wave plays the splash overlay, then soaked. Glare plays the ray bloom, then squint, and the next line can switch to shielding.
+- 
+The aftermath portrait stays for the rest of the scene. An optional, data-driven quip line can follow ("...I'll be billing the Church for this hat.").
+- 
+Limits per scene: 1 lightning, 2 waves, 2 glares. Story-critical scenes set noWeatherGags: true.
+- 
+Weather never hits a Halcyon agent. The bolt, wave or glare visibly curves around them. This is the game's biggest clue, so never break the rule.
+- 
+The Almanac is a key item. It shows the forecast for each location and is always right.
+8. Art direction
+The look is moody, shaded 16-bit-style pixel art: a gothic storm-ocean world with brass, candlelight and glowing Gloam. The style is fixed by the asset pack. Match it exactly when drawing anything new. Make art changes with the code in tools/art and follow the rules in docs/ART_STYLE_GUIDE.md; never hand-edit the PNGs.
+Chosen styles
+- 
+- 
+Dialogue portraits: the detailed chest-up portraits in portraits/, 50 x 54 pixels including the outline. They are the heart of the game.
+- 
+Battle and map sprites: the chibi style in sprites/battle/ (big heads, small bodies, 18 x 23 pixels). The tall gothic versions in sprites/alt_tall/ are an alternative Will may switch to later, so keep sprite size configurable. The pack has chibi sprites for all 24 characters, plus five v1 enemies including the Brass Steward boss.
+- 
+Effects: a mix of the three tested styles. Lightning uses a hard flash, skies and sea use dithered shading, and light sources (lanterns, Gloam eyes, Halcyon visors) use glow halos.
+Rendering rules
+- 
+- 
+Draw the game scene on a low-resolution canvas of 180 x 320 logical pixels and scale it up by the largest whole number that fits the screen, with nearest-neighbour filtering. Fill any leftover border with a dark dithered sea pattern.
+- 
+Draw portraits at 2x the scene's pixel size, as a deliberate close-up layer. Sprites and backgrounds stay at 1x. Never use fractional scaling, smoothing or sub-pixel positions.
+- 
+Draw text separately at the device's real resolution, so it stays crisp.
+Shading rules for new art
+- 
+- 
+Light comes from the top left: a 1-pixel highlight on top and left edges.
+- 
+Shadow is two steps on right and bottom edges: the deepest tone on the edge pixel, a mid shadow on the next, and a checkerboard dither on the third.
+- 
+Every shape gets a 1-pixel outline in #0a0d12.
+- 
+Glowing parts (Gloam eyes, lenses, visors, halos, lanterns) are not shaded. They get a 1-pixel halo instead.
+- 
+Expressions change only the eyes, brows and mouth, plus any props. The head and body never move between expressions.
+Palette
+Role
+Colour
+Deep sea (main background)
+#0e151c
+Storm grey
+#3a4650
+Tarnished brass (UI borders, Throne gold)
+#b08d3c / #c9a23a
+Bone (Throne robes, text)
+#d9d0b8
+Throne crimson
+#8e2b2b
+Warden teal / Gloam glow
+#235f63 / #7ef0e6
+Charter navy
+#2c3c6e
+Halcyon white / sky
+#eef2f5 / #9fd8ff
+Lightning flash
+#fff6c8
+Outline
+#0a0d12
+Weather effects in detail
+The reference frames in reference/ show the target result. Build each effect in-engine from the portrait sheets plus the transparent overlays in effects/overlays/. The reference frames are opaque previews, not game assets.
+- 
+- 
+Lightning: two frames of 80 ms each. The whole screen flashes #fff6c8, the portrait is recoloured to two flash tones, and a jagged 3-pixel dark bolt crosses it. Then a 4-pixel screen shake that settles over 200 ms, the sooty portrait, and 1.5 s of smoke particles.
+- 
+Wave: a pixel wave with a foam edge sweeps up from the bottom left over 250 ms, throws droplet particles, recedes over 300 ms, then the soaked portrait with dripping particles.
+- 
+Glare: pixel rays and a soft bloom from the top-right corner fade in over 400 ms, then the squint portrait. The next line may switch to shielding.
+Animation
+- 
+- 
+Portraits: blink every 2 to 6 seconds at random (one closed-eye frame), and alternate between the base and talk frames while text is typing. Both frames are in every portrait sheet.
+- 
+Battle sprites: starter sheets for idle (2 frames), attack (3), hit (2) and defeat (2) are in the pack. The engine adds the lunge and knockback movement. Refine them or add skill frames in the same style when needed.
+- 
+Callouts: "AVAST!", "MARK THIS!" and "BELAY THAT!" slam onto the screen in the pixel font with a shake.
+UI and text
+- 
+- 
+Fonts: Press Start 2P for headings, buttons and callouts, and VT323 for dialogue and the Dry Texts. Both are free Google Fonts; bundle them so the game works offline.
+- 
+Phone layout (portrait): standing bar at the top, then the scene and portrait, then a dialogue box with a 4-pixel brass border, a name tag and typewriter text (about 30 characters a second; tap to finish the line, tap again to continue). Context buttons sit at the bottom: Talk, Examine, Move and Menu in exploration, Press, Present and Evidence in showdowns.
+- 
+Buttons are at least 48 pixels tall, with one-thumb reach and safe-area margins.
+- 
+The phone mockup on the design canvas is the visual target for the dialogue screen.
+Audio
+Will writes music, so build an audio system that loads tracks and sound effects from data, with crossfades between areas. Leave placeholders until he supplies tracks. The mood is sea-shanty instruments over dark ambient storm sound, with short punchy stings for callouts and lightning.
+Asset pack contents and format
+The asset pack is version 5. Section 9 covers the homeland, palace, animation and map files that version 3 added. assets/index.json lists every file with its size, rows, columns, frame counts and frame rates, so load from the index rather than hard-coding paths.
+What asset pack v4 adds
+- 
+- 
+Chibi sprites (the chibi list in the index): all 24 named characters plus the Smuggler, Bellguard, Charter Liquidator and the Patience's Brass Steward. They have big heads, a crisp dark outline and a signature prop each. Each sheet uses 56 x 60 cells, with rows idle (2 frames), attack (3), hit (2) and defeat (2). They face front with the prop in the screen-left hand; mirror them for enemies. They replace the 27 x 27 battle sprites, which stay in the pack marked superseded_by. The Wrack-eel keeps its v3 sprite.
+- 
+HD portrait standard (portraits_hd): Commodore Hale at 128 x 160, with crossed, blink, talk and pointing frames. This is the quality target for every dialogue portrait. Everyone else uses the v3 portraits until they are redrawn.
+- 
+Art toolkit (tools/art/): Python code that draws every chibi and the HD portrait. To change a character, edit its spec in cast.py and run build_chibis.py, which merges the result into the index. Check the result with preview.py.
+- 
+Style guide and skill: docs/ART_STYLE_GUIDE.md holds the art rules and Will's full feedback history. .claude/skills/drowned-dominion-art/ walks Claude Code through the art workflow.
+What asset pack v5 adds
+Version 5 brings the Gilded Charter to the new detail level first. The other factions follow once Will approves it.
+- 
+- 
+HD portraits (portraits_hd) for Hale, Abernathy, Juno, Hadiza, Krell and Lady Gilt. Each sheet has neutral, smile, angry, shocked and nervous rows, with base, blink and talk frames on 128 x 160 cells. Each character also has a showdown sheet (<id>_show.png) for their intense pose.
+- 
+Full-body pixel art (fullbody): the same six, head to toe at 128 x 300, for character select, Dry Texts entries and cutscenes.
+- 
+Concept art (concept/, outside assets/): painted reference art made in Will's Canva. It is reference only: never load it in the game.
+- 
+Designing through connectors: Claude Code should make new or reworked art with Will's pixel-art connector, and use Canva for concept art and background removal. The Python toolkit is the fallback, and the tool for whole-cast or frame-exact work. docs/CLAUDE_CODE_CONNECTORS.md explains the setup and workflow.
+- 
+Art checker (tools/art/check_art.py): every PNG must pass it before it goes into assets/, whatever made it.
+Folder
+What's in it
+Format
+portraits/leads/, portraits/npcs/
+24 portrait sheets, one per character
+50 x 54 cells. Rows are expressions (listed per character in the index); columns are base, blink and talk. The struck row has only a base frame. Halcyon sheets have no weather rows.
+portraits/neutral/
+One neutral frame per character
+Single 50 x 54 image, for menus and the Dry Texts
+sprites/battle/
+Battle sprites for all 24 characters (4 leads, 6 party members, 14 NPCs)
+Sheet with rows for idle, attack, hit and defeat; frames aligned bottom-centre
+sprites/enemies/
+Smuggler, Bellguard, company enforcer, wrack-eel and the Brass Steward boss
+Same sheet format
+sprites/alt_tall/
+The tall gothic alternative for the 4 leads
+Single frame
+effects/overlays/
+Lightning bolt (dark for the flash, bright for skies), wave splash, sun glare (strong and soft), smoke
+Transparent 50 x 54, drawn over the portrait
+icons/evidence/
+8 icons: Almanac, Almanac calm page, Greaves's log, Brann's ledger, Clause Nine Order, dry handkerchief, Kio's statement, jar of still air
+16 x 16
+ships/
+The player's ship, one per starting faction
+42 x 34 side view; the waterline is the bottom 4 rows
+ui/
+Brass frame and brass button
+24 x 24 nine-slice with a 5-pixel border
+backgrounds/
+Low Saltmarrow harbour in far, mid and near layers
+180 x 150 transparent layers for parallax; the engine draws sky and sea from the weather
+reference/ and preview images
+Opaque weather composites and contact sheets
+For people only; not loaded by the game
+Still to draw
+These aren't in the pack yet. Draw them following the shading rules above, and add each new file to index.json.
+- 
+- 
+Backgrounds for the salt-pans, chapel, Charter office and reef, plus battle backdrops. The title screen and menus use the faction homelands from section 9.
+- 
+Battle skill effects, and item icons beyond the evidence set.
+- 
+Sailing-map props (reefs, rocks, buoys) and the Warden boat that guides ships across the Wrack.
+- 
+Extra expressions as the script needs them, keeping the head and body fixed so the sheets stay compatible.
+- 
+Music and sound effects. Will may supply the music himself.
+9. Homelands, palaces and living backgrounds
+Every faction has a homeland and a palace. The homeland themes the whole interface once the player chooses a faction. The palace is where the player meets the faction lead and explores room by room. Every scene is built from layers plus small looping animations, so the world is always moving.
+Faction homelands
+Faction
+Homeland
+What it looks like
+What moves
+Interface theme
+Sunken Throne
+Hallowmere
+A cathedral island at dusk, seen across the water from a windy meadow
+Meadow grass, waves breaking on rocks, drifting clouds, two banners
+Bone and crimson frames, gold accents
+Tidewardens
+The Tidecastle (Arx Aestus, "citadel of the tide")
+A sea-port citadel rising out of the depths, shown above and below the waterline, with Gloam vents glowing on the seabed
+Waves against a moored hull, rolling surface, kelp, a banner, rising bubbles. A faint Lantern beam only Warden eyes can see.
+Teal frames, Gloam-glow accents
+Gilded Charter
+Highcount
+A floating city of sky-islands held up by gas-bags, over a sea of cloud at sunset
+Two cloud layers, a banner, airships crossing the sky
+Navy frames, brass accents
+Halcyon
+The Still Spire (Turris Tranquilla, "the calm tower")
+White spires in the High Calm, far above the storms
+Weather-engine vanes and very slow clouds. Nothing else moves, on purpose.
+White frames, sky-blue accents (Act 4 only)
+How the interface uses them:
+- 
+- 
+The title screen cycles through the three playable homelands. After the faction choice, the menus, map screen and loading screens use the chosen homeland.
+- 
+The dialogue box border, buttons and standing bar recolour to the faction theme, defined in factions.json.
+- 
+Defecting swaps the theme to the new faction, which tells the player at a glance that something big has changed.
+- 
+Halcyon's theme appears only in Act 4 scenes.
+Living backgrounds
+- 
+- 
+Each homeland is a stack of layers at 180 x 320: sky, back clouds, middle, near, and sometimes front clouds. index.json gives each layer's parallax and each cloud strip's scroll speed.
+- 
+Small looping animations sit on top at the positions listed in the index. Their layer value says whether they draw behind or in front of the near layer. Layered rooms (like the Sky Dock) also have an animation drawn between their back and front images.
+- 
+Cloud strips, grass and surface waves tile sideways, so scroll or repeat them in a loop.
+- 
+Weather changes the mood without new art: storms darken and tint the sky layer, rain and spray come from the particle system, and lightning follows the flash rules in section 8.
+- 
+Speeds: banners, ripples and lanterns run at 6 frames a second, waves at 6 to 8, grass and kelp at 4. Clouds scroll at 4 to 9 pixels a second.
+- 
+Performance: draw static layers once into cached canvases and animate only the small pieces. A "reduce motion" setting freezes clouds and grass.
+Palaces
+Every palace has an entrance, an audience hall where the faction lead holds court, and rooms branching off it. Players walk between rooms on a palace map. Locked rooms open through story flags or standing. The full layout is in data/palaces.json, and the room backgrounds are in rooms/.
+The Cathedral-Palace of Hallowmere (Aula Campanae, "hall of the bell"), the Throne's palace
+Room
+Who's there
+What happens here
+Dry Texts entry
+Cliff Cloister (entrance)
+Old Tamsin
+Arrival. Tamsin tells the story of the Drowning as her grandmother told it.
+The Night the Sea Stood Up
+Nave of the Undrowned (audience hall)
+Prelate Marrow, Ser Odo
+Audiences, faction quests, blessings before voyages
+Saints of the Undrowned
+Ledgerhouse Archive
+Tithe-Collector Brann
+Records, evidence and tithes. A hidden door to the Sealed Stacks opens in Act 3.
+Ledgerhouse Record 4471-B
+Bell Loft of the Toll-keepers
+Sister Mireille
+The Choir sings, and Mireille asks where the last twelve Bell-wards went
+The Toll-keepers' Hymn, with the missing names
+Chamber of the Seal (locked until summoned, or Throne +40)
+Inkquisitor Vashti
+Inkquisition tribunals
+Warrant for the deserted Bell-ward
+The Tidecastle (Arx Aestus, "citadel of the tide"), the Wardens' palace
+Room
+Who's there
+What happens here
+Dry Texts entry
+Undertow Docks (entrance)
+Crake
+Arrive by sea through a sea-cave. Crake offers side deals.
+Smugglers' chart of the storm-gaps
+Moon-Pool Hall (audience hall)
+Warden Ilse
+Audiences beside the glowing pool, and Tide-Moot showdowns
+The Accord of Still Water
+Salt Vault
+Harbourmaster Greaves
+The Wardens' bank: deposit and borrow marks. Greaves begs for more time on his debts.
+Brine Ledger extract: the Patience's crossing fee, paid in advance
+Sounding Room
+Apprentice Kio
+Plan crossings on the great chart. Opens the sailing map.
+Current chart: the calm that should not be
+Elders' Tanks (locked until Wardens +20)
+Elder Thessaly
+The Drowned Elders' riddles, which are really forecasts
+Thessaly's riddle of the dry man
+Holm Spire (Turris Rationum, "tower of accounts"), the Charter's palace in Highcount
+Room
+Who's there
+What happens here
+Dry Texts entry
+Sky Dock (entrance)
+Deckhand Juno
+Arrive by airship
+Bond-hour quota notice (revised again)
+Boardroom of the Overboard (audience hall)
+Commodore Hale
+Audiences under the five company portraits, and contract arbitrations
+Charter Articles, Clause Nine (redacted)
+Counting-House
+Debt-Clerk Abernathy, Liquidator Krell
+Contracts, debts and bribes under the quota board
+Ledger of payments to the H. Met. Society
+Orrery Workshop
+Engineer Hadiza
+Open Brass Steward memories and upgrade gear
+Brass Steward service manual: company keys
+Lady Gilt's Salon (locked until invited)
+Lady Ottilie Gilt
+High-society intrigue and secrets traded over tea
+A letter sealed in sky-blue wax
+The Still Spire (Turris Tranquilla, "the calm tower"), Halcyon's palace, hidden until Act 4
+Room
+Who's there
+What happens here
+Dry Texts entry
+Forecast Gallery (entrance)
+Mr. Calloway Vane
+A warm welcome among barometers and almanac presses
+The Almanac, first edition, AtD 0
+Laboratory of Still Air
+Dr. Orsolya Pell
+Pell bottles calm and doubts what it is for
+Lab notes: on bottling a calm
+Engine Choir (heart of the spire)
+Sister Clear
+The weather engines turn while the choir sings to them
+Hymn to the Engines
+The Emissary's Observatory
+The Emissary, Agent Seven
+The final offer, made above the whole Dominion
+Minutes of Cloud Nine
+Palace maps and travel
+Each starting palace has the same shape, so players learn it once. The Charter's Sky Dock also links straight to the Counting-House. Halcyon's Still Spire follows the same pattern in Act 4.
+- 
+- 
+Palace map screen: a small node map in the faction's interface style. Tap a room to walk there. Locked rooms show a seal icon and a hint about how to open them.
+- 
+Rooms change over time: who is present and what they say depend on story flags, time of day and weather, so revisiting a room can reveal something new.
+- 
+Secrets: every room has at least one spot to examine that can unlock a Dry Texts entry. Some appear only in certain weather or after certain flags, such as the Sealed Stacks door in Act 3.
+- 
+World map: maps/world_map.png is the sea chart of the five Reaches, the Wrack and the Lantern. The engine prints place names at the label points in the index. Travel between Reaches goes through the sailing map and needs a Warden crossing.
+What asset pack v3 adds
+Folder
+What's in it
+homelands/
+The four faction homelands as separate layers at 180 x 320
+animations/
+19 looping pieces: grass, waves on rocks, waves on a hull, surface waves, four banners, kelp, weather-engine vanes, two lanterns, a small airship, pool ripples, a fountain, bubbles, plus a scrolling cloud strip
+rooms/
+19 palace rooms at 180 x 150. Layered rooms have back and front images.
+maps/
+The world map, with label points in the index
+data/palaces.json
+Palace layouts: rooms, links, locks, NPCs and Dry Texts entries
+10. Custom physics engine
+Write a small 2D physics and motion engine from scratch, with no physics libraries, so Will can learn how it works. Keep it in its own folder (src/physics/) behind a clean interface the rest of the game calls. Build only what the game uses: this is not a general-purpose engine.
+What it must do
+- 
+- 
+Core: a 2D vector helper and a fixed-timestep loop at 60 updates a second with an accumulator, so the game behaves the same on fast and slow phones. Rendering interpolates between steps and snaps to whole pixels when drawing.
+- 
+Bodies: position, velocity, acceleration, mass, drag and maximum speed. Ships and airships use them on the sailing map, so they feel heavy, keep momentum and drift.
+- 
+Sea surface and buoyancy: a wave-height function (a few layered sine waves whose strength comes from the weather) that makes ships and floating debris bob, pitch and roll, and splashes particles where the hull meets the water.
+- 
+Wind and weather fields: wind direction and strength come from the current weather state and push ships, rain, spray and smoke. Gusts and storm cells are data-driven, so Halcyon's weather control can later be scripted as a force ("a storm pushes the player off course").
+- 
+Simple collision: circles and boxes, with bounce or stop responses, for ships, reefs, islands, docks and map edges. Keep it cheap.
+- 
+Particles: one pooled system with a hard cap for mobile, used for rain, sea spray, foam, lightning sparks, smoke, drips, Gloam motes and battle debris. No new objects created each frame.
+- 
+Feel helpers: springs and easing curves for UI and the camera, screen shake with decay, knockback, and projectile arcs for battles.
+How it connects to the game
+- 
+- 
+The weather system (section 7) sets wind, wave strength and particle emitters, and the same state drives the dialogue weather reactions.
+- 
+Lightning strikes in dialogue use the engine's screen shake and spark particles. Waves use the splash and drip particles.
+- 
+Battles use knockback, projectile arcs and impact shake. Battle outcomes stay purely rules-based: physics is only for feel.
+Quality bar
+- 
+- 
+It must run smoothly on a mid-range Android phone with every effect active during a storm.
+- 
+Add a debug toggle that draws collision shapes, velocity arrows, wind arrows and the particle count on screen.
+- 
+Write unit tests for the vector maths, the fixed-step loop, collision and buoyancy.
+- 
+Teach as you build: for each part, explain in plain language what it does and why, with a tiny example. Keep a PHYSICS.md guide that explains each part and lists the tuning values Will can change safely (ship weight, drag, wind strength, wave height, particle limits).
+- 
+Build order: the core loop, bodies and particles come in milestone 1. Buoyancy, wind and collision come with the sailing map in milestone 5.
+11. Technical requirements and data-driven architecture
+The game must be easy to grow. Code holds the systems, and data files hold the world.
+Data files
+Keep everything below in data/ as JSON, validated on load with clear error messages that name the file and field.
+File
+Holds
+factions.json
+The four factions: names, colours, standing tiers, skill trees
+characters.json
+Leads, NPCs and party members: portraits per expression, sprite, stats, quips
+locations.json
+Islands and spots, backgrounds, connections, weather tables
+dialogue/*.json
+One file per scene: dialogue nodes, choices, conditions, effects
+showdowns/*.json
+Testimony, press results, contradictions, fail branches
+evidence.json
+Evidence items
+dry_texts.json
+Lore entries, voices, unlocks, redactions
+enemies.json, skills.json, items.json
+Battle content
+weather.json
+Weather states, visual settings, reaction chances and limits, battle modifiers, physics values
+audio.json
+Music and sound effect cues
+Dialogue format
+Each node has a speaker, an expression and text, then either next or choices. Conditions (if) can check flags, evidence, standing and weather. Effects can set flags, give evidence, change standing, start a battle or showdown, or override the weather.
+Showdown format
+Document both formats in WRITING_GUIDE.md, with a step-by-step example of adding a new scene, so Will can write content himself.
+Engine and app requirements
+- 
+- 
+Save system: an autosave at every scene change plus 3 manual slots, stored on the device. Each save has a version number and migrations, so updates never break old saves.
+- 
+Debug menu (development builds only): set flags and standing, give evidence, change the weather, jump to any scene, trigger any weather reaction, and show the physics overlay.
+- 
+Accessibility settings: text speed, text size, reduce flashing (replaces the lightning white-out with a gentle dim pulse; the default for first launch must ask), screen shake on or off, and colour-safe callouts.
+- 
+Performance: a steady 60 fps on a mid-range Android phone. Pool particles, avoid creating objects every frame, and preload each area's assets.
+- 
+Offline: the game must run with no internet after install.
+- 
+Tests: unit tests for the dialogue engine (conditions and effects), showdown rules, standing tiers and defection gates, save migrations and the physics maths.
+- 
+Content checks: a script that flags missing portraits, broken next links, unknown evidence ids and unreachable nodes.
+12. v1 scope, milestones and guardrails
+v1 is a polished, playable slice: the Prologue and the opening of Act 1 on Low Saltmarrow, playable from all three starting factions, with every core system working.
+What v1 contains
+- 
+- 
+Title screen, settings (including reduce flashing) and the faction choice with three intros. Once a faction is chosen, its homeland becomes the menu backdrop.
+- 
+The Low Saltmarrow hub: harbour, salt-pans, chapel, Charter office and reef, with a short sailing stretch between harbour and reef, plus the starting faction's palace: its entrance, audience hall and one more room.
+- 
+The opening of the Patience mystery: conversations with the cast, the Greaves showdown, and the Brass Steward wreck.
+- 
+3 to 4 battles plus the Brass Steward boss.
+- 
+Working standing for all four factions, the hidden defection scene The Wardens' Offer, and the Halcyon breadcrumbs (Hollis, the Almanac, weather that misses Halcyon agents).
+- 
+All three dialogue weather reactions, the Dry Texts with at least 12 entries, autosave and save slots.
+Milestones
+Finish, test on a phone and get Will's OK on each before starting the next.
+- 
+- 
+Setup: the project and stack, running on Will's phone. A pixel-perfect test screen shows one portrait at 2x and one sprite at 1x, loaded through assets/index.json.
+- 
+Core: the fixed-step loop, physics core (vectors, bodies, particles), title screen, settings and faction choice.
+- 
+Dialogue: the dialogue engine and data format, portraits with blinking and mouth movement, typewriter text, choices, flags and standing, all three weather reactions (demoed on Commodore Hale), and a basic Dry Texts screen.
+- 
+Showdowns and evidence: the Greaves showdown with Press, Present, Composure and callouts, the evidence screen, and Dry Texts unlocks with redactions.
+- 
+Battles: the battle system, a party for each faction, faction skills, status effects, weather modifiers, 3 to 4 battles and the Brass Steward boss.
+- 
+Island, palace and sailing: the Low Saltmarrow hub, the starting palace's rooms, the world map and the sailing map, with buoyancy, wind, collision, rain and spray.
+- 
+Story and polish: the full v1 slice from all three factions, the defection scene, Halcyon breadcrumbs, saves, audio hooks, a performance pass and an Android build.
+Originality guardrails
+The source material is inspiration for feeling only. The game must be fully original.
+- 
+- 
+Never use these names or terms: spice, melange, Spacing Guild, Navigator, heighliner, Landsraad, CHOAM, Arrakis, Fremen, Bene Gesserit · Weyland-Yutani, Special Order 937, "crew expendable", xenomorph, MU/TH/UR, Ash, Bishop, Rook, Andy, Prodigy, Lynch, Dynamic, Threshold, "Building Better Worlds" · Emperor of Mankind, God-Emperor, Golden Throne, Astronomican, Administratum, Ecclesiarchy, the Inquisition (as an organisation; the pun "Inkquisition" is ours and allowed), Adeptus, Space Marines, Imperium, Terra, the Warp.
+- 
+No game-specific names or callouts from Final Fantasy or Ace Attorney (for example "Objection!", "Hold it!", "Take that!", chocobos, moogles). Use this game's own: "AVAST!", "MARK THIS!", "BELAY THAT!".
+- 
+Don't copy or adapt any existing art, sprites, UI layouts, music, slogans or dialogue. Use only the provided asset pack, original work, and freely licensed fonts (Press Start 2P and VT323 are under the SIL Open Font License).
+- 
+If any new name sounds like a famous franchise term, rename it and tell Will.
+Research sources
+These pages informed the tone table in section 2. They are for Will's reference, not for copying.
+- 
+- 
+- Spacing Guild (Wikipedia)
+- 
+- Organizations of the Dune universe (Wikipedia)
+- 
+- The five corporations of Alien: Earth (Den of Geek)
+- 
+- Alien: Earth's five companies (AvP Central)
+- 
+- Special Order 937 (Alien Anthology Wiki)
+- 
+- Alien: Romulus (Wikiwand)
+- 
+- Imperial Tithe (Lexicanum)
+- 
+- Administratum (Lexicanum)
+- 
+- Adeptus Astronomica (Warhammer 40k Wiki)
+- 
+- The Navigators and Paternova (Bell of Lost Souls)

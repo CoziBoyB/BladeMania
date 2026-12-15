@@ -1,0 +1,46 @@
+{
+  "note": "Skills and enemy moves. target: enemy | all_enemies | ally | all_allies | self | ko_ally (from the user's side). kind: damage | heal | buff | debuff | status | cure | reveal | steal | defend | telegraph. physical = uses Power against Guard; otherwise Wits against Wits. element: tide | storm | brass | faith | gloam. item = an enemy drinking or using something (Bound blocks it). Draft names and numbers.",
+  "skills": {
+    "smite":            { "name": "Smite",            "tree": "Smites",    "cost": 4, "target": "enemy",       "kind": "damage", "element": "faith", "power": 16, "desc": "A holy smite. Faith damage." },
+    "holy_lance":       { "name": "Holy Lance",       "tree": "Smites",    "cost": 3, "target": "enemy",       "kind": "damage", "element": "faith", "power": 10, "physical": true, "desc": "A spear-thrust blessed by the Choir." },
+    "litany_mending":   { "name": "Litany of Mending","tree": "Litanies",  "cost": 4, "target": "ally",        "kind": "heal",   "power": 18, "desc": "Heals one ally." },
+    "litany_courage":   { "name": "Litany of Courage","tree": "Litanies",  "cost": 6, "target": "all_allies",  "kind": "buff",   "buff": { "stat": "power", "dir": 1 }, "desc": "Raises the party's Power for 3 turns." },
+    "shield_vow":       { "name": "Shield Vow",       "tree": "Litanies",  "cost": 5, "target": "all_allies",  "kind": "buff",   "buff": { "stat": "guard", "dir": 1 }, "desc": "Raises the party's Guard for 3 turns." },
+    "purify":           { "name": "Purify",           "tree": "Litanies",  "cost": 3, "target": "ally",        "kind": "cure",   "desc": "Clears every status from one ally." },
+    "writ_of_seizure":  { "name": "Writ of Seizure",  "tree": "Edicts",    "cost": 4, "target": "enemy",       "kind": "status", "status": { "id": "bound", "chance": 1.0 }, "desc": "An Edict. The target is Bound and can't use items." },
+
+    "riptide":          { "name": "Riptide",          "tree": "Currents",  "cost": 4, "target": "enemy",       "kind": "damage", "element": "tide", "power": 11, "status": { "id": "soaked", "chance": 0.6 }, "desc": "Tide damage. Often leaves the target Soaked." },
+    "mending_tide":     { "name": "Mending Tide",     "tree": "Currents",  "cost": 4, "target": "ally",        "kind": "heal",   "power": 16, "cures": ["singed"], "desc": "Heals one ally and puts out Singed." },
+    "read_current":     { "name": "Read the Current", "tree": "Currents",  "cost": 3, "target": "self",        "kind": "reveal", "turns": 3, "desc": "Gloam foresight: shows every enemy's next action for 3 turns." },
+    "gloam_flare":      { "name": "Gloam Flare",      "tree": "Currents",  "cost": 6, "target": "all_enemies", "kind": "damage", "element": "gloam", "power": 9, "status": { "id": "dazzled", "chance": 0.35 }, "desc": "Gloam light on every enemy. May Dazzle." },
+    "dirty_trick":      { "name": "Dirty Trick",      "tree": "Tricks",    "cost": 3, "target": "enemy",       "kind": "damage", "power": 3, "physical": true, "status": { "id": "dazzled", "chance": 0.9 }, "desc": "Salt in the eyes. Usually Dazzles." },
+    "undertow_knife":   { "name": "Undertow Knife",   "tree": "Currents",  "cost": 4, "target": "enemy",       "kind": "damage", "power": 6, "physical": true, "status": { "id": "undertow", "chance": 0.8 }, "desc": "A cut that keeps pulling. Leaves Undertow (bleed)." },
+
+    "garnish":          { "name": "Garnish",          "tree": "Contracts", "cost": 3, "target": "enemy",       "kind": "steal",  "power": 4, "physical": true, "desc": "Takes an item the enemy is carrying, under clause 4(b)." },
+    "collateral":       { "name": "Collateral",       "tree": "Contracts", "cost": 2, "target": "enemy",       "kind": "damage", "power": 20, "physical": true, "hpCost": 0.15, "desc": "Pays 15% of your max HP for a heavy blow." },
+    "steward_summons":  { "name": "Steward Summons",  "tree": "Stewards",  "cost": 9, "target": "all_enemies", "kind": "damage", "element": "brass", "power": 13, "desc": "Calls a clockwork Steward to strike every enemy. Brass damage." },
+    "pin_bash":         { "name": "Pin Bash",         "tree": "Rigging",   "cost": 3, "target": "enemy",       "kind": "damage", "power": 12, "physical": true, "desc": "A belaying pin, swung hard." },
+    "rigging_snare":    { "name": "Rigging Snare",    "tree": "Rigging",   "cost": 3, "target": "enemy",       "kind": "status", "status": { "id": "bound", "chance": 0.9 }, "desc": "Tangles the target in line. Bound: no items." },
+    "overcharge":       { "name": "Overcharge",       "tree": "Engines",   "cost": 7, "target": "all_enemies", "kind": "damage", "element": "storm", "power": 10, "status": { "id": "singed", "chance": 0.25 }, "desc": "Engine sparks over every enemy. Storm damage." },
+    "patch_job":        { "name": "Patch Job",        "tree": "Engines",   "cost": 3, "target": "ally",        "kind": "heal",   "power": 14, "desc": "Quick repairs on one ally." },
+
+    "cheap_shot":       { "name": "Cheap Shot",       "cost": 0, "target": "enemy",       "kind": "damage", "power": 6, "physical": true, "status": { "id": "undertow", "chance": 0.5 } },
+    "smoke_pot":        { "name": "Smoke Pot",        "cost": 0, "target": "all_enemies", "kind": "status", "status": { "id": "dazzled", "chance": 0.5 } },
+    "swig_of_rum":      { "name": "Swig of Rum",      "cost": 0, "target": "self",        "kind": "heal",   "power": 14, "item": true },
+    "toll_the_bell":    { "name": "Toll the Bell",    "cost": 0, "target": "all_enemies", "kind": "damage", "element": "faith", "power": 6, "status": { "id": "dazzled", "chance": 0.25 } },
+    "bell_edict":       { "name": "Edict of the Bell","cost": 0, "target": "enemy",       "kind": "status", "status": { "id": "bound", "chance": 0.8 } },
+    "freeze_assets":    { "name": "Freeze Assets",    "cost": 0, "target": "enemy",       "kind": "damage", "element": "brass", "power": 6, "status": { "id": "bound", "chance": 0.7 } },
+    "liquidate":        { "name": "Liquidate",        "cost": 0, "target": "enemy",       "kind": "damage", "power": 12, "physical": true },
+    "tonic_flask":      { "name": "Company Tonic",    "cost": 0, "target": "self",        "kind": "heal",   "power": 16, "item": true },
+    "eel_bite":         { "name": "Bite",             "cost": 0, "target": "enemy",       "kind": "damage", "element": "tide", "power": 6, "physical": true },
+    "constrict":        { "name": "Constrict",        "cost": 0, "target": "enemy",       "kind": "damage", "power": 3, "physical": true, "status": { "id": "undertow", "chance": 0.9 } },
+    "wrack_spark":      { "name": "Wrack Spark",      "cost": 0, "target": "enemy",       "kind": "damage", "element": "storm", "power": 8, "status": { "id": "singed", "chance": 0.3 } },
+
+    "order_secure":     { "name": "ORDER I: SECURE THE ASSET",   "cost": 0, "target": "self",        "kind": "buff",   "buff": { "stat": "guard", "dir": 1 } },
+    "order_repel":      { "name": "ORDER II: REPEL BOARDERS",    "cost": 0, "target": "all_enemies", "kind": "damage", "element": "brass", "power": 11 },
+    "order_purge":      { "name": "ORDER III: PURGE THE BILGES", "cost": 0, "target": "all_enemies", "kind": "damage", "element": "tide", "power": 7, "status": { "id": "soaked", "chance": 0.6 } },
+    "order_seal":       { "name": "ORDER IV: SEAL THE HOLD",     "cost": 0, "target": "all_enemies", "kind": "status", "status": { "id": "bound", "chance": 0.6 } },
+    "order_windup":     { "name": "CLAUSE NINE: OPENING",        "cost": 0, "target": "self",        "kind": "telegraph", "desc": "Its chest-plate unlocks. Something is winding up. Defend!" },
+    "order_cost":       { "name": "THE CREW ARE A COST",         "cost": 0, "target": "all_enemies", "kind": "damage", "element": "brass", "power": 22 }
+  }
+}

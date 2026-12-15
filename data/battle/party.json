@@ -1,0 +1,21 @@
+{
+  "note": "Party members. stats = level 1; growth = added per level. skills = [skill id, level learned]. The Captain's entry is chosen by the starting faction. Draft numbers.",
+  "members": {
+    "captain_throne":   { "name": "{captain}", "sprite": "captain_throne",   "faction": "throne",  "stats": { "hp": 46, "focus": 14, "power": 9,  "guard": 8,  "wits": 9,  "speed": 8 },  "growth": { "hp": 7, "focus": 2, "power": 2, "guard": 2, "wits": 2, "speed": 1 }, "skills": [["smite", 1], ["litany_mending", 1], ["writ_of_seizure", 2]] },
+    "captain_wardens":  { "name": "{captain}", "sprite": "captain_wardens",  "faction": "wardens", "stats": { "hp": 44, "focus": 14, "power": 9,  "guard": 7,  "wits": 9,  "speed": 10 }, "growth": { "hp": 7, "focus": 2, "power": 2, "guard": 1, "wits": 2, "speed": 2 }, "skills": [["riptide", 1], ["read_current", 1], ["mending_tide", 2]] },
+    "captain_charter":  { "name": "{captain}", "sprite": "captain_charter",  "faction": "charter", "stats": { "hp": 44, "focus": 14, "power": 10, "guard": 7,  "wits": 8,  "speed": 10 }, "growth": { "hp": 7, "focus": 2, "power": 2, "guard": 1, "wits": 2, "speed": 2 }, "skills": [["garnish", 1], ["collateral", 1], ["steward_summons", 3]] },
+    "throne_ser_odo":         { "sprite": "throne_ser_odo",         "faction": "throne",  "stats": { "hp": 58, "focus": 8,  "power": 11, "guard": 12, "wits": 5,  "speed": 5 },  "growth": { "hp": 9, "focus": 1, "power": 2, "guard": 3, "wits": 1, "speed": 1 }, "skills": [["holy_lance", 1], ["shield_vow", 1]] },
+    "throne_sister_mireille": { "sprite": "throne_sister_mireille", "faction": "throne",  "stats": { "hp": 36, "focus": 20, "power": 5,  "guard": 6,  "wits": 12, "speed": 8 },  "growth": { "hp": 5, "focus": 3, "power": 1, "guard": 1, "wits": 3, "speed": 1 }, "skills": [["litany_mending", 1], ["purify", 1], ["litany_courage", 2]] },
+    "wardens_apprentice_kio": { "sprite": "wardens_apprentice_kio", "faction": "wardens", "stats": { "hp": 38, "focus": 18, "power": 7,  "guard": 6,  "wits": 11, "speed": 11 }, "growth": { "hp": 5, "focus": 3, "power": 1, "guard": 1, "wits": 3, "speed": 2 }, "skills": [["riptide", 1], ["mending_tide", 1], ["gloam_flare", 2]] },
+    "wardens_crake":          { "sprite": "wardens_crake",          "faction": "wardens", "stats": { "hp": 44, "focus": 10, "power": 11, "guard": 7,  "wits": 6,  "speed": 13 }, "growth": { "hp": 7, "focus": 1, "power": 3, "guard": 1, "wits": 1, "speed": 2 }, "skills": [["dirty_trick", 1], ["undertow_knife", 1]] },
+    "charter_deckhand_juno":  { "sprite": "charter_deckhand_juno",  "faction": "charter", "stats": { "hp": 46, "focus": 10, "power": 12, "guard": 8,  "wits": 5,  "speed": 12 }, "growth": { "hp": 7, "focus": 1, "power": 3, "guard": 2, "wits": 1, "speed": 2 }, "skills": [["pin_bash", 1], ["rigging_snare", 1]] },
+    "charter_engineer_hadiza":{ "sprite": "charter_engineer_hadiza","faction": "charter", "stats": { "hp": 38, "focus": 18, "power": 7,  "guard": 7,  "wits": 11, "speed": 8 },  "growth": { "hp": 5, "focus": 3, "power": 1, "guard": 1, "wits": 3, "speed": 1 }, "skills": [["patch_job", 1], ["overcharge", 1], ["steward_summons", 2]] }
+  },
+  "start": {
+    "throne":  ["captain_throne", "throne_ser_odo", "throne_sister_mireille"],
+    "wardens": ["captain_wardens", "wardens_apprentice_kio", "wardens_crake"],
+    "charter": ["captain_charter", "charter_deckhand_juno", "charter_engineer_hadiza"]
+  },
+  "startItems": { "salt_tonic": 3, "kelp_biscuit": 1, "smelling_salts": 1 },
+  "startMarks": 20
+}

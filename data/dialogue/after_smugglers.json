@@ -1,0 +1,91 @@
+{
+  "id": "after_smugglers",
+  "title": "Act 1: The patrol",
+  "draft": true,
+  "location": "low_saltmarrow_harbour",
+  "weather": "overcast",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "speaker": "narrator",
+      "text": "The smugglers scatter into the dark. Lanterns bob towards you along the quay: a patrol, drawn by the noise.",
+      "next": [
+        {
+          "if": {
+            "home": "throne"
+          },
+          "to": "t1"
+        },
+        {
+          "if": {
+            "home": "wardens"
+          },
+          "to": "w1"
+        },
+        {
+          "to": "c1"
+        }
+      ]
+    },
+    "t1": {
+      "speaker": "narrator",
+      "text": "Grey coats, ledger-satchels. Charter Liquidators. \"The Patience's strongbox is company property. You'll leave the reef to us.\"",
+      "next": "t2"
+    },
+    "t2": {
+      "speaker": "throne_ser_odo",
+      "expr": "angry",
+      "text": "Their order is not stamped by the Throne. I do not have to obey it.",
+      "next": "t3"
+    },
+    "t3": {
+      "speaker": "narrator",
+      "text": "\"Then we'll settle this the other way.\"",
+      "effects": [
+        {
+          "startBattle": "liquidator_patrol"
+        }
+      ]
+    },
+    "w1": {
+      "speaker": "narrator",
+      "text": "Crested helms. A Bellguard patrol. \"Smugglers on the Throne's quay, out after curfew. You will come with us.\"",
+      "next": "w2"
+    },
+    "w2": {
+      "speaker": "wardens_crake",
+      "expr": "smile",
+      "text": "Brilliant. The one night I'm not smuggling anything.",
+      "next": "w3"
+    },
+    "w3": {
+      "speaker": "narrator",
+      "text": "\"The law is written down, and your name is not on the harbour roll.\"",
+      "effects": [
+        {
+          "startBattle": "bellguard_patrol"
+        }
+      ]
+    },
+    "c1": {
+      "speaker": "narrator",
+      "text": "Crested helms. A Bellguard patrol. \"A Charter crew out after curfew. You will come with us.\"",
+      "next": "c2"
+    },
+    "c2": {
+      "speaker": "charter_deckhand_juno",
+      "expr": "angry",
+      "text": "We've got a wreck to find before morning, and they've got a curfew. Guess which wins.",
+      "next": "c3"
+    },
+    "c3": {
+      "speaker": "narrator",
+      "text": "\"The law is written down, and your name is not on the harbour roll.\"",
+      "effects": [
+        {
+          "startBattle": "bellguard_patrol"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "harbour_morning",
+  "title": "Act 1: The morning after",
+  "draft": true,
+  "location": "low_saltmarrow_harbour",
+  "weather": "overcast",
+  "start": "m1",
+  "nodes": {
+    "m1": {
+      "speaker": "narrator",
+      "text": "Morning. The storm has blown itself out. Gulls argue over the night's catch.",
+      "next": "m2"
+    },
+    "m2": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "nervous",
+      "text": "Captain? I'm Kio. Apprentice to Warden Ilse. They say you're asking about the Patience.",
+      "next": "m3"
+    },
+    "m3": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "nervous",
+      "text": "I was on the Warden boat that night. The Patience hailed us for a crossing, and we turned her away. No booking. No fee in the book. Nothing.",
+      "next": "m4",
+      "present": [
+        {
+          "evidence": "dry_handkerchief",
+          "next": "m3h"
+        },
+        {
+          "evidence": "almanac_calm_page",
+          "next": "m3c"
+        }
+      ]
+    },
+    "m3h": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "shocked",
+      "text": "That's bone dry. It rained all night! Where did you... the dockworker? Hollis? He's always dry. I thought he just had a good coat.",
+      "next": "m4",
+      "effects": [
+        {
+          "setFlag": "kio_saw_handkerchief"
+        }
+      ]
+    },
+    "m3c": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "nervous",
+      "text": "The calm of the fourteenth. Our oars were the only thing moving on the whole sea. That's why she wanted a Warden crossing so badly.",
+      "next": "m4"
+    },
+    "m4": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "neutral",
+      "text": "Do you believe me?",
+      "choices": [
+        {
+          "text": "I believe you. Will you say it at the Moot?",
+          "next": "m5"
+        },
+        {
+          "text": "Why didn't you tell anyone?",
+          "next": "m6"
+        }
+      ]
+    },
+    "m5": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "nervous",
+      "text": "Apprentices can't speak at a Moot. But you can carry my word. I wrote it down. Properly, with my name.",
+      "next": "m7"
+    },
+    "m6": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "angry",
+      "text": "I did! Greaves said I was confused. Then an Inkquisitor started asking about me by name. So I wrote it down instead.",
+      "next": "m7"
+    },
+    "m7": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "smile",
+      "text": "Here. Take it before I lose my nerve.",
+      "effects": [
+        {
+          "giveEvidence": "kio_statement"
+        }
+      ],
+      "next": "m8"
+    },
+    "m8": {
+      "speaker": "narrator",
+      "text": "A conch sounds from the harbour steps. Three long notes.",
+      "effects": [
+        {
+          "setFlag": "tidemoot_called"
+        }
+      ],
+      "next": "m9"
+    },
+    "m9": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "nervous",
+      "text": "That's the Moot. Greaves will be there. Captain... the tide's with you.",
+      "effects": [
+        {
+          "startShowdown": "greaves"
+        }
+      ]
+    }
+  }
+}

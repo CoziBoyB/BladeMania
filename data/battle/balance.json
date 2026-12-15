@@ -1,0 +1,31 @@
+{
+  "note": "Battle tuning. Every number the battle engine uses lives here or in the other files in data/battle/. PHYSICS.md and WRITING_GUIDE.md explain them. Draft numbers: tune freely.",
+  "xpToNext": [30, 70, 120, 180, 250, 330, 420, 520, 630],
+  "hitChance": 0.95,
+  "critChance": 0.05,
+  "critMult": 1.5,
+  "variance": 0.1,
+  "attack": { "powerMult": 2.0, "guardMult": 1.0 },
+  "skill": { "witsMult": 1.5, "resistWitsMult": 0.6 },
+  "heal": { "witsMult": 1.0 },
+  "defend": { "damageMult": 0.5, "focusGain": 2 },
+  "weakMult": 1.5,
+  "resistMult": 0.5,
+  "flee": { "base": 0.55, "perSpeed": 0.03, "min": 0.1, "max": 0.95 },
+  "buff": { "turns": 3, "step": 0.25 },
+  "status": {
+    "soaked":   { "name": "Soaked",   "tag": "SK", "colour": "#4f9fd8", "turns": 3, "speedMult": 0.6, "stormTakenMult": 1.5, "puttingOut": "singed" },
+    "singed":   { "name": "Singed",   "tag": "SG", "colour": "#e0723c", "turns": 3, "dotPct": 0.08, "maxPerTick": 12 },
+    "dazzled":  { "name": "Dazzled",  "tag": "DZ", "colour": "#fff6c8", "turns": 2, "accuracy": -0.3 },
+    "bound":    { "name": "Bound",    "tag": "BD", "colour": "#c0a0e0", "turns": 3 },
+    "undertow": { "name": "Undertow", "tag": "UT", "colour": "#7ef0e6", "turns": 4, "bleedPct": 0.06, "maxPerTick": 12 }
+  },
+  "weather": {
+    "note": "From the brief's weather table. Weather never touches a Halcyon unit (statuses from weather skip them).",
+    "overcast": { "elementMult": { "gloam": 1.1 } },
+    "rain": { "soakedStartChance": 0.2 },
+    "storm": { "elementMult": { "storm": 1.25 } },
+    "rough": { "accuracy": -0.1 },
+    "glare": { "dazzleChancePerTurn": 0.1 }
+  }
+}

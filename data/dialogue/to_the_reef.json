@@ -1,0 +1,64 @@
+{
+  "id": "to_the_reef",
+  "title": "Act 1: Out to the reef",
+  "draft": true,
+  "location": "at_sea_saltmarrow",
+  "weather": "rough",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "speaker": "narrator",
+      "text": "You row out past the harbour wall. The sea is rough, and something long and pale keeps pace under the boat.",
+      "next": [
+        {
+          "if": {
+            "home": "throne"
+          },
+          "to": "t1"
+        },
+        {
+          "if": {
+            "home": "wardens"
+          },
+          "to": "w1"
+        },
+        {
+          "to": "c1"
+        }
+      ]
+    },
+    "t1": {
+      "speaker": "throne_sister_mireille",
+      "expr": "nervous",
+      "text": "Ser Odo, there's something in the water. Lots of somethings.",
+      "next": "t2"
+    },
+    "t2": {
+      "speaker": "throne_ser_odo",
+      "expr": "neutral",
+      "text": "Then I will stand at the front of the boat.",
+      "next": "b"
+    },
+    "w1": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "shocked",
+      "text": "Wrack-eels! They spark when they bite. Don't let them wrap round you!",
+      "next": "b"
+    },
+    "c1": {
+      "speaker": "charter_engineer_hadiza",
+      "expr": "neutral",
+      "text": "Wrack-eels. They carry a charge. Wonderful. I left my good gloves on the ship.",
+      "next": "b"
+    },
+    "b": {
+      "speaker": "narrator",
+      "text": "The eels rise around the reef.",
+      "effects": [
+        {
+          "startBattle": "reef_eels"
+        }
+      ]
+    }
+  }
+}

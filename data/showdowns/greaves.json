@@ -1,0 +1,445 @@
+{
+  "id": "greaves",
+  "title": "The Tide-Moot: Harbourmaster Greaves",
+  "draft": true,
+  "setting": "tide_moot",
+  "location": "low_saltmarrow_harbour",
+  "weather": "overcast",
+  "witness": "wardens_harbourmaster_greaves",
+  "judge": "warden_ilse_varr",
+  "composure": 5,
+  "intro": [
+    {
+      "speaker": "narrator",
+      "text": "The harbour steps at low tide. A Tide-Moot: Wardens on one side, everyone else on the other, and the sea listening in."
+    },
+    {
+      "speaker": "warden_ilse_varr",
+      "text": "The Moot is called. Harbourmaster Greaves, the Captain has questions about the Patience. Answer them true. The water is listening.",
+      "expr": "neutral"
+    },
+    {
+      "speaker": "wardens_harbourmaster_greaves",
+      "text": "The water can listen all it likes. I've nothing to hide.",
+      "expr": "angry"
+    },
+    {
+      "speaker": "warden_ilse_varr",
+      "text": "Captain. If he says something your evidence can't bear, Present it. If you need more, Press him. Every wrong accusation costs the Moot's patience. Lose all of it and the Moot closes.",
+      "expr": "neutral"
+    }
+  ],
+  "rounds": [
+    {
+      "id": "r1",
+      "title": "The Patience departs",
+      "statements": [
+        {
+          "id": "s1",
+          "text": "The Patience cleared Low Saltmarrow on the 14th. Fourth bell, regular as rain.",
+          "expr": "neutral",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "The fourth bell exactly?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Heard it ring from the chapel myself. Ask anyone. Ask the bell.",
+              "expr": "angry"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "text": "I watched her go from the end of the pier. Sails full, a good stiff wind behind her.",
+          "expr": "smile",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "A good wind, you're sure?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Bellied out like a Prelate after supper. Lovely sight.",
+              "expr": "smile"
+            }
+          ],
+          "contradiction": {
+            "evidence": "almanac_calm_page",
+            "lines": [
+              {
+                "speaker": "captain",
+                "text": "A stiff wind? The Almanac promised a perfect calm from the fourth bell to the ninth. On the 14th, there was no wind at all."
+              },
+              {
+                "speaker": "wardens_harbourmaster_greaves",
+                "text": "The Almanac's a cheap rag! Who believes a...",
+                "expr": "shocked"
+              },
+              {
+                "speaker": "warden_ilse_varr",
+                "text": "Every fisher on this island planned their day by it, Harbourmaster. It has never been wrong. Try again.",
+                "expr": "neutral"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s3",
+          "text": "Her crossing was booked with the Wardens proper. Fee paid, papers stamped.",
+          "expr": "nervous",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "Who paid the fee?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Paid in advance. The day before. Very generous, they were.",
+              "expr": "nervous"
+            }
+          ],
+          "reveals": "s3b"
+        },
+        {
+          "id": "s3b",
+          "hidden": true,
+          "text": "Who paid it isn't harbour business. Money's money.",
+          "expr": "angry",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "Humour me."
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "A man in a good coat. Didn't catch his name. Didn't need to.",
+              "expr": "nervous"
+            }
+          ]
+        },
+        {
+          "id": "s4",
+          "text": "Past the breakwater, she's the Wrack's business. Not mine.",
+          "expr": "neutral",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "So you washed your hands of her."
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Ships go into the Wrack every week. Some come out. Ask the Wardens, they're the ones with the glowing eyes.",
+              "expr": "angry"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "title": "The tow",
+      "intro": [
+        {
+          "speaker": "wardens_harbourmaster_greaves",
+          "text": "Fine! So there was no wind. Calms happen. She was towed out, all right? Towed.",
+          "expr": "nervous"
+        },
+        {
+          "speaker": "warden_ilse_varr",
+          "text": "Then tell the Moot about the tow.",
+          "expr": "neutral"
+        }
+      ],
+      "statements": [
+        {
+          "id": "t1",
+          "text": "A Warden boat towed her past the breakwater, calm or no calm.",
+          "expr": "nervous",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "Wardens tow ships in a calm?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "All the time. It's in the Accord. Probably.",
+              "expr": "nervous"
+            }
+          ]
+        },
+        {
+          "id": "t2",
+          "text": "Young Kio was aboard that boat. Saw her off, safe and sound.",
+          "expr": "smile",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "Kio, the apprentice?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Bright lad. Glowing veins. He'll tell you. Safe and sound.",
+              "expr": "smile"
+            }
+          ],
+          "contradiction": {
+            "evidence": "kio_statement",
+            "lines": [
+              {
+                "speaker": "captain",
+                "text": "Kio says the opposite. His boat turned the Patience away. She had no crossing booked, so nobody towed her anywhere."
+              },
+              {
+                "speaker": "wardens_harbourmaster_greaves",
+                "text": "The boy's confused! He's new! The Gloam addles them!",
+                "expr": "shocked"
+              },
+              {
+                "speaker": "warden_ilse_varr",
+                "text": "Careful, Harbourmaster. That is my apprentice.",
+                "expr": "angry"
+              }
+            ]
+          }
+        },
+        {
+          "id": "t3",
+          "text": "Every ship that leaves this harbour goes in my log. The Patience is in my log.",
+          "expr": "angry",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "Then show me the log."
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "You want my log? Here! Read it and choke!",
+              "expr": "angry"
+            }
+          ],
+          "pressEffects": [
+            {
+              "giveEvidence": "greaves_log"
+            }
+          ]
+        },
+        {
+          "id": "t4",
+          "text": "Whatever happened past the breakwater is no harbour matter.",
+          "expr": "neutral",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "And inside the breakwater?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Inside the breakwater, everything's in order. My order.",
+              "expr": "neutral"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "title": "The log",
+      "intro": [
+        {
+          "speaker": "wardens_harbourmaster_greaves",
+          "text": "So the boy says one thing and I say another. My log says what it says.",
+          "expr": "nervous"
+        }
+      ],
+      "statements": [
+        {
+          "id": "u1",
+          "text": "I wrote that line myself, the moment she sailed. Ink still wet as she passed the light.",
+          "expr": "neutral",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "The very moment?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Pen in one hand, pipe in the other. I'm a professional.",
+              "expr": "smile"
+            }
+          ],
+          "contradiction": {
+            "evidence": "greaves_log",
+            "effects": [
+              {
+                "setFlag": "read_log_closely"
+              }
+            ],
+            "lines": [
+              {
+                "speaker": "captain",
+                "text": "Then why is the page under that line scraped raw? You wrote over something. I can still read it: HELD. ANCHOR."
+              },
+              {
+                "speaker": "wardens_harbourmaster_greaves",
+                "text": "...",
+                "expr": "shocked"
+              }
+            ]
+          }
+        },
+        {
+          "id": "u2",
+          "text": "A harbourmaster's log is sworn. Nobody touches it but me.",
+          "expr": "angry",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "Nobody at all?"
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "Not the clerks, not the Wardens, not the Throne. Me. Here, look for yourself if you've forgotten.",
+              "expr": "angry"
+            }
+          ],
+          "pressEffects": [
+            {
+              "giveEvidence": "greaves_log"
+            }
+          ]
+        },
+        {
+          "id": "u3",
+          "text": "If she wasn't in the harbour by morning, she sailed. Simple.",
+          "expr": "nervous",
+          "press": [
+            {
+              "speaker": "captain",
+              "text": "Unless someone moved her."
+            },
+            {
+              "speaker": "wardens_harbourmaster_greaves",
+              "text": "In a dead calm? At night? Nobody can move a tithe-ship without a wind or a Warden.",
+              "expr": "nervous"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "wrong": [
+    [
+      {
+        "speaker": "wardens_harbourmaster_greaves",
+        "text": "That? What's that supposed to prove?",
+        "expr": "smile"
+      },
+      {
+        "speaker": "warden_ilse_varr",
+        "text": "The Moot sees no contradiction, Captain.",
+        "expr": "neutral"
+      }
+    ],
+    [
+      {
+        "speaker": "wardens_harbourmaster_greaves",
+        "text": "Is the Captain feeling well? Too much sea air?",
+        "expr": "smile"
+      },
+      {
+        "speaker": "warden_ilse_varr",
+        "text": "Careful. The tide's patience is not endless.",
+        "expr": "neutral"
+      }
+    ],
+    [
+      {
+        "speaker": "wardens_harbourmaster_greaves",
+        "text": "Waving rubbish about won't change my log!",
+        "expr": "angry"
+      },
+      {
+        "speaker": "warden_ilse_varr",
+        "text": "The Moot grows tired, Captain.",
+        "expr": "nervous"
+      }
+    ]
+  ],
+  "win": {
+    "lines": [
+      {
+        "speaker": "wardens_harbourmaster_greaves",
+        "text": "...All right. All right! She never left. She sat at anchor the whole calm, past the fourth bell and the ninth.",
+        "expr": "nervous"
+      },
+      {
+        "speaker": "wardens_harbourmaster_greaves",
+        "text": "A man paid me to write her as departed. Good marks, too. More than I owe.",
+        "expr": "nervous"
+      },
+      {
+        "speaker": "warden_ilse_varr",
+        "text": "Who?",
+        "expr": "angry"
+      },
+      {
+        "speaker": "wardens_harbourmaster_greaves",
+        "text": "Never saw his face. Good coat. And he smelled of... nothing. Not salt, not tar, not pipe. Like a dry cupboard.",
+        "expr": "shocked"
+      },
+      {
+        "speaker": "narrator",
+        "text": "When the calm broke that night, the Patience was gone from the anchorage. No wind, no tow, and nobody saw her go."
+      },
+      {
+        "speaker": "warden_ilse_varr",
+        "text": "The Moot has heard. Harbourmaster, you keep your post until the Elders say otherwise. Captain, you have the tide's thanks.",
+        "expr": "neutral"
+      }
+    ],
+    "effects": [
+      {
+        "setFlag": "greaves_confessed"
+      },
+      {
+        "standing": {
+          "faction": "wardens",
+          "delta": 5
+        }
+      },
+      {
+        "goto": "tidemoot_after"
+      }
+    ]
+  },
+  "lose": {
+    "lines": [
+      {
+        "speaker": "wardens_harbourmaster_greaves",
+        "text": "Ha! The Moot's heard enough nonsense for one morning.",
+        "expr": "smile"
+      },
+      {
+        "speaker": "warden_ilse_varr",
+        "text": "The Moot is closed, Captain. The tide doesn't listen twice.",
+        "expr": "neutral"
+      }
+    ],
+    "effects": [
+      {
+        "setFlag": "greaves_showdown_lost"
+      },
+      {
+        "standing": {
+          "faction": "wardens",
+          "delta": -5
+        }
+      },
+      {
+        "goto": "tidemoot_after"
+      }
+    ]
+  }
+}

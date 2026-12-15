@@ -1,0 +1,60 @@
+{
+ "note": "AI-painted concept art: reference for designers only. Never ship it in the game or trace it into sprites; the game look is pixel art (docs/ART_STYLE_GUIDE.md). Previews here are small thumbnails; the full-size images are in Will's Canva.",
+ "style_prefix": "Full-body character concept art, painted digital illustration on a plain light grey background, standing front three-quarter view, head to {feet} fully visible. ",
+ "items": [
+  {
+   "id": "charter_commodore_hale",
+   "prompt": "Full-body character concept art, painted digital illustration on a plain light grey background, standing front three-quarter view, head to boots fully visible. Commodore Rennick Hale, an airship naval commander in a stormy age-of-sail fantasy world: a lean man in his thirties with dark brown hair tied in a ponytail, sharp blue eyes, light stubble and a small scar on his right cheekbone, confident smirk. He wears a black tricorn hat with a brass band holding two amber-lensed goggles and a small red cockade, a navy-blue double-breasted officer's coat with gold epaulettes, gold buttons and a gold braided cord across the chest, a white cravat, a brown leather belt with a brass buckle, dark trousers and tall dark brown boots, brown leather gloves. He holds a curved naval cutlass point-down at his side. Clean readable silhouette, soft rim light, muted navy, brass and white palette, no text, no logos, no watermark.",
+   "aspect": "PORTRAIT_9_16",
+   "canva_media_id": "MAHdpKEjzo0",
+   "canva_link": "https://www.canva.com/M/MAHdpKEjzo0",
+   "status": "generated in Will's Canva; download full size into concept/full/",
+   "preview": "concept/previews/charter_commodore_hale.png"
+  },
+  {
+   "id": "charter_debt_clerk_abernathy",
+   "prompt": "Full-body character concept art, painted digital illustration on a plain light grey background, standing front three-quarter view, head to shoes fully visible. Debt-Clerk Abernathy, a nervous young bureaucrat of an airship trading company in a stormy age-of-sail fantasy world: thin man in his twenties, neatly side-parted sandy blond hair, pale skin, worried blue eyes behind square wire-rimmed glasses, a bead of sweat on his temple. He wears a slim navy-blue three-piece suit, white shirt with high collar, a crimson tie, polished dark shoes, and clutches a thick red leather ledger with gold edging against his chest. Clean readable silhouette, soft rim light, navy, crimson and cream palette, no text, no logos, no watermark.",
+   "aspect": "PORTRAIT_9_16",
+   "canva_media_id": "MAHdpIyJKas",
+   "canva_link": "https://www.canva.com/M/MAHdpIyJKas",
+   "status": "generated in Will's Canva; download full size into concept/full/",
+   "preview": "concept/previews/charter_debt_clerk_abernathy.png"
+  },
+  {
+   "id": "charter_deckhand_juno",
+   "prompt": "Full-body character concept art, painted digital illustration on a plain light grey background, standing front three-quarter view, head to boots fully visible. Deckhand Juno, a cheerful young airship rigger in a stormy age-of-sail fantasy world: a woman around twenty with messy bright copper-orange hair, freckles, green eyes and a big grin. She wears a brown leather aviator cap with ear flaps and amber-lensed brass goggles pushed up on her forehead, an olive-green work jumpsuit with rolled sleeves, a red neckerchief, brown leather harness straps and tool belt with pouches, brown gloves and scuffed brown boots. She rests a wooden belaying pin on her shoulder like a club. Clean readable silhouette, soft rim light, olive, copper and red palette, no text, no logos, no watermark.",
+   "aspect": "PORTRAIT_9_16",
+   "canva_media_id": "MAHdpE57Klo",
+   "canva_link": "https://www.canva.com/M/MAHdpE57Klo",
+   "status": "generated in Will's Canva; download full size into concept/full/",
+   "preview": "concept/previews/charter_deckhand_juno.png"
+  },
+  {
+   "id": "charter_engineer_hadiza",
+   "prompt": "Full-body character concept art, painted digital illustration on a plain light grey background, standing front three-quarter view, head to boots fully visible. Engineer Hadiza, a confident airship engine engineer in a stormy age-of-sail fantasy world: a dark-skinned Black woman in her late twenties with long black hair in a single thick braid over her shoulder, a thin gold headband, small gold earrings and a knowing smirk. She wears a cream work shirt with rolled sleeves, a heavy slate-blue canvas apron with a chest pocket, brass goggles with amber lenses hanging around her neck, dark grey trousers and brown work boots, and holds a large steel adjustable wrench at her side. Clean readable silhouette, soft rim light, slate blue, cream and brass palette, no text, no logos, no watermark.",
+   "aspect": "PORTRAIT_9_16",
+   "canva_media_id": "MAHdpBPolUw",
+   "canva_link": "https://www.canva.com/M/MAHdpBPolUw",
+   "status": "generated in Will's Canva; download full size into concept/full/",
+   "preview": "concept/previews/charter_engineer_hadiza.png"
+  },
+  {
+   "id": "charter_enforcer_krell",
+   "prompt": "Full-body character concept art, painted digital illustration on a plain light grey background, standing front three-quarter view, head to boots fully visible. Liquidator Krell, a menacing debt enforcer for an airship trading company in a stormy age-of-sail fantasy world: a broad-shouldered man in his forties with a buzz-cut, stubble, a scar across his right cheek, a small tattoo on his neck and cold grey eyes under heavy lids. He wears a long black greatcoat with a high upturned collar and steel-grey trim, a dark grey shirt, black gloves, black trousers and heavy black boots, and holds a flintlock pistol pointed at the ground. Clean readable silhouette, soft rim light, black, charcoal and steel (strong rim light so the black clothing reads) palette, no text, no logos, no watermark.",
+   "aspect": "PORTRAIT_9_16",
+   "canva_media_id": "MAHdpEape7c",
+   "canva_link": "https://www.canva.com/M/MAHdpEape7c",
+   "status": "generated in Will's Canva; download full size into concept/full/",
+   "preview": "concept/previews/charter_enforcer_krell.png"
+  },
+  {
+   "id": "charter_lady_ottilie_gilt",
+   "prompt": "Full-body character concept art, painted digital illustration on a plain light grey background, standing front three-quarter view, head to shoes fully visible. Lady Ottilie Gilt, a smug young heiress of an airship trading dynasty in a stormy age-of-sail fantasy world: a woman in her twenties with very long wavy golden blonde hair with curtain bangs, fair skin, half-lidded blue eyes, a sly smirk and gold earrings. She wears a fitted wine-red coat-dress with gold trim and a gold belt, an ivory lace jabot at the throat, a floor-length wine-red skirt, white gloves, and holds a closed ivory folding fan. Clean readable silhouette, soft rim light, wine red, gold and ivory palette, no text, no logos, no watermark.",
+   "aspect": "PORTRAIT_9_16",
+   "canva_media_id": "MAHdpFI-TZM",
+   "canva_link": "https://www.canva.com/M/MAHdpFI-TZM",
+   "status": "generated in Will's Canva on 2026-12-13; download full size into concept/full/",
+   "preview": "concept/previews/charter_lady_ottilie_gilt.png"
+  }
+ ]
+}

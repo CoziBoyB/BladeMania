@@ -1,0 +1,126 @@
+{
+  "id": "night_docks",
+  "title": "Act 1: Night on the docks",
+  "draft": true,
+  "location": "low_saltmarrow_harbour",
+  "weather": "rain",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "speaker": "narrator",
+      "text": "Night. Rain hisses on the harbour. If something big went down past the reef, you will need a crew to row out and look.",
+      "next": [
+        {
+          "if": {
+            "home": "throne"
+          },
+          "to": "t1"
+        },
+        {
+          "if": {
+            "home": "wardens"
+          },
+          "to": "w1"
+        },
+        {
+          "to": "c1"
+        }
+      ]
+    },
+    "t1": {
+      "speaker": "throne_ser_odo",
+      "expr": "neutral",
+      "text": "Captain. The Prelate has stamped an order: I am to guard you. It is properly stamped, so I will.",
+      "next": "t2"
+    },
+    "t2": {
+      "speaker": "throne_sister_mireille",
+      "expr": "smile",
+      "text": "And I asked to come. Twelve Bell-wards sailed on the Patience. Somebody should ask where they went.",
+      "next": "j",
+      "effects": [
+        {
+          "setFlag": "joined_odo"
+        },
+        {
+          "setFlag": "joined_mireille"
+        }
+      ]
+    },
+    "w1": {
+      "speaker": "wardens_apprentice_kio",
+      "expr": "nervous",
+      "text": "Warden Ilse says I'm to go with you, Captain. She says I owe the Patience a crossing.",
+      "next": "w2"
+    },
+    "w2": {
+      "speaker": "wardens_crake",
+      "expr": "smile",
+      "text": "And I go where the coin is. You want the reef at night? I know every storm-gap between here and there.",
+      "next": "j",
+      "effects": [
+        {
+          "setFlag": "joined_kio"
+        },
+        {
+          "setFlag": "joined_crake"
+        }
+      ]
+    },
+    "c1": {
+      "speaker": "charter_deckhand_juno",
+      "expr": "smile",
+      "text": "Commodore's orders: I'm your rigging and your lookout. Forty bond-hours off my quota if we find that strongbox!",
+      "next": "c2"
+    },
+    "c2": {
+      "speaker": "charter_engineer_hadiza",
+      "expr": "neutral",
+      "text": "And I'm here because if there's clockwork on that wreck, I want to see it before anyone smashes it.",
+      "next": "j",
+      "effects": [
+        {
+          "setFlag": "joined_juno"
+        },
+        {
+          "setFlag": "joined_hadiza"
+        }
+      ]
+    },
+    "j": {
+      "speaker": "narrator",
+      "text": "Three figures step out from behind the net-sheds. Cudgels. Hooks. One of them is grinning.",
+      "next": [
+        {
+          "if": {
+            "home": "wardens"
+          },
+          "to": "wc"
+        },
+        {
+          "to": "s1"
+        }
+      ]
+    },
+    "wc": {
+      "speaker": "wardens_crake",
+      "expr": "angry",
+      "text": "Those are some of my lads. Were, anyway. Looks like someone's paying them better.",
+      "next": "s2"
+    },
+    "s1": {
+      "speaker": "narrator",
+      "text": "\"Nothing personal, Captain. Someone pays better than asking questions does.\"",
+      "next": "s2"
+    },
+    "s2": {
+      "speaker": "narrator",
+      "text": "Battle! Tap a command, then tap a target. This first fight can be run from.",
+      "effects": [
+        {
+          "startBattle": "smugglers_quay"
+        }
+      ]
+    }
+  }
+}

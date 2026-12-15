@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build-android/
+out/
+*.apk
+*.idsig
+*.zip
+# The signing key stays out of git: anyone holding it could publish fake updates of the game.
+*.keystore
+*.jks
+# Screenshots from other games, for looking at only: not ours to publish.
+tools/art/references/*
+!tools/art/references/README.md

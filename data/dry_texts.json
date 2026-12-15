@@ -1,0 +1,291 @@
+{
+  "note": "The Dry Texts (Libri Sicci): the player's lore journal. Redactions hide each listed text span until its flag is set. draft: true marks wording not yet reviewed by Will.",
+  "categories": [
+    "Factions",
+    "People",
+    "Places",
+    "Wonders",
+    "Weather",
+    "Bestiary",
+    "Evidence Archive",
+    "Sealed"
+  ],
+  "entries": [
+    {
+      "id": "dt_throne",
+      "title": "The Sunken Throne",
+      "category": "Factions",
+      "voice": "ledgerhouse",
+      "unlockedBy": "start",
+      "body": "Ledgerhouse Form 1-A (Summary of the Realm). The Throne keeps order, crowns governors, blesses ships and keeps the Lantern lit. His Majesty Aurek IV holds back the sea from the Bell. All tithes are owed. All tithes are recorded. Imperator mare arcet. Debitum solvite.",
+      "draft": true
+    },
+    {
+      "id": "dt_wardens",
+      "title": "The Tidewardens",
+      "category": "Factions",
+      "voice": "tidesong",
+      "unlockedBy": "start",
+      "body": "Every crossing has a price.\nEvery price is fair.\nWe carry the tithe and the letter and the coin,\nand we take no side but the tide's.\nBreak the Accord of Still Water,\nand no ship comes to you again.",
+      "draft": true
+    },
+    {
+      "id": "dt_charter",
+      "title": "The Gilded Charter",
+      "category": "Factions",
+      "voice": "brochure",
+      "unlockedBy": "start",
+      "body": "LIFTING EVERY ISLE! Five proud companies bring airships, clockwork, jobs and bread to the Dominion. Sign a bond-contract today and earn your passage off-island, one honest bond-hour at a time. The Company is grateful for your continued service.",
+      "draft": true
+    },
+    {
+      "id": "dt_halcyon",
+      "title": "The Halcyon Meteorological Society",
+      "category": "Sealed",
+      "voice": "almanac",
+      "unlockedBy": "evidence:almanac",
+      "body": "A society of gentlemen-scientists, publishers of the Almanac. Private forecasts available to ship-owners of good standing. Fair weather, faithfully foretold. Membership: by invitation of the weather.",
+      "redactions": [
+        {
+          "text": "by invitation of the weather",
+          "flag": "knows_halcyon_weather"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "dt_low_saltmarrow",
+      "title": "Ledgerhouse Record 4471-B: Low Saltmarrow",
+      "category": "Places",
+      "voice": "ledgerhouse",
+      "unlockedBy": "arrived_saltmarrow",
+      "body": "Tithe assessed, 1 ship-load salt, 3 souls. Note: prior assessment of 12 souls returned unpaid; island listed as \"underwater\" in error since AtD 214. Error noted. Assessment stands."
+    },
+    {
+      "id": "dt_almanac",
+      "title": "The Almanac",
+      "category": "Wonders",
+      "voice": "almanac",
+      "unlockedBy": "evidence:almanac",
+      "body": "A cheap yearly weather almanac printed by the Halcyon Meteorological Society. Bought by every sailor and fisher in the Dominion. It is never wrong."
+    },
+    {
+      "id": "dt_calm_14th",
+      "title": "Almanac, Spring AtD 301",
+      "category": "Weather",
+      "voice": "almanac",
+      "unlockedBy": "evidence:almanac_calm_page",
+      "body": "\"Saltmarrow Reach, 14th day: a perfect calm from the fourth bell to the ninth. Fishers may rejoice.\"\n\n(This is the calm in which the Patience vanished.)"
+    },
+    {
+      "id": "dt_wrack",
+      "title": "The Wrack",
+      "category": "Weather",
+      "voice": "tidesong",
+      "unlockedBy": "start",
+      "body": "The sea stood up and did not lie down.\nBetween the Reaches the storm-walls turn,\nthe Maelstrom, the Wrack.\nOrdinary hulls go in.\nOrdinary hulls do not come out.",
+      "draft": true
+    },
+    {
+      "id": "dt_gloam",
+      "title": "Gloam",
+      "category": "Wonders",
+      "voice": "tidesong",
+      "unlockedBy": "met_ilse",
+      "body": "Blue-green brine from the vents around drowned Castellane.\nDrink, and hear the currents a few minutes ahead.\nFirst the eyes glow, then the veins.\nThen gills. Then the tank.\nIt keeps you long. It keeps you.",
+      "redactions": [
+        {
+          "text": "It keeps you long. It keeps you.",
+          "flag": "knows_gloam_failing"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "dt_lantern",
+      "title": "The Lantern of Castellane",
+      "category": "Wonders",
+      "voice": "ledgerhouse",
+      "unlockedBy": "met_marrow",
+      "body": "Ledgerhouse Form 9 (Sacred Infrastructure). A beam rises from the Bell, visible only to Gloam-changed eyes. Kept lit by the Choir, singing in shifts that never stop. Bell-ward tithe: twelve souls per Reach per year. Returned: none. Query raised. Query filed.",
+      "draft": true
+    },
+    {
+      "id": "dt_drowning",
+      "title": "The Drowning, AtD 0",
+      "category": "Places",
+      "voice": "plain",
+      "unlockedBy": "start",
+      "body": "In one season the sea stood up. Castellane sank with Emperor Aurek IV sealed inside his cathedral-palace, the Bell. The survivors fled to the high ground, and the years have been counted After the Drowning ever since."
+    },
+    {
+      "id": "dt_patience",
+      "title": "The Patience",
+      "category": "Places",
+      "voice": "ledgerhouse",
+      "unlockedBy": "heard_patience",
+      "body": "Throne tithe-ship. Cargo: a year's tithe of the Saltmarrow Reach; twelve Bell-wards; one sealed Charter strongbox (contents: not declared). Status: missing, during a dead calm. Harbour log: departed. Harbour log: false. Responsibility: under dispute.",
+      "draft": true,
+      "redactions": [
+        {
+          "text": "Harbour log: false.",
+          "flag": "greaves_confessed"
+        }
+      ]
+    },
+    {
+      "id": "dt_marrow",
+      "title": "Prelate Ossian Marrow",
+      "category": "People",
+      "voice": "ledgerhouse",
+      "unlockedBy": "met_marrow",
+      "body": "Keeper of the Saltmarrow tithe-rolls. Devout. Weary. Record of conduct: exemplary. Record of doubts: none filed.",
+      "redactions": [
+        {
+          "text": "none filed",
+          "flag": "marrow_confided"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "dt_ilse",
+      "title": "Warden Ilse Varr",
+      "category": "People",
+      "voice": "tidesong",
+      "unlockedBy": "met_ilse",
+      "body": "Fathom-Warden of the Low Saltmarrow harbour.\nHer eyes glow; her voice does not.\nShe keeps her apprentices close\nthe way you keep a lantern out of the wind.",
+      "draft": true
+    },
+    {
+      "id": "dt_hale",
+      "title": "Commodore Rennick Hale",
+      "category": "People",
+      "voice": "brochure",
+      "unlockedBy": "met_hale",
+      "body": "Meet Commodore Rennick Hale of Vantage and Holm! Decorated, dashing and always on schedule. The Commodore proudly holds the company's claim on the Patience strongbox.",
+      "draft": true,
+      "figure": "charter_commodore_hale"
+    },
+    {
+      "id": "dt_emissary",
+      "title": "A figure in white",
+      "category": "Sealed",
+      "voice": "almanac",
+      "unlockedBy": "seen_weather_miss",
+      "body": "A figure in white tailoring and a porcelain mask. Visor lit. Halo turning. It says only: \"Tomorrow will be fair. For some.\"",
+      "silhouette": "halcyon_emissary",
+      "redactions": [
+        {
+          "text": "\"Tomorrow will be fair. For some.\"",
+          "flag": "act4_emissary"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "dt_greaves",
+      "title": "Harbourmaster Greaves",
+      "category": "People",
+      "voice": "tidesong",
+      "unlockedBy": "met_greaves",
+      "body": "Greaves keeps the harbour book,\nhe knows each hull and what it owes.\nHe owes as well. He owes the most.\nHe took a purse to write a lie\nfrom a man who smelled of nothing at all.",
+      "redactions": [
+        {
+          "text": "He took a purse to write a lie\nfrom a man who smelled of nothing at all.",
+          "flag": "greaves_confessed"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "dt_kio",
+      "title": "Apprentice Kio",
+      "category": "People",
+      "voice": "tidesong",
+      "unlockedBy": "evidence:kio_statement",
+      "body": "First voyage, first glowing veins.\nKio rowed the boat that said no to the Patience:\nno booking, no crossing, no fee in the book.\nToo honest to lie, too young to be believed.",
+      "draft": true
+    },
+    {
+      "id": "dt_harbour_log",
+      "title": "Low Saltmarrow harbour log, 14th day",
+      "category": "Evidence Archive",
+      "voice": "plain",
+      "unlockedBy": "evidence:greaves_log",
+      "body": "14th, fourth bell. Patience (Throne tithe-ship): departed. Witnessed, Greaves.\n\nThe line is written over a scraped patch of page. Under the fresh ink, two older words still show: HELD, ANCHOR.",
+      "redactions": [
+        {
+          "text": "Under the fresh ink, two older words still show: HELD, ANCHOR.",
+          "flag": "read_log_closely"
+        }
+      ],
+      "draft": true
+    },
+    {
+      "id": "dt_tide_moot",
+      "title": "The Tide-Moot",
+      "category": "Places",
+      "voice": "tidesong",
+      "unlockedBy": "tidemoot_called",
+      "body": "When a Warden is accused, the tide is called to listen.\nAny pier will do; the sea is the judge's bench.\nSpeak true, and the water stays down.\nSpeak false, and everyone hears it.",
+      "draft": true
+    },
+    {
+      "id": "dt_odo",
+      "title": "Ser Odo",
+      "category": "People",
+      "voice": "plain",
+      "unlockedBy": "joined_odo",
+      "body": "Bellguard temple guard. Loyal to the letter of the law, and unexpectedly gentle. He will obey any properly stamped order, even a forged one.",
+      "draft": true
+    },
+    {
+      "id": "dt_mireille",
+      "title": "Sister Mireille",
+      "category": "People",
+      "voice": "plain",
+      "unlockedBy": "joined_mireille",
+      "body": "A young acolyte of the Choir: curious, kind, and fond of dangerous questions. She has been chosen as next year's Bell-ward, and she wants to know where the last twelve went.",
+      "draft": true
+    },
+    {
+      "id": "dt_crake",
+      "title": "Crake",
+      "category": "People",
+      "voice": "tidesong",
+      "unlockedBy": "joined_crake",
+      "body": "He runs the storm-gaps,\nhe smirks at the Moot,\nhe would drown for his crew.\nAsk him nothing of Bell-wards.",
+      "draft": true
+    },
+    {
+      "id": "dt_juno",
+      "title": "Deckhand Juno",
+      "category": "People",
+      "voice": "brochure",
+      "unlockedBy": "joined_juno",
+      "figure": "charter_deckhand_juno",
+      "body": "Meet Deckhand Juno, who lives in the rigging! Cheerful, fearless and only a few bond-hours from freedom. (Quotas are reviewed annually for your benefit.)",
+      "draft": true
+    },
+    {
+      "id": "dt_hadiza",
+      "title": "Engineer Hadiza",
+      "category": "People",
+      "voice": "brochure",
+      "unlockedBy": "joined_hadiza",
+      "figure": "charter_engineer_hadiza",
+      "body": "Meet Engineer Hadiza, who keeps the engines singing! Dry wit, steady hands, and a deep trust in machinery. Company property must not be opened without a company key.",
+      "draft": true
+    },
+    {
+      "id": "dt_brass_steward",
+      "title": "Brass Stewards",
+      "category": "Wonders",
+      "voice": "brochure",
+      "unlockedBy": "met_brass_steward",
+      "body": "Every Charter ship sails with a Brass Steward: clerk, quartermaster and nanny in one polite clockwork frame. Kind, loyal and devoted to the crew, until a company key changes its orders.",
+      "draft": true
+    }
+  ]
+}

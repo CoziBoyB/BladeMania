@@ -1,0 +1,21 @@
+{
+  "id": "intro_sea", "title": "Prologue: Every Price Is Fair", "draft": true,
+  "location": "at_sea_saltmarrow", "weather": "rough", "start": "b1",
+  "nodes": {
+    "b1": { "speaker": "narrator", "text": "AtD 301. The edge of the Wrack. A Warden boat leads your ship through water that wants you dead.", "next": "b2", "effects": [{ "setFlag": "met_ilse" }] },
+    "b2": { "speaker": "warden_ilse_varr", "expr": "neutral", "text": "Captain {captain}. Hold this heading. The current turns in forty breaths. I'll tell you when.", "next": "b3" },
+    "b3": { "speaker": "warden_ilse_varr", "expr": "neutral", "text": "The Throne has lost a ship. The Patience. They say we took her. They say it loudly, in every harbour.", "next": "b4", "effects": [{ "setFlag": "heard_patience" }] },
+    "b4": { "speaker": "warden_ilse_varr", "expr": "angry", "text": "The Patience never booked a crossing. No Warden carried her. You can't lose what you never held.", "next": "b5" },
+    "b5": { "speaker": "warden_ilse_varr", "expr": "nervous", "text": "Kio was on the boat that turned her away. Now an Inkquisitor is asking about him by name. I won't hand over an apprentice to the Seal.",
+      "choices": [
+        { "text": "Nobody touches Kio. You have my word.", "next": "b6", "effects": [{ "standing": { "faction": "wardens", "delta": 5 } }] },
+        { "text": "Then why turn a tithe-ship away at all?", "next": "b7" },
+        { "text": "Maybe the Throne needs a culprit more than the truth.", "next": "b8", "effects": [{ "standing": { "faction": "throne", "delta": -3 } }] }
+      ] },
+    "b6": { "speaker": "warden_ilse_varr", "expr": "smile", "text": "A word is a light thing. I'll carry it anyway.", "next": "b9" },
+    "b7": { "speaker": "warden_ilse_varr", "expr": "neutral", "text": "Good question. Ask it ashore. Ask Greaves. He keeps the harbour log, and he keeps it badly.", "next": "b9" },
+    "b8": { "speaker": "warden_ilse_varr", "expr": "neutral", "text": "The Throne always needs a culprit. The tide doesn't care who it drowns. Neither does the Ledgerhouse.", "next": "b9" },
+    "b9": { "speaker": "warden_ilse_varr", "expr": "neutral", "text": "Now. Turn. Kio and Crake sail with you. Kio is honest. Crake is useful. Try not to confuse them.", "next": "b10" },
+    "b10": { "speaker": "narrator", "text": "The ship swings clear of the storm-wall. Ahead, Low Saltmarrow: salt-pans, a chapel, a Charter office, and a Warden harbour.", "effects": [{ "goto": "harbour_arrival" }] }
+  }
+}

@@ -41,6 +41,11 @@ export const TARGETS: Target[] = [
   { id: "pine", name: "Pine 2×4 (cross-grain)", gc: 12, thicknessMm: 89, engagedMm: 38, abrasive: 0.03, hv: 4, hardHitChance: 0.12, hardHitHv: 25, wedge: 1.0 },
   { id: "oak", name: "White oak (cross-grain)", gc: 20, thicknessMm: 89, engagedMm: 38, abrasive: 0.05, hv: 9, hardHitChance: 0.1, hardHitHv: 30, wedge: 1.2 },
   { id: "bamboo", name: "Green bamboo", gc: 15, thicknessMm: 40, engagedMm: 40, abrasive: 0.2, hv: 9, hardHitChance: 0.15, hardHitHv: 1100, wedge: 0.8 },
+  // Ballistic-gel dummy (see testgrounds.strikeDummy). Gel/skin Gc are effective values that include
+  // face friction (G); bone follows the beef-bone target, as a stand-in for a Synbone-style skull plate.
+  { id: "gel", name: "Ballistic gel (10%)", gc: 2, thicknessMm: 60, engagedMm: 100, abrasive: 0.01, hv: 1, hardHitChance: 0, hardHitHv: 0, wedge: 0.3 },
+  { id: "skin-sim", name: "Skin simulant", gc: 5, thicknessMm: 2, engagedMm: 100, abrasive: 0.02, hv: 2, hardHitChance: 0, hardHitHv: 0, wedge: 0.1 },
+  { id: "synbone", name: "Synthetic bone", gc: 12, thicknessMm: 6, engagedMm: 40, abrasive: 0.15, hv: 50, hardHitChance: 0.3, hardHitHv: 65, wedge: 1.2 },
   { id: "tatami", name: "Soaked tatami mat", gc: 4, thicknessMm: 100, engagedMm: 110, abrasive: 0.02, hv: 3, hardHitChance: 0.02, hardHitHv: 30, wedge: 0.5 },
   { id: "bottle", name: "Water bottle", gc: 3, thicknessMm: 65, engagedMm: 70, abrasive: 0.02, hv: 8, hardHitChance: 0, hardHitHv: 0, wedge: 0.2 },
   { id: "copper-wire", name: "4 mm copper wire", gc: 60, thicknessMm: 4, engagedMm: 4, abrasive: 0.05, hv: 50, hardHitChance: 0, hardHitHv: 0, wedge: 0.4 },
@@ -80,6 +85,9 @@ export const TESTS: TestDef[] = [
   { id: "oak", name: "Oak chop", mode: "chop", targetId: "oak", reps: 20, description: "Dense hardwood." },
   { id: "bamboo", name: "Bamboo", mode: "chop", targetId: "bamboo", reps: 20, description: "Silica-laden and springy." },
   { id: "tatami", name: "Tameshigiri (tatami)", mode: "chop", targetId: "tatami", reps: 10, description: "Clean cuts through rolled mats — swords." },
+  { id: "dummy-slash", name: "Gel dummy: slash", mode: "slice", targetId: "gel", reps: 1, description: "Slash the ballistic-gel dummy." },
+  { id: "dummy-chop", name: "Gel dummy: chop", mode: "chop", targetId: "gel", reps: 1, description: "Chop into the ballistic-gel dummy." },
+  { id: "dummy-stab", name: "Gel dummy: stab", mode: "push", targetId: "gel", reps: 1, description: "Stab the ballistic-gel dummy." },
   { id: "bottle", name: "Water bottle", mode: "chop", targetId: "bottle", reps: 10, description: "Free-hanging bottle cut." },
   { id: "copper", name: "Copper wire", mode: "chop", targetId: "copper-wire", reps: 5, description: "Soft metal — edge deformation." },
   { id: "brass", name: "Brass rod edge flex (ABS)", mode: "push", targetId: "brass-rod", reps: 3, description: "Edge should flex and return — not chip, not stay bent." },

@@ -59,7 +59,10 @@ function knife(W: number, p: KnifeParams): Pick<Profile, "top" | "bot" | "bend">
     return full + (full * -1 - tipY) * Math.pow(t, p.belly ?? 1.7);
   };
   const s = p.sori ?? 0;
-  const bend = (u: number) => -s * W * 4 * u * (1 - u) + (s < 0 ? s * W * u * u * 2.2 : s * W * 0.9 * u * u);
+  // sori > 0: the tip rises toward the spine side (katana, sabre) on a one-sided arc; the chord
+  // deviation (the sori smiths quote) is a quarter of the tip rise. sori < 0: the blade droops toward
+  // the edge from a third of the way out (kukri).
+  const bend = (u: number) => (s >= 0 ? s * W * u * u : s * W * Math.pow(cl((u - 0.25) / 0.75), 2));
   return { top, bot, bend };
 }
 
@@ -79,7 +82,7 @@ export function bladeProfile(t: BladeType, W: number): Profile {
     case "chefs": return mk(knife(W, { tipY: 0.28, a: 0.66, b: 0.38, belly: 1.5 }));
     case "santoku": return mk(knife(W, { tipY: 0.96, a: 0.6, b: 0.86, belly: 1.4 }));
     case "nakiri": return mk(knife(W, { tipY: 0.45, a: 0.95, b: 0.95, drop: "convex", belly: 1 }));
-    case "cleaver": return mk(knife(W, { tipY: 0.5, a: 0.97, b: 0.97, drop: "straight", belly: 1 }));
+    case "cleaver": return mk(knife(W, { tipY: 0.06, a: 0.985, b: 0.9, drop: "straight", belly: 3.5 }));
     case "deba": return mk(knife(W, { tipY: 0.25, a: 0.6, b: 0.5, belly: 1.4 }));
     case "yanagiba": return mk(knife(W, { tipY: 0.18, a: 0.82, b: 0.7, belly: 1.4 }));
     case "edc": return mk(knife(W, { tipY: 0.38, a: 0.55, b: 0.52, belly: 1.6 }));
@@ -87,18 +90,18 @@ export function bladeProfile(t: BladeType, W: number): Profile {
     case "skinner": return mk(knife(W, { tipY: 0.22, a: 0.62, b: 0.28, belly: 1.4 }));
     case "bushcraft": return mk(knife(W, { tipY: 0.5, a: 0.65, b: 0.62, belly: 1.6 }));
     case "machete": return mk(knife(W, { tipY: 0.35, a: 0.82, b: 0.74, belly: 1.3, widen: 0.35 }));
-    case "kukri": return mk(knife(W, { tipY: 0.55, a: 0.8, b: 0.78, belly: 1.5, sori: -0.9, recurve: 0.25 }));
+    case "kukri": return mk(knife(W, { tipY: 0.5, a: 0.78, b: 0.8, belly: 1.6, sori: -1.4, recurve: 0.12, widen: 0.35 }));
     case "tanto": return mk(knife(W, { tipY: 0.32, a: 0.84, b: 0.86, drop: "straight", belly: 1 }));
-    case "bowie": return mk(knife(W, { tipY: 0.38, a: 0.62, b: 0.55, drop: "concave", belly: 1.6 }));
+    case "bowie": return mk(knife(W, { tipY: 0.5, a: 0.6, b: 0.62, drop: "concave", belly: 1.8 }));
     case "seax": return mk(knife(W, { tipY: 0.92, a: 0.62, b: 0.92, brokenBack: true, belly: 1 }));
     case "falchion": return mk(knife(W, { tipY: 0.3, a: 0.78, b: 0.72, belly: 1.3, widen: 0.3, drop: "concave" }));
-    case "katana": case "wakizashi": return mk(knife(W, { tipY: 0.55, a: 0.94, b: 0.93, belly: 1.3, sori: 0.85, widen: -0.25 }));
-    case "naginata": return mk(knife(W, { tipY: 0.35, a: 0.8, b: 0.72, belly: 1.6, sori: 1.2, widen: 0.2 }));
-    case "sabre": return mk(knife(W, { tipY: 0.45, a: 0.88, b: 0.88, belly: 1.3, sori: 1.4, widen: -0.2 }));
-    case "shamshir": return mk(knife(W, { tipY: 0.5, a: 0.9, b: 0.86, belly: 1.3, sori: 3.2, widen: -0.2 }));
-    case "dao": return mk(knife(W, { tipY: 0.45, a: 0.86, b: 0.8, belly: 1.4, sori: 0.9, widen: 0.3 }));
+    case "katana": case "wakizashi": return mk(knife(W, { tipY: 0.55, a: 0.94, b: 0.93, belly: 1.3, sori: 2.3, widen: -0.25 }));
+    case "naginata": return mk(knife(W, { tipY: 0.35, a: 0.8, b: 0.72, belly: 1.6, sori: 2.9, widen: 0.2 }));
+    case "sabre": return mk(knife(W, { tipY: 0.45, a: 0.88, b: 0.88, belly: 1.3, sori: 5, widen: -0.2 }));
+    case "shamshir": return mk(knife(W, { tipY: 0.5, a: 0.9, b: 0.86, belly: 1.3, sori: 11, widen: -0.2 }));
+    case "dao": return mk(knife(W, { tipY: 0.45, a: 0.86, b: 0.8, belly: 1.4, sori: 3, widen: 0.3 }));
     case "dagger": return mk(doubleEdged(W, 0.55, 0, 0.55, 1.0), true);
-    case "spear": return mk(doubleEdged(W, 0.4, 0.4, 0.4, 1.2), true);
+    case "spear": { const leaf = (u: number) => (0.5 * W * Math.pow(1 - cl(u), 1.1) * (0.3 + 2.2 * u)) / 0.67; return mk({ top: leaf, bot: (u) => -leaf(u), bend: () => 0 }, true); }
     case "gladius": return mk(doubleEdged(W, 0.86, 0.06, 0.9, 1.0), true, false);
     case "rapier": return mk(doubleEdged(W, 0.95, 0, 0.6, 1.0), true);
     case "jian": return mk(doubleEdged(W, 0.94, 0, 0.75, 1.4), true);
@@ -274,27 +277,54 @@ export function buildBlade(inp: BladeShapeInput): BladeMeshes {
 // the beard/heel (u=0, haft side) to the toe (u=1), v runs poll → bit. The haft
 // goes through the eye parallel to the edge, flush with the top of the head.
 // ---------------------------------------------------------------------------
-interface AxeShape { eyeV: number; h0: number; topShare: number; beardPow: number; bow: number }
+/**
+ * Silhouette of each axe pattern (fractions of head length D / edge length E).
+ * eyeV: eye depth from the poll; h0: eye height / E; topShare: how much of the flare goes
+ * toward the toe (rest is the beard); toePow/beardPow: how late each side flares (higher =
+ * longer straight neck, then a sudden flare); bow: edge convexity; waist: neck narrowing
+ * behind the eye; double: a second bit mirrored through the eye.
+ */
+interface AxeShape { eyeV: number; h0: number; topShare: number; beardPow: number; toePow: number; bow: number; waist: number; double?: boolean }
 function axeShape(id: string): AxeShape {
   switch (id) {
-    case "bearded-axe": return { eyeV: 0.24, h0: 0.34, topShare: 0.1, beardPow: 2.6, bow: 0.05 };
-    case "felling-axe": return { eyeV: 0.3, h0: 0.55, topShare: 0.5, beardPow: 1.5, bow: 0.1 };
-    default: return { eyeV: 0.32, h0: 0.6, topShare: 0.38, beardPow: 1.7, bow: 0.08 }; // hatchet
+    // Viking: thin neck, small toe, a long beard hooking back toward the hand.
+    case "bearded-axe": return { eyeV: 0.26, h0: 0.36, topShare: 0.1, beardPow: 2.8, toePow: 1.4, bow: 0.04, waist: 0.22 };
+    // Dayton/American felling: long, heavy, symmetric cheeks that flare gently to a wide bit.
+    case "felling-axe": return { eyeV: 0.27, h0: 0.52, topShare: 0.5, beardPow: 1.35, toePow: 1.35, bow: 0.1, waist: 0.06 };
+    // Tomahawk: slim neck, narrow bit flaring only at the very end, small poll.
+    case "tomahawk": return { eyeV: 0.2, h0: 0.55, topShare: 0.5, beardPow: 2.6, toePow: 2.6, bow: 0.12, waist: 0.3 };
+    // Double-bit: two identical bits either side of a central eye.
+    case "double-bit": return { eyeV: 0.14, h0: 0.5, topShare: 0.5, beardPow: 1.4, toePow: 1.4, bow: 0.1, waist: 0.08, double: true };
+    // Dane axe: thin, very wide crescent with horns both ways.
+    case "dane-axe": return { eyeV: 0.2, h0: 0.18, topShare: 0.42, beardPow: 2.3, toePow: 2.1, bow: 0.2, waist: 0.25 };
+    default: return { eyeV: 0.3, h0: 0.56, topShare: 0.36, beardPow: 1.6, toePow: 1.6, bow: 0.08, waist: 0.1 }; // hatchet
   }
 }
 
+/** Mirror a geometry through y = 0 (for the second bit of a double-bit axe). */
+function mirrorY(g: THREE.BufferGeometry) {
+  const m = g.clone();
+  m.applyMatrix4(new THREE.Matrix4().makeScale(1, -1, 1));
+  const idx = m.getIndex();
+  if (idx) { const a = idx.array as Uint16Array | Uint32Array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } idx.needsUpdate = true; }
+  return m;
+}
+
 export function buildAxe(inp: BladeShapeInput): BladeMeshes {
-  const D = inp.lengthMm; // poll → bit
-  const E = inp.widthMm; // length of the cutting edge
   const a = axeShape(inp.type.id);
+  // A double-bit is built as one bit from the eye centre outward, then mirrored.
+  const D = a.double ? inp.lengthMm / 2 : inp.lengthMm; // poll (or eye centre) → bit
+  const E = inp.widthMm; // length of the cutting edge
   const T = Math.max(8, inp.spineMm);
   const te = Math.max(0.4, inp.behindEdgeMm);
   const halfH = (a.h0 * E) / 2;
   const F = E - 2 * halfH;
   const xc = halfH + (1 - a.topShare) * F; // eye centre along the edge direction
   const ramp = (v: number, p: number) => (v <= a.eyeV ? 0 : Math.pow((v - a.eyeV) / (1 - a.eyeV), p));
-  const xTop = (v: number) => xc + halfH + a.topShare * F * ramp(v, 1.7);
-  const xBot = (v: number) => xc - halfH - (1 - a.topShare) * F * ramp(v, a.beardPow);
+  // Neck: narrows just behind the eye before the flare.
+  const neck = (v: number) => (v <= a.eyeV ? 0 : a.waist * halfH * Math.sin(Math.PI * cl((v - a.eyeV) / (0.75 * (1 - a.eyeV)))));
+  const xTop = (v: number) => xc + halfH - neck(v) + a.topShare * F * ramp(v, a.toePow);
+  const xBot = (v: number) => xc - halfH + neck(v) - (1 - a.topShare) * F * ramp(v, a.beardPow);
   const skew = cl(inp.bevelSkew ?? 0);
   const bevelBase = Math.min(D * 0.14, 2.5 * (te / 2) / Math.tan((Math.max(8, inp.edgeAngle) * Math.PI) / 360));
   const bevelSide = (front: boolean) => bevelBase * (front ? 1 + 1.1 * skew : Math.max(0.3, 1 - 0.6 * skew));
@@ -342,10 +372,19 @@ export function buildAxe(inp: BladeShapeInput): BladeMeshes {
     bodyParts.push(patch(vs, S4, (v, s) => { const p = fF(uu, v), q = fB(uu, v); return [p[0], p[1], p[2] + (q[2] - p[2]) * s]; }, flip));
   }
   // patch() wrote (v, s) into the UVs of the side strips; fine for steel noise.
+  if (a.double) { for (const g of [...bodyParts]) bodyParts.push(mirrorY(g)); for (const g of [...bevelParts]) bevelParts.push(mirrorY(g)); }
   const body = mergeGeometries(bodyParts, false)!;
   const bevel = mergeGeometries(bevelParts, false)!;
   const at = (u: number, v: number) => new THREE.Vector3(...fF(cl(u), cl(v)));
   const eyeDepth = a.eyeV * D;
+  if (a.double) {
+    const prof2: Profile = { top: () => D, bot: () => -D, double: true, bend: () => 0, fuller: false };
+    return {
+      body, bevel, profile: prof2, at,
+      heel: { top: D * MM, bot: -D * MM, thick: T * MM },
+      eye: { x: xc * MM, y: 0, ry: eyeDepth * 0.8 * MM, rz: T * 0.36 * MM, topX: (xc + halfH) * MM, botX: (xc - halfH) * MM },
+    };
+  }
   const prof: Profile = { top: () => 0, bot: () => -D, double: false, bend: () => 0, fuller: false };
   return {
     body, bevel, profile: prof, at,

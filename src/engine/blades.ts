@@ -59,9 +59,15 @@ export const BLADE_TYPES: BladeType[] = [
   { id: "dao", name: "Dao", cls: "sword", lengthMm: 720, widthMm: 40, spineMm: 7, edgeAngle: 40, behindEdgeMm: 0.8, grind: "convex", swingMs: 28, curved: true },
   { id: "claymore", name: "Claymore", cls: "sword", lengthMm: 1100, widthMm: 52, spineMm: 7, edgeAngle: 44, behindEdgeMm: 1.0, grind: "flat", swingMs: 30 },
   // Axes & polearms
-  { id: "hatchet", name: "Hatchet", cls: "axe", lengthMm: 90, widthMm: 80, spineMm: 22, edgeAngle: 30, behindEdgeMm: 1.2, grind: "convex", swingMs: 15 },
-  { id: "felling-axe", name: "Felling Axe", cls: "axe", lengthMm: 110, widthMm: 100, spineMm: 30, edgeAngle: 30, behindEdgeMm: 1.5, grind: "convex", swingMs: 20 },
-  { id: "bearded-axe", name: "Bearded Axe", cls: "axe", lengthMm: 160, widthMm: 140, spineMm: 20, edgeAngle: 32, behindEdgeMm: 1.2, grind: "convex", swingMs: 22 },
+  // Axes: lengthMm = head length poll → bit, widthMm = length of the cutting edge (research §axes:
+  // Gränsfors hatchets ~140–155 mm heads; Council Tool Dayton 178 mm / 121 mm edge; Viking bearded
+  // 155–190 mm / 110–130 mm edge; tomahawk heads 0.45–0.9 kg; Dane axe (BM type M) 280 × 244 mm, 966 g).
+  { id: "hatchet", name: "Hatchet", cls: "axe", lengthMm: 140, widthMm: 80, spineMm: 22, edgeAngle: 30, behindEdgeMm: 1.2, grind: "convex", swingMs: 15 },
+  { id: "felling-axe", name: "Felling Axe", cls: "axe", lengthMm: 178, widthMm: 120, spineMm: 23, edgeAngle: 30, behindEdgeMm: 1.5, grind: "convex", swingMs: 20 },
+  { id: "bearded-axe", name: "Bearded Axe", cls: "axe", lengthMm: 170, widthMm: 125, spineMm: 10, edgeAngle: 32, behindEdgeMm: 1.2, grind: "convex", swingMs: 22 },
+  { id: "tomahawk", name: "Tomahawk", cls: "axe", lengthMm: 160, widthMm: 65, spineMm: 18, edgeAngle: 30, behindEdgeMm: 1.0, grind: "convex", swingMs: 18 },
+  { id: "double-bit", name: "Double-bit Axe", cls: "axe", lengthMm: 250, widthMm: 110, spineMm: 17, edgeAngle: 28, behindEdgeMm: 1.3, grind: "convex", swingMs: 20 },
+  { id: "dane-axe", name: "Dane Axe", cls: "axe", lengthMm: 200, widthMm: 240, spineMm: 6, edgeAngle: 30, behindEdgeMm: 1.0, grind: "convex", swingMs: 24 },
   { id: "spear", name: "Spear Head", cls: "polearm", lengthMm: 300, widthMm: 40, spineMm: 8, edgeAngle: 45, behindEdgeMm: 1.0, grind: "flat", swingMs: 12 },
   { id: "naginata", name: "Naginata", cls: "polearm", lengthMm: 600, widthMm: 35, spineMm: 7, edgeAngle: 38, behindEdgeMm: 0.7, grind: "convex", swingMs: 28, curved: true },
 ];

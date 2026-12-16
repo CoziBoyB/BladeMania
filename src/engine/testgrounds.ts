@@ -483,3 +483,141 @@ export const currentBess = (s: Session) => bessOf(currentApex(s, s.props.tccMm))
 
 /** Every defect the session has uncovered so far. */
 export const revealedDefects = (s: Session) => s.blade.defects.filter((d) => d.revealed);
+
+// ---------------------------------------------------------------------------
+// Ballistic-gel dummy: a gel head and torso over synthetic bone, with fake
+// blood pockets at anatomical depths. One strike = one attack into one zone.
+// Depth comes from an energy balance through the layers along the wound path:
+//   slash/chop: E = ½(0.35 m + 0.12) v² × power, with v = the swing speed
+//               (at least 9 m/s for a slash, 8 m/s for a chop: arm whip, G)
+//               cost per layer = Gc · engaged length · thickness · sharpness · wedge (as cutOnce)
+//   stab:       E = 45 J × power (HOSDB/NIJ stab energies are 24–65 J, C);
+//               cost = drag force × thickness, skin puncture ~25 N (C),
+//               gel drag 20 N + 1.5 N per mm of blade width (G), bone ~3 kN at a fine point (G, above the ~2 kN skull fracture force, C)
+//               scaled by how pointed the blade is; depth can't exceed the blade length.
+// Reaching bone runs the normal edge-contact model (chips, rolls, body load), so hidden
+// flaws can surface here like anywhere else in the Test Grounds.
+// ---------------------------------------------------------------------------
+export type DummyAttack = "slash" | "chop" | "stab";
+export type DummyZone = "head" | "neck" | "chest" | "belly";
+export interface DummyLayer { name: string; target: "skin-sim" | "gel" | "synbone"; mm: number; boneChance?: number }
+export interface DummyPocket { id: string; name: string; atMm: number; weight: number }
+export const DUMMY_ZONES: Record<DummyZone, { name: string; layers: DummyLayer[]; pockets: DummyPocket[] }> = {
+  head: { name: "Head", layers: [
+    { name: "skin", target: "skin-sim", mm: 3 }, { name: "scalp gel", target: "gel", mm: 5 },
+    { name: "skull", target: "synbone", mm: 6 }, { name: "brain gel", target: "gel", mm: 90 }],
+    pockets: [{ id: "temple", name: "temple artery", atMm: 4, weight: 0.25 }, { id: "brain", name: "brain", atMm: 22, weight: 1 }] },
+  neck: { name: "Neck", layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "neck gel", target: "gel", mm: 40 },
+    { name: "vertebra", target: "synbone", mm: 14 }, { name: "back gel", target: "gel", mm: 30 }],
+    pockets: [{ id: "jugular", name: "jugular vein", atMm: 12, weight: 0.8 }, { id: "carotid", name: "carotid artery", atMm: 22, weight: 1 }, { id: "windpipe", name: "windpipe", atMm: 30, weight: 0.4 }, { id: "spine", name: "spinal cord", atMm: 50, weight: 1 }] },
+  chest: { name: "Chest", layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "chest gel", target: "gel", mm: 12 },
+    { name: "rib", target: "synbone", mm: 8, boneChance: 0.55 }, { name: "chest cavity gel", target: "gel", mm: 110 }],
+    pockets: [{ id: "lung", name: "lung", atMm: 28, weight: 0.5 }, { id: "heart", name: "heart", atMm: 48, weight: 1 }, { id: "aorta", name: "aorta", atMm: 70, weight: 1 }] },
+  belly: { name: "Belly", layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "abdominal gel", target: "gel", mm: 140 }],
+    pockets: [{ id: "gut", name: "gut", atMm: 25, weight: 0.3 }, { id: "liver", name: "liver", atMm: 45, weight: 0.6 }, { id: "aorta", name: "abdominal aorta", atMm: 100, weight: 1 }] },
+};
+
+export interface DummyStrike {
+  attack: DummyAttack; zone: DummyZone; power: number;
+  energyJ: number; depthMm: number;
+  /** Layers in order, with how far each was cut (0..1). */
+  path: { name: string; target: string; mm: number; cut: number }[];
+  pockets: DummyPocket[];
+  boneHit: boolean; boneThrough: boolean;
+  /** 0–100: how many blood pockets were opened, weighted by how vital they are. */
+  lethality: number;
+  report: TestReport;
+}
+
+/** How well the blade's point goes in: 1 = needle point, ~0.1 = no point (cleaver, axe). */
+export function pointFactor(bladeTypeId: string | null): number {
+  const bt = bladeTypeId ? getBladeType(bladeTypeId) : null;
+  if (!bt) return 0.7;
+  if (bt.cls === "axe") return 0.1;
+  if (["cleaver", "nakiri"].includes(bt.id)) return 0.15;
+  if (["santoku", "deba", "kukri", "machete"].includes(bt.id)) return 0.55;
+  if (["dagger", "spear", "rapier", "tanto", "yanagiba", "seax", "katana", "wakizashi", "arming", "longsword", "jian", "gladius"].includes(bt.id)) return 1;
+  return 0.8;
+}
+
+export function strikeDummy(s: Session, attack: DummyAttack, zone: DummyZone, power = 1): DummyStrike {
+  const p = s.props, b = s.blade;
+  const r = new Rng(1); r.state = s.rngState;
+  const test = getTest(`dummy-${attack}`);
+  const events: TestEvent[] = [];
+  const revealedAll: Defect[] = [];
+  const ev = (rep: number, type: EventType, message: string, d: Defect[] = []) => { events.push({ rep, type, message, revealed: d.map((x) => x.id) }); revealedAll.push(...d); };
+  const bessBefore = bessOf(currentApex(s, p.tccMm));
+  power = clamp(power, 0.1, 1);
+  const Z = DUMMY_ZONES[zone];
+  const path: DummyStrike["path"] = [];
+  let energyJ = 0, depth = 0, boneHit = false, boneThrough = false;
+  if (s.destroyed) {
+    ev(1, "info", "The blade is broken.");
+  } else {
+    const bt = b.bladeTypeId ? getBladeType(b.bladeTypeId) : null;
+    const m = p.massG / 1000;
+    const v = attack === "slash" ? Math.max(bt?.swingMs ?? 10, 9) : Math.max(bt?.swingMs ?? 10, 8);
+    energyJ = attack === "stab" ? 45 * power : 0.5 * (0.35 * m + 0.12) * v * v * power;
+    const loc = localEdge(s, r);
+    const apex = currentApex(s, loc.tcc);
+    const angleRad = (p.edgeAngle * Math.PI) / 180;
+    const sharpF = 0.6 + 0.8 * Math.pow(apex / 0.3, 0.8);
+    const engaged = attack === "slash" ? Math.min(p.lengthMm * 0.6, 140) : Math.min(p.lengthMm * 0.4, 90);
+    const pf = pointFactor(b.bladeTypeId);
+    const widthMm = b.geometry.widthMm;
+    const maxDepth = attack === "stab" ? p.lengthMm * 0.95 : Infinity;
+    let E = energyJ;
+    for (const L of Z.layers) {
+      const t = getTarget(L.target);
+      let mm = L.mm;
+      // Between the ribs: the path may miss the bone entirely.
+      if (L.boneChance !== undefined && !r.chance(L.boneChance)) { path.push({ name: "between the ribs", target: "gel", mm, cut: 1 }); depth += mm; continue; }
+      let perMm: number; // J per mm of this layer
+      if (attack === "stab") {
+        const F = L.target === "skin-sim" ? 25 / Math.max(0.3, pf) : L.target === "gel" ? (20 + 1.5 * Math.min(widthMm, 60)) / Math.max(0.3, pf) : 3000 / pf;
+        perMm = F / 1000;
+      } else {
+        const wedgeF = 1 + t.wedge * (Math.tan(angleRad / 2) * 2 + p.behindEdgeMm);
+        perMm = t.gc * 1000 * engaged * 1e-6 * sharpF * wedgeF;
+      }
+      if (attack === "stab") mm = Math.min(mm, Math.max(0, maxDepth - depth));
+      const need = perMm * mm;
+      const cut = need <= 0 ? 0 : Math.min(1, E / need);
+      path.push({ name: L.name, target: L.target, mm: L.mm, cut: mm < L.mm ? cut * (mm / L.mm) : cut });
+      depth += mm * cut;
+      E -= need * cut;
+      if (L.target === "synbone") {
+        boneHit = true; boneThrough = cut >= 1;
+        // Edge against bone: the normal contact-stress model decides chips, rolls and body loads.
+        const sub: TestDef = { ...test, mode: attack === "stab" ? "push" : "chop", targetId: "synbone", reps: 1 };
+        const before = events.length;
+        cutOnce(s, r, ev, 1, sub, t);
+        // Keep only damage events from the contact model; depth is decided here.
+        const keep = events.slice(before).filter((e) => ["chip", "roll", "crack", "snap", "set", "delaminate", "skin-through"].includes(e.type));
+        events.length = before; events.push(...keep);
+      } else wearBy(s, t, mm * cut);
+      if (cut < 1 || s.destroyed) break;
+    }
+  }
+  const pockets = Z.pockets.filter((k) => depth >= k.atMm);
+  const lethality = Math.round(clamp(pockets.reduce((a, k) => a + k.weight, 0)) * 100);
+  const stopped = path.find((x) => x.cut < 1);
+  const msg = s.destroyed && events.some((e) => e.type === "snap") ? "The blade broke in the dummy."
+    : `${attack === "stab" ? "Stabbed" : attack === "chop" ? "Chopped" : "Slashed"} ${Z.name.toLowerCase()} ${Math.round(depth)} mm deep${stopped ? `, stopped in the ${stopped.name}` : ", all the way through"}.`;
+  ev(1, depth > 5 ? "cut" : "stall", msg);
+  if (pockets.length) ev(1, "info", `Opened ${pockets.map((k) => k.name).join(", ")}.`);
+  else ev(1, "info", "No blood pockets reached.");
+  s.rngState = r.state;
+  const report: TestReport = {
+    testId: test.id, testName: `${test.name} (${Z.name.toLowerCase()})`, repsRun: 1, cutsThrough: stopped ? 0 : 1,
+    bessBefore, bessAfter: bessOf(currentApex(s, p.tccMm)), events, revealed: revealedAll, destroyed: s.destroyed,
+    verdict: s.destroyed ? "FAILED — the blade broke." : `${lethality}% lethal: ${pockets.length ? pockets.map((k) => k.name).join(", ") : "nothing vital"} (${Math.round(depth)} mm).`,
+    score: s.destroyed ? 0 : lethality,
+  };
+  s.history.push(report);
+  return { attack, zone, power, energyJ, depthMm: depth, path, pockets, boneHit, boneThrough, lethality, report };
+}

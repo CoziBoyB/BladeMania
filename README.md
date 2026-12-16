@@ -30,8 +30,9 @@ node scripts/scenario.mjs   # good vs sloppy forging, run through the test groun
   - The handles and cord use scanned PBR wood and fabric from `KhronosGroup/glTF-Sample-Assets` (CC BY 4.0).
   - Heat glow is real blackbody colour (Planck → CIE 1931), with bloom.
 - **Touch**:
-  - Drag to turn the blade, pinch to zoom, double-tap to re-frame. The padlock locks zoom, or zoom and turning.
-  - Bottom-sheet material pickers with search and family filters, plus haptics.
+  - Drag to turn the blade. Pinch zooms toward the point between your fingers and two fingers pan, like a photo gallery, and the view stays where you leave it. Double-tap zooms in on the spot you tapped; double-tap again to see the whole blade. The padlock locks zoom, or zoom and turning.
+  - Bottom-sheet material pickers grouped into steel families (carbon, low-alloy, Japanese, stainless, tool, high-speed, historic, non-ferrous…), each with a one-line explainer and every material's melting point.
+  - "Start from a guide" cards set up a proven blade for a job: chopping, fast and sharp, fighting, samurai sword, bushcraft, rust-proof, edge holding, showpiece Damascus, chef's knife.
 - **Guided forge (newbie friendly)**:
   - The blade's stats sit at the top, in plain words.
   - One step at a time, in order, each with "what this does / why it matters", a target and a hands-on screen. Skip a step, or open "Advanced" to type the numbers.
@@ -46,6 +47,7 @@ node scripts/scenario.mjs   # good vs sloppy forging, run through the test groun
     - **Hammer** and **dunk**: as below.
     - **Cryo, etch, sharpen**: a cryo bath, an etch dip to the green zone, and stones from 400 to 6000 grit plus the strop.
   - **Quick forge** runs the recommended recipe in one tap.
+  - The blade is bare steel with its tang (an axe is just its head) while you forge it. After heat treatment a **Handle** step fits it: woods, Micarta, G10, paracord or stacked leather, previewed on the blade.
 - **Hammer it yourself**: hold to heat the bar in the fire, pull it out and tap to strike while it cools (radiation + convection, with the Curie bump). Every heat you take, including how hot it got and how cold you struck it, is fed to `forgeToShape`.
 - **Dunk it yourself**: drag the blade into the tank. Tilt on entry becomes `straightEntry` and swirling becomes agitation. A live cooling-curve chart shows the vapour, boiling and convection stages against the steel's nose and Ms.
 - **Combo Lab**:
@@ -59,6 +61,8 @@ node scripts/scenario.mjs   # good vs sloppy forging, run through the test groun
   - Chips appear in the mesh, blades bend and snap, and rust is painted on.
   - A failed test gets a **"Why it failed"** card: what happened, the hidden flaws it revealed, and "Show me", which flies the camera to each flaw and rings it. Each flaw comes with a "Next time" fix.
   - A loupe slider lets you inspect the steel from tang to tip.
+  - Tests are picked from one compact card (category chips, then that category's tests), and the result appears right under it.
+  - **Gel dummy**: a 3D ballistic-gel head and torso with a synthetic skull (CC0 Khronos "Scattering Skull"), ribs, spine and blood pockets (temple, brain, jugular, carotid, windpipe, lungs, heart, aorta, liver, gut). Swipe across it to slash, swipe down to chop, tap to stab (or use the buttons). `strikeDummy` drives the blade through skin, gel and bone layers and reports depth, energy, bone contact, the pockets opened and a lethality score. Bone contact can chip or snap the blade and reveal hidden flaws like any other test.
 - **Settings → Display**: interface contrast (standard, high or soft), 3D contrast and brightness, background (auto, workshop, studio, warehouse, plain dark or plain light), background blur, and the camera lock.
 
 ```bash
@@ -68,7 +72,7 @@ ANDROID_SDK=~/Android/Sdk tools/build-apk.sh   # → BladeMania.apk (needs platf
 
 The APK build uses no Gradle: aapt2 → javac → d8 → zipalign → apksigner. On first run it creates a local signing key in `build/`. Keep that key if you want later builds to install over earlier ones.
 
-Credits: game-icons.net icons (CC BY 3.0: Lorc, Delapouite and contributors), the Barlow typeface (OFL), three.js (MIT), Poly Haven HDRIs (CC0), Khronos glTF sample textures (CC BY 4.0, Wayfair). Licences are listed in-game under Book → Settings.
+Credits: game-icons.net icons (CC BY 3.0: Lorc, Delapouite and contributors), the Barlow typeface (OFL), three.js (MIT), Poly Haven HDRIs (CC0), Khronos glTF sample textures (CC BY 4.0, Wayfair), the "Scattering Skull" model by Vladimir Petkovic (CC0, Khronos glTF-Sample-Assets) inside the gel dummy. Licences are listed in-game under Book → Settings.
 
 ## Using the engine
 

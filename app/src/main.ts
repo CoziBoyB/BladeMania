@@ -3,6 +3,7 @@
 // crucible smelting, alloy inventor), Test Grounds, and the Combo Book.
 
 import * as E from "../../src/engine/index.js";
+import { HANDLES } from "./textures.js";
 import { Stage, vibrate, type BackdropEnv, type BladeView, type LockMode } from "./scene.js";
 import { LEARN, runAction, type ActCtx } from "./actions.js";
 import { drawQuenchChart } from "./chart.js";
@@ -164,6 +165,9 @@ const STEPS: StepDef[] = [
     { key: "cycles", label: "Cycles", type: "range", min: 1, max: 4, step: 1 },
     { key: "straighten", label: "Straighten between cycles", type: "check" },
   ] },
+  { id: "handle", title: "Handle", icon: "sword-hilt", on: true, v: { material: "walnut" }, fields: [
+    { key: "material", label: "Handle material", type: "select", options: Object.entries(HANDLES).map(([k, h]) => [k, h.name] as [string, string]) },
+  ] },
   { id: "final-grind", title: "Final grind", icon: "stone-wheel", on: true, optional: true, v: { behindEdgeMm: 0.3, edgeAngle: 32, grind: "flat", coolant: "wet", aggression: 0.4 }, fields: [
     { key: "behindEdgeMm", label: "Thickness behind edge", type: "range", min: 0.05, max: 1.5, step: 0.05, unit: "mm" },
     { key: "edgeAngle", label: "Edge angle (inclusive)", type: "range", min: 10, max: 70, step: 1, unit: "°" },
@@ -277,6 +281,11 @@ function pipeline(): E.Blade {
 // ---------------------------------------------------------------------------
 const stage = new Stage($("#gl") as HTMLCanvasElement);
 (window as any).bmDebug = { stage, E };
+stage.onDummyGesture = (g) => {
+  // Faster swipes hit harder, up to the power slider; a tap stabs at the slider's power.
+  const power = g.attack === "stab" ? T.power : Math.max(0.2, Math.min(1, T.power * (0.45 + g.speed / 2.2)));
+  void strikeUI(g.attack, g.zone, power, g.point);
+};
 stage.setQuality(save.quality);
 const LOCK_NAME: Record<LockMode, string> = { off: "drag · pinch · double-tap", zoom: "zoom locked", all: "view locked" };
 function applyDisplay() {
@@ -301,6 +310,12 @@ function currentView(): BladeView {
   const s = F.session;
   return { blade: F.blade, bladeTypeId: F.bladeType, chips: chipView(s), broken: !!s?.destroyed, setDeg: s?.setDeg ?? 0, handleWood: F.wood };
 }
+/** While the blade is still being forged it is bare steel with its tang (an axe is only its head);
+ * the handle goes on at the Handle step, after heat treatment, like a real shop. */
+function forgeView(b: E.Blade | null): BladeView {
+  const bare = !F.blade && !(G.on && (G.handled || G.seq[G.i] === "handle"));
+  return { blade: b, bladeTypeId: F.bladeType, handleWood: F.wood, bare };
+}
 let previewTimer = 0;
 function preview() {
   clearTimeout(previewTimer);
@@ -308,9 +323,9 @@ function preview() {
     if (F.blade || G.on) return;
     try {
       const b = E.textbookBlade([...new Set(F.body.map((x) => x.materialId))], F.construction, F.bladeType, cored() ? F.core.map((x) => x.materialId) : undefined);
-      stage.setBlade({ blade: b, bladeTypeId: F.bladeType, handleWood: F.wood });
+      stage.setBlade(forgeView(b));
     } catch {
-      stage.setBlade({ blade: null, bladeTypeId: F.bladeType, handleWood: F.wood });
+      stage.setBlade(forgeView(null));
     }
   }, 120);
 }
@@ -334,8 +349,23 @@ function sheet(title: string, html: string, onOpen?: (root: HTMLElement, close: 
   return close;
 }
 
-const FAMILIES: [string, string][] = [["all", "All"], ["carbon", "Carbon"], ["low-alloy", "Low alloy"], ["japanese", "Japanese"], ["stainless", "Stainless"], ["tool", "Tool"], ["high-speed", "HSS"], ["exotic", "Exotic"], ["smelted", "Smelted"]];
-const famOf = (m: E.Material) => (m.tags?.includes("smelted") ? "smelted" : ["carbon", "low-alloy", "japanese", "stainless", "tool", "high-speed"].includes(m.family) ? m.family : m.family === "austenitic-stainless" ? "stainless" : "exotic");
+/** The main groups of blade materials, the way knife makers sort them. */
+const GROUPS_M: { k: string; name: string; blurb: string; fams: string[] }[] = [
+  { k: "carbon", name: "Carbon steels", blurb: "Simple iron + carbon. Easy to forge and harden, takes a keen edge, rusts if neglected.", fams: ["carbon"] },
+  { k: "low-alloy", name: "Low-alloy steels", blurb: "Carbon steel with a little Cr, Ni, V or Si: tougher, good for big choppers and springs.", fams: ["low-alloy"] },
+  { k: "japanese", name: "Japanese steels", blurb: "Very pure Hitachi white and blue paper steels: razor sharp, traditional kitchen and sword steels.", fams: ["japanese"] },
+  { k: "stainless", name: "Stainless steels", blurb: "12%+ chromium: shrug off rust. From fine-edged AEB-L to wear-resistant powder steels.", fams: ["stainless", "austenitic-stainless"] },
+  { k: "tool", name: "Tool steels", blurb: "Made to cut other metal: high wear resistance, some very tough (3V), some chippy (D2).", fams: ["tool"] },
+  { k: "high-speed", name: "High-speed & powder steels", blurb: "Extreme edge holding and hardness (up to ~69 HRC). Hard to forge and grind; brittle if pushed.", fams: ["high-speed"] },
+  { k: "historic", name: "Historic & meteoric iron", blurb: "Wrought iron, wootz crucible steel and meteorite iron: character and pattern more than performance.", fams: ["iron", "crucible", "meteorite"] },
+  { k: "nonferrous", name: "Non-ferrous metals", blurb: "Nickel, titanium, copper alloys, silver and gold: bright layers, mokume and fittings. Most can't hold an edge.", fams: ["nickel", "titanium", "copper-alloy", "precious", "cobalt-alloy"] },
+  { k: "other", name: "Ceramic & glass", blurb: "Not metals: very hard, very brittle. Curiosities.", fams: ["ceramic", "glass"] },
+  { k: "smelted", name: "Your smelted alloys", blurb: "Made in the Crucible.", fams: [] },
+];
+const FAMILIES: [string, string][] = [["all", "All"], ...GROUPS_M.map((g) => [g.k, g.name.replace(/ steels?| & meteoric| metals| & powder/g, "")] as [string, string])];
+const famOf = (m: E.Material) => (m.tags?.includes("smelted") ? "smelted" : GROUPS_M.find((g) => g.fams.includes(m.family))?.k ?? "other");
+/** Melting (solidus) temperature from the engine's own model, so it matches what the forge does. */
+const meltOf = (m: E.Material) => Math.round(E.solidusC(m) / 5) * 5;
 function compLine(m: E.Material) {
   const c = E.fullComposition(m);
   return Object.entries(c).filter(([, v]) => (v ?? 0) >= 0.05).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).slice(0, 6).map(([k, v]) => `${k} ${fmt(v!, v! >= 10 ? 0 : v! >= 1 ? 1 : 2)}`).join(" · ");
@@ -349,8 +379,12 @@ function pickMaterial(title: string, filter?: (m: E.Material) => boolean): Promi
       <div class="mlist"></div>`, (root, closeFn) => {
       const list = $(".mlist", root);
       const draw = () => {
-        const items = E.MATERIALS.filter((m) => (!filter || filter(m)) && (fam === "all" || famOf(m) === fam) && (!q || (m.name + " " + m.id).toLowerCase().includes(q)));
-        list.innerHTML = items.map((m) => `<button class="mrow" data-id="${esc(m.id)}"><span class="sw" style="background:${esc(m.color)}"></span><span class="mt"><b>${esc(m.name)}</b><small>${esc(compLine(m))}</small></span><span class="fam">${esc(famOf(m))}</span></button>`).join("") || `<p class="muted">Nothing matches.</p>`;
+        const items = E.MATERIALS.filter((m) => (!filter || filter(m)) && (fam === "all" || famOf(m) === fam) && (!q || (m.name + " " + m.id + " " + m.family).toLowerCase().includes(q)));
+        const row = (m: E.Material) => `<button class="mrow" data-id="${esc(m.id)}"><span class="sw" style="background:${esc(m.color)}"></span><span class="mt"><b>${esc(m.name)}</b><small>${esc(compLine(m))}</small></span><span class="melt" title="Melts at about ${meltOf(m)} °C"><b>${meltOf(m)}</b><small>°C melt</small></span></button>`;
+        list.innerHTML = GROUPS_M.map((g) => {
+          const its = items.filter((m) => famOf(m) === g.k);
+          return its.length ? `<h4 class="mgrp">${esc(g.name)} <small>${its.length}</small></h4><p class="mblurb">${esc(g.blurb)}</p>${its.map(row).join("")}` : "";
+        }).join("") || `<p class="muted">Nothing matches.</p>`;
       };
       draw();
       $(".search", root).addEventListener("input", (e) => { q = (e.target as HTMLInputElement).value.toLowerCase(); draw(); });
@@ -404,7 +438,7 @@ function stackHtml(list: E.StackItem[], which: "body" | "core", max: number) {
 }
 
 // Guided forging: one step at a time on a real work piece.
-const G = { on: false, blade: null as E.Blade | null, seq: [] as string[], i: 0, log: [] as { id: string; summary: string; skipped?: boolean }[] };
+const G = { on: false, handled: false, blade: null as E.Blade | null, seq: [] as string[], i: 0, log: [] as { id: string; summary: string; skipped?: boolean }[] };
 
 /** The bench appraisal as a newbie-friendly card. appraise() is blind to hidden flaws by design. */
 function statsCard(b: E.Blade | null, title: string, sub: string, prog?: number) {
@@ -451,6 +485,29 @@ function targetLine(id: string): string {
   return "";
 }
 
+/** Starter guides: a proven steel + blade for a job, explained in plain words. */
+const GUIDES: { id: string; name: string; icon: string; blurb: string; bladeType: string; cons: E.Construction; body: string[]; core?: string[] }[] = [
+  { id: "chop", name: "Perfect for chopping", icon: "wood-axe", blurb: "5160 spring steel: tough enough to take hard hits on wood without chipping. Felling axe.", bladeType: "felling-axe", cons: "mono", body: ["5160"] },
+  { id: "sharp", name: "Fast & sharp", icon: "kitchen-knives", blurb: "AEB-L: fine-grained stainless that takes a scary edge and doesn't rust. Thin gyuto for slicing.", bladeType: "gyuto", cons: "mono", body: ["aebl"] },
+  { id: "fight", name: "Great for fighting", icon: "broadsword", blurb: "80CrV2: tough low-alloy steel that flexes instead of snapping. Arming sword.", bladeType: "arming", cons: "mono", body: ["80crv2"] },
+  { id: "samurai", name: "Samurai classic", icon: "katana", blurb: "1075 with clay on the spine: hard edge, soft back and a hamon line. Katana.", bladeType: "katana", cons: "mono", body: ["1075"] },
+  { id: "bush", name: "Survival & bushcraft", icon: "camping-tent", blurb: "1095: simple, very hard carbon steel that sparks a ferro rod. Easy to sharpen in the field.", bladeType: "bushcraft", cons: "mono", body: ["1095"] },
+  { id: "rust", name: "Never rusts", icon: "water-drop", blurb: "LC200N: nitrogen stainless used for diving knives. Tough and close to rust-proof.", bladeType: "hunter", cons: "mono", body: ["lc200n"] },
+  { id: "edge", name: "Holds an edge forever", icon: "diamond-hard", blurb: "Rex 121: ~69 HRC, the longest-lasting edge. Brittle, so keep it small and don't pry.", bladeType: "edc", cons: "mono", body: ["rex121"] },
+  { id: "show", name: "Show-piece Damascus", icon: "spiral-bloom", blurb: "1084 + 15N20 pattern-welded: bright and dark layers after the etch. Bowie.", bladeType: "bowie", cons: "pattern-welded", body: ["1084", "15n20"] },
+  { id: "chef", name: "Chef's san-mai", icon: "meat-cleaver", blurb: "Blue #2 core clad in soft stainless: a razor core that's easy to look after.", bladeType: "gyuto", cons: "san-mai", body: ["410"], core: ["blue2"] },
+];
+function applyGuide(id: string) {
+  const g = GUIDES.find((x) => x.id === id);
+  if (!g) return;
+  const ok = (m: string) => E.MATERIALS.some((x) => x.id === m);
+  F.bladeType = g.bladeType; F.construction = g.cons;
+  F.body = g.body.filter(ok).map((materialId) => ({ materialId, weight: 1 }));
+  if (g.core) F.core = g.core.filter(ok).map((materialId) => ({ materialId, weight: 1 }));
+  resetBlade(); applyRecommended(); F.step = 0; renderForge(); preview(); buzz(10);
+  toast(g.name);
+}
+
 function renderForge() {
   const bt = E.getBladeType(F.bladeType);
   const maxLayers = F.construction === "mono" || F.construction === "wootz" ? 1 : 6;
@@ -475,7 +532,10 @@ function renderForge() {
     let tb: E.Blade | null = null;
     try { tb = E.textbookBlade([...new Set(F.body.map((x) => x.materialId))], F.construction, F.bladeType, cored() ? F.core.map((x) => x.materialId) : undefined); } catch { tb = null; }
     const n = visibleSteps().length;
+    const guideCard = `<section class="card guides"><h3>${icon("open-book")} Not sure? Start from a guide</h3>
+      <div class="gscroll">${GUIDES.map((g) => `<button class="gtile" data-act="guide" data-k="${g.id}">${icon(g.icon)}<b>${esc(g.name)}</b><small>${esc(g.blurb)}</small></button>`).join("")}</div></section>`;
     $("#p-forge").innerHTML = `${statsCard(tb, "If every step goes right", "These are the numbers this combo can reach. Your hands decide how close you get.")}
+      ${guideCard}
       ${billet}
       <button class="btn hot wide big" data-act="start">${icon("anvil-impact")} Start forging <small>${n} steps</small></button>
       <p class="muted small center">You'll do every step by hand, one at a time. Mistakes don't show in the numbers: they hide in the steel until the Test Grounds. Some leave marks you can spot if you look closely.</p>
@@ -489,7 +549,7 @@ function renderForge() {
   const recOff = !st.on;
   $("#p-forge").innerHTML = `${statsCard(G.blade, "Your blade so far", `Step ${G.i + 1} of ${vs.length}: ${st.title}`, G.i / vs.length)}
   <div class="rail scroll" role="list">${vs.map((s, i) => `<button class="stepchip${i === G.i ? " on" : ""}${i < G.i ? (G.log[i]?.skipped ? " skip" : " done") : i > G.i ? " lock" : ""}" data-act="peek" data-i="${i}">${icon(i < G.i && !G.log[i]?.skipped ? "check-mark" : s.icon)}<span>${esc(s.title)}</span></button>`).join("")}</div>
-  <section class="card stepcard" id="stepcard">
+  ${st.id === "handle" ? handleCard(G.i + 1, vs.length) : `<section class="card stepcard" id="stepcard">
     <div class="row between"><h3>${icon(st.icon)} ${esc(st.title)}</h3><small class="muted">${G.i + 1}/${vs.length}</small></div>
     ${learn ? `<p class="learn"><b>${esc(learn.what)}</b> ${esc(learn.why)}</p>` : ""}
     ${targetLine(st.id) ? `<p class="tip">${icon("target-arrows")} <span><b>Target:</b> ${esc(targetLine(st.id))}</span></p>` : ""}
@@ -503,7 +563,7 @@ function renderForge() {
       <div class="fields">${st.fields.map((f) => fieldHtml(st, f)).join("")}</div>
       <button class="btn wide" data-act="apply">Apply these numbers</button>
     </details>
-  </section>
+  </section>`}
   ${G.log.length ? `<section class="card"><h4>What you did</h4><ol class="log">${G.log.map((l) => `<li>${l.skipped ? `<span class="muted">${esc(S(l.id).title)} skipped</span>` : esc(l.summary)}</li>`).join("")}</ol></section>` : ""}
   <button class="btn ghost wide" data-act="restart">Scrap it & start a new billet</button>`;
   if (st.game === "quench") drawQuenchPreview();
@@ -521,11 +581,23 @@ function actCtx(id: string): ActCtx {
   };
 }
 
+/** The Handle step: pick a material, see it on the blade, then fit it. Cosmetic: no engine change. */
+function handleCard(n: number, of: number) {
+  const cur = S("handle").v.material;
+  const groups: [string, string][] = [["wood", "Woods"], ["synthetic", "Synthetics"], ["wrap", "Wraps"]];
+  return `<section class="card stepcard" id="stepcard">
+    <div class="row between"><h3>${icon("sword-hilt")} Fit the handle</h3><small class="muted">${n}/${of}</small></div>
+    <p class="learn"><b>The steel is hardened, so now it gets a handle.</b> Smiths fit the handle after heat treatment so the heat can't scorch the wood or loosen the glue. Tap a material to try it on.</p>
+    ${groups.map(([k, name]) => `<h4>${name}</h4><div class="htiles">${Object.entries(HANDLES).filter(([, h]) => h.kind === k).map(([id, h]) => `<button class="htile${id === cur ? " on" : ""}" data-act="hsel" data-k="${id}"><i style="background:${h.tint}"></i><b>${esc(h.name)}</b><small>${esc(h.blurb)}</small></button>`).join("")}</div>`).join("")}
+    <button class="btn hot wide" data-act="do">${icon("sword-hilt")} Fit ${esc(HANDLES[cur]?.name ?? "handle")}</button>
+  </section>`;
+}
+
 function startGuided() {
   applyRecommended();
-  G.on = true; G.seq = visibleSteps().map((s) => s.id); G.i = 0; G.log = [];
+  G.on = true; G.handled = false; G.seq = visibleSteps().map((s) => s.id); G.i = 0; G.log = []; S("handle").v.material = F.wood;
   G.blade = newBillet();
-  stage.setBlade({ blade: G.blade, bladeTypeId: F.bladeType, handleWood: F.wood }, true);
+  stage.setBlade(forgeView(G.blade), true);
   stage.setHeat(20, 20);
   renderForge();
   $("#panel").scrollTo({ top: 0 });
@@ -534,7 +606,8 @@ function startGuided() {
 async function doStep() {
   const id = G.seq[G.i];
   let summary: string | null = null;
-  if (id === "shape") summary = await hammerGame();
+  if (id === "handle") summary = `Fitted a ${HANDLES[S("handle").v.material]?.name ?? "wood"} handle.`;
+  else if (id === "shape") summary = await hammerGame();
   else if (id === "quench") summary = await quenchGame();
   else { const r = await runAction(id, actCtx(id)); summary = r?.summary ?? null; }
   if (!summary) { renderForge(); return; }
@@ -543,13 +616,14 @@ async function doStep() {
 
 function advance(summary: string, skipped = false) {
   const id = G.seq[G.i];
-  if (!skipped) {
+  if (id === "handle") { F.wood = S("handle").v.material; G.handled = true; skipped = false; }
+  else if (!skipped) {
     try { G.blade = STEP_FN[id](G.blade!); } catch (err) { toast("The forge choked: " + (err as Error).message); return; }
   }
   G.log.push({ id, summary, skipped });
   G.i++;
   buzz(skipped ? 6 : 20);
-  stage.setBlade({ blade: G.blade, bladeTypeId: F.bladeType, handleWood: F.wood }, false);
+  stage.setBlade(forgeView(G.blade), false);
   if (!skipped) toast(summary);
   if (G.i >= G.seq.length) { const b = G.blade!; G.on = false; commitBlade(b); return; }
   renderForge();
@@ -647,6 +721,7 @@ function wireForge() {
     const i = Number(t.dataset.i);
     switch (act) {
       case "btype": { const id = await pickBladeType(); if (id) { F.bladeType = id; resetBlade(); applyRecommended(false); renderForge(); preview(); } break; }
+      case "guide": applyGuide(t.dataset.k!); break;
       case "cons": F.construction = t.dataset.k as E.Construction; if (!multi()) F.body = F.body.slice(0, 1); resetBlade(); applyRecommended(); F.step = 0; renderForge(); preview(); break;
       case "pick": { const id = await pickMaterial(t.dataset.l === "core" ? "Core steel" : "Layer material"); if (id) { list[i].materialId = id; resetBlade(); applyRecommended(); renderForge(); preview(); } break; }
       case "add": { const id = await pickMaterial("Add a layer"); if (id) { list.push({ materialId: id, weight: 1 }); resetBlade(); applyRecommended(); renderForge(); preview(); } break; }
@@ -655,6 +730,7 @@ function wireForge() {
       case "dice": randomCombo(); break;
       case "start": startGuided(); break;
       case "do": await doStep(); break;
+      case "hsel": S("handle").v.material = t.dataset.k!; F.wood = t.dataset.k!; stage.setBlade(forgeView(G.blade), false); renderForge(); buzz(8); break;
       case "skip": advance(`${S(G.seq[G.i]).title} skipped.`, true); break;
       case "apply": if (G.seq[G.i] === "shape") F.heatLog = null; advance(numbersSummary(G.seq[G.i])); break;
       case "peek": if (i < G.i && G.log[i]) toast(G.log[i].skipped ? `${S(G.log[i].id).title}: skipped` : G.log[i].summary); break;
@@ -723,7 +799,7 @@ async function doForge() {
 function commitBlade(b: E.Blade) {
   F.blade = b;
   F.session = E.startSession(b, b.id + ":tg");
-  T.feed = []; T.why = "";
+  T.feed = []; T.why = ""; T.strike = null; T.strikes = 0; stage.resetDummy();
   save.forged++;
   const ids = allMats().map((m) => m.id);
   const r = book(ids, true);
@@ -1198,7 +1274,7 @@ const GROUPS: [string, string[]][] = [
   ["Metal & abuse", ["copper", "brass", "nail", "sheet", "mail", "armor", "granite", "spine", "pry", "flex"]],
   ["Lab", ["soak", "teardown"]],
 ];
-const T = { busy: false, feed: [] as string[], why: "" as string, loupe: 50 };
+const T = { busy: false, feed: [] as string[], why: "" as string, loupe: 50, cat: "Sharpness", zone: "neck" as E.DummyZone, power: 0.8, strike: null as E.DummyStrike | null, strikes: 0 };
 
 /** Plain names and how-to-avoid notes for each kind of flaw (shown only once a test reveals it). */
 const FLAW: Partial<Record<E.DefectKind, { name: string; fix: string }>> = {
@@ -1266,7 +1342,6 @@ function whyHtml(test: E.TestDef, r: E.TestReport, s: E.Session) {
 }
 
 function openInspect() {
-  setTimeout(() => { $("#inspect")?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
   const s = F.session;
   if (s) showFlaws(s, E.revealedDefects(s));
 }
@@ -1289,16 +1364,76 @@ function renderTest() {
     <div class="row"><button class="btn ghost" data-t="hone" ${s.destroyed ? "disabled" : ""}>${icon("files")} Resharpen</button><span class="muted small">ABS journeyman: ${abs.length}/5 tried</span></div>
     ${s.destroyed ? `<p class="tip">This blade is broken, so it can't take more tests. Inspect the pieces below, then forge a new one.</p><button class="btn hot wide" data-t="forge">${icon("anvil-impact")} Forge a new blade</button>` : ""}
   </section>
-  ${T.why}
-  ${T.feed.length ? `<section class="card latest">${T.feed[0]}</section>` : ""}
+  ${testPicker(s)}
+  <div id="tslot">${T.cat === "Gel dummy" ? dummyHtml(s) + T.why : `${T.feed.length ? `<section class="card latest">${T.feed[0]}</section>` : ""}${T.why}`}</div>
   <section class="card inspect" id="inspect"><h3>${icon("magnifying-glass")} Inspect the blade</h3>
     <p class="muted small">Slide the loupe along the steel. Some mistakes leave marks you can see: dark seams, hairline cracks, slag specks, burn colours, pitting, a warp or lopsided bevels. Flaws the tests have found are ringed.</p>
     <div class="field"><label for="loupe">Loupe: tang → tip</label><input id="loupe" type="range" min="0" max="100" step="1" value="${T.loupe}" style="--p:${T.loupe}%"></div>
     <div class="row"><button class="btn" data-t="whole">${icon("expand")} Whole blade</button><button class="btn" data-t="rings">${icon("eye-target")} Ring found flaws (${rev.length})</button></div>
   </section>
-  ${GROUPS.map(([g, ids]) => `<h4 class="grp">${esc(g)}</h4><div class="tgrid">${ids.map((id) => { const t = E.getTest(id); const done = s.history.filter((h) => h.testId === id); const best = done.length ? Math.max(...done.map((d) => d.score)) : -1; return `<button class="ttile${best >= 0 ? (best >= 70 ? " pass" : " fail") : ""}" data-test="${id}" ${T.busy || s.destroyed ? "disabled" : ""}>${icon(TEST_ICON[id] ?? "crossed-swords")}<b>${esc(t.name)}</b>${best >= 0 ? `<i>${best}</i>` : ""}</button>`; }).join("")}</div>`).join("")}
   ${rev.length ? `<section class="card"><h3>${icon("magnifying-glass")} Everything the tests found</h3>${rev.map((d) => `<div class="flaw sev${d.severity > 0.6 ? 3 : d.severity > 0.3 ? 2 : 1}"><div class="row between"><b>${esc(flawName(d.kind))}</b><button class="btn sm" data-show="${esc(d.id)}">${icon("eye-target")} Show</button></div><small>${esc(WHERE[d.location] ?? "")} · from ${esc(d.stage)} · ${Math.round(d.severity * 100)}%</small><p>${esc(d.description)}</p></div>`).join("")}</section>` : ""}
   <section class="card"><h3>Results</h3><div id="feed">${T.feed.join("") || `<p class="muted small">Pick a test. Drag the stage to watch from any angle.</p>`}</div></section>`;
+}
+
+const ZONE_NAMES: [E.DummyZone, string][] = [["head", "Head"], ["neck", "Neck"], ["chest", "Chest"], ["belly", "Belly"]];
+const ATTACKS: [E.DummyAttack, string, string, string][] = [["slash", "Slash", "sword-slice", "swipe across"], ["chop", "Chop", "axe-swing", "swipe down"], ["stab", "Stab", "plain-dagger", "tap"]];
+
+/** The gel dummy panel: pick a target and a strike (or swipe the dummy), see how deep it went. */
+function dummyHtml(s: E.Session) {
+  const st = T.strike;
+  const pct = (x: number) => Math.round(x * 100);
+  const result = st ? `<div class="dres">
+      <div class="row between"><b>${icon(ATTACKS.find((a) => a[0] === st.attack)![2])} ${esc(ATTACKS.find((a) => a[0] === st.attack)![1])} to the ${esc(st.zone)}</b><span class="sc ${st.lethality >= 60 ? "bad" : ""}">${st.lethality}%</span></div>
+      <div class="bar leth"><i style="width:${st.lethality}%"></i></div>
+      <p>${esc(st.report.verdict)}</p>
+      <div class="kv four"><div><small>Depth</small><b>${fmt(st.depthMm)} mm</b></div><div><small>Energy</small><b>${fmt(st.energyJ)} J</b></div><div><small>Bone</small><b>${st.boneThrough ? "through" : st.boneHit ? "hit" : "—"}</b></div><div><small>Pockets</small><b>${st.pockets.length}</b></div></div>
+      <div class="layers">${st.path.map((l) => `<div class="lay ${l.target}"><span>${esc(l.name)}</span><div class="bar"><i style="width:${pct(l.cut)}%"></i></div><small>${fmt(l.mm * l.cut)}/${fmt(l.mm)} mm</small></div>`).join("")}</div>
+      ${st.pockets.length ? `<p class="reveal">${icon("drop")} Opened: ${st.pockets.map((p) => esc(p.name)).join(", ")}</p>` : `<p class="muted small">No blood pockets reached.</p>`}
+      ${st.report.events.filter((e) => !["cut", "info", "clean"].includes(e.type)).slice(0, 3).map((e) => `<p class="ev ev-${e.type}">${esc(e.message)}</p>`).join("")}
+    </div>` : `<p class="muted small">Swipe across the dummy to slash, swipe down to chop, tap to stab. Faster swipes hit harder. Or use the buttons.</p>`;
+  return `<section class="card dummy">
+    <div class="chips dz">${ZONE_NAMES.map(([z, n]) => `<button class="chip${T.zone === z ? " on" : ""}" data-dz="${z}">${n}</button>`).join("")}</div>
+    <div class="field"><label for="dpow">Power</label><output>${Math.round(T.power * 100)}%</output><input id="dpow" type="range" min="0.2" max="1" step="0.05" value="${T.power}" style="--p:${((T.power - 0.2) / 0.8) * 100}%"></div>
+    <div class="row datk">${ATTACKS.map(([a, n, ic, how]) => `<button class="btn ${a === "chop" ? "hot" : ""} grow" data-da="${a}" ${T.busy || s.destroyed ? "disabled" : ""}>${icon(ic)} ${n}<small>${how}</small></button>`).join("")}</div>
+    ${result}
+    <div class="row"><button class="btn ghost" data-da="reset">${icon("cycle")} Fresh dummy</button><span class="muted small">${T.strikes} strike${T.strikes === 1 ? "" : "s"} on this one</span></div>
+  </section>`;
+}
+
+async function strikeUI(attack: E.DummyAttack, zone: E.DummyZone, power: number, at?: ReturnType<Stage["dummyAim"]>) {
+  const s = F.session;
+  if (!s || T.busy || s.destroyed) return;
+  T.busy = true;
+  T.zone = zone;
+  const st = E.strikeDummy(s, attack, zone, power);
+  T.strike = st; T.strikes++;
+  buzz(12);
+  const aim = at ?? stage.dummyAim(zone);
+  try { await stage.playDummy(st, aim); } catch (err) { console.error(err); }
+  if (st.report.revealed.length || st.report.destroyed) { stage.setBlade(currentView(), false); }
+  if (st.report.revealed.length) T.why = whyHtml(E.getTest(`dummy-${attack}`), st.report, s);
+  T.busy = false;
+  save.rep += st.lethality / 40;
+  persist();
+  renderTest();
+  $("#tslot")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/** One compact card: a row of category chips and only that category's tests, so picking a test
+ * never pushes the result off screen. The latest result lands right under it. */
+function testPicker(s: E.Session) {
+  const cats = [...GROUPS.map(([g]) => g), "Gel dummy"];
+  const ids = GROUPS.find(([g]) => g === T.cat)?.[1] ?? [];
+  const tile = (id: string) => {
+    const t = E.getTest(id);
+    const done = s.history.filter((h) => h.testId === id);
+    const best = done.length ? Math.max(...done.map((d) => d.score)) : -1;
+    return `<button class="ttile${best >= 0 ? (best >= 70 ? " pass" : " fail") : ""}" data-test="${id}" ${T.busy || s.destroyed ? "disabled" : ""}>${icon(TEST_ICON[id] ?? "crossed-swords")}<b>${esc(t.name)}</b>${best >= 0 ? `<i>${best}</i>` : ""}</button>`;
+  };
+  return `<section class="card tpick" id="tpick">
+    <div class="chips scroll tcats">${cats.map((c) => `<button class="chip${c === T.cat ? " on" : ""}" data-tcat="${esc(c)}">${c === "Gel dummy" ? icon("skull-crack") + " " : ""}${esc(c)}</button>`).join("")}</div>
+    ${T.cat === "Gel dummy" ? `<p class="muted small">A ballistic-gel head and torso with a synthetic skull, ribs and blood pockets. Swipe across it to slash, swipe down to chop, tap to stab.</p>` : `<div class="tgrid">${ids.map(tile).join("")}</div>`}
+  </section>`;
 }
 
 async function runTestUI(id: string) {
@@ -1334,7 +1469,7 @@ async function runTestUI(id: string) {
   T.busy = false;
   renderTest();
   renderBook();
-  $("#panel").scrollTo({ top: 0, behavior: "smooth" });
+  $("#tslot")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   // Let the cut play out (halves falling, the snap) before flying to the flaw.
   if (report.revealed.length) setTimeout(() => { if (tab === "test") showFlaws(s, report.revealed, report.revealed[0]); }, 1400);
 }
@@ -1342,6 +1477,7 @@ async function runTestUI(id: string) {
 function wireTest() {
   $("#p-test").addEventListener("input", (e) => {
     const t = e.target as HTMLInputElement;
+    if (t.id === "dpow") { T.power = Number(t.value); t.style.setProperty("--p", ((T.power - 0.2) / 0.8) * 100 + "%"); t.parentElement!.querySelector("output")!.textContent = Math.round(T.power * 100) + "%"; return; }
     if (t.id !== "loupe") return;
     T.loupe = Number(t.value);
     t.style.setProperty("--p", T.loupe + "%");
@@ -1349,14 +1485,22 @@ function wireTest() {
     (wireTest as any).h = setTimeout(() => stage.focusOn(T.loupe / 100, 0.55, 0.8), 40);
   });
   $("#p-test").addEventListener("click", async (e) => {
-    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-test],[data-t],[data-show]");
+    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-test],[data-t],[data-show],[data-tcat],[data-dz],[data-da]");
     if (!t) return;
     if (t.dataset.show && F.session) {
       const s = F.session;
       const d = s.blade.defects.find((x) => x.id === t.dataset.show);
-      if (d) { showFlaws(s, E.revealedDefects(s), d); buzz(8); $("#panel").scrollTo({ top: 0, behavior: "smooth" }); }
+      if (d) { showFlaws(s, E.revealedDefects(s), d); buzz(8); }
       return;
     }
+    if (t.dataset.tcat) {
+      T.cat = t.dataset.tcat; T.why = "";
+      if (T.cat === "Gel dummy") stage.enterDummy(); else if (stage.dummyOn) { stage.exitDummy(); stage.setBlade(currentView(), true); stage.frame(true); }
+      renderTest(); buzz(6); return;
+    }
+    if (t.dataset.dz) { T.zone = t.dataset.dz as E.DummyZone; renderTest(); buzz(6); return; }
+    if (t.dataset.da === "reset") { stage.resetDummy(); T.strike = null; T.strikes = 0; renderTest(); return; }
+    if (t.dataset.da) { if (!stage.dummyOn) stage.enterDummy(); await strikeUI(t.dataset.da as E.DummyAttack, T.zone, T.power); return; }
     if (t.dataset.t === "whole") { stage.clearMarkers(); stage.frame(true); return; }
     if (t.dataset.t === "rings" && F.session) { showFlaws(F.session, E.revealedDefects(F.session)); stage.frame(true); return; }
     if (t.dataset.test) { await runTestUI(t.dataset.test); return; }
@@ -1391,7 +1535,7 @@ function renderBook() {
     body = `<section class="card settings">
       <div class="field row between"><label>Haptics</label><label class="switch"><input type="checkbox" data-set="haptics" ${save.haptics ? "checked" : ""}><span></span></label></div>
       <div class="field"><label>Graphics</label><div class="seg">${[[1, "High (bloom)"], [0, "Battery saver"]].map(([q, n]) => `<button class="chip${save.quality === q ? " on" : ""}" data-set="quality" data-v="${q}">${n}</button>`).join("")}</div></div>
-      <div class="field"><label>Handle wood</label><div class="seg scroll">${["walnut", "oak", "ebony", "rosewood", "ho", "maple"].map((w) => `<button class="chip${F.wood === w ? " on" : ""}" data-set="wood" data-v="${w}">${w}</button>`).join("")}</div></div>
+      <div class="field"><label>Default handle (quick forge)</label><div class="seg scroll">${Object.entries(HANDLES).map(([w, h]) => `<button class="chip${F.wood === w ? " on" : ""}" data-set="wood" data-v="${w}">${esc(h.name)}</button>`).join("")}</div></div>
       <button class="btn danger" data-set="reset">Reset progress</button>
     </section>
     <section class="card settings"><h3>${icon("sun")} Display</h3>
@@ -1406,6 +1550,7 @@ function renderBook() {
       <p><b>Physics</b> — BladeMania engine.</p>
       <p><b>Lighting</b> — HDRIs from Poly Haven (CC0), via pmndrs/assets on GitHub.</p>
       <p><b>Handle wood & cord</b> — scanned PBR textures from KhronosGroup/glTF-Sample-Assets: ChairDamaskPurplegold (© Wayfair, CC BY 4.0) and SheenWoodLeatherSofa (CC BY 4.0 / CC0).</p>
+      <p><b>Gel dummy skull</b> — "Scattering Skull" by Vladimir Petkovic (CC0), from KhronosGroup/glTF-Sample-Assets, decimated to 11k triangles with glTF-Transform and meshoptimizer.</p>
       <p><b>Icons</b> — game-icons.net (CC BY 3.0) by Lorc, Delapouite, Skoll, sbed, Carl Olsen, Willdabeast, Faithtoken, Cathelineau and contributors, via iconify/icon-sets.</p>
       <p><b>Type</b> — Barlow by Jeremy Tribby (SIL Open Font License), via google/fonts.</p>
       <p><b>Renderer</b> — three.js (MIT).</p>
@@ -1437,7 +1582,7 @@ function wireBook() {
     if (t.dataset.bk) { const en = save.combos[t.dataset.bk]; if (en) { L.ids = en.ids.filter((id) => E.MATERIALS.some((m) => m.id === id)); L.mode = "combo"; renderLab(); switchTab("lab"); } return; }
     switch (t.dataset.set) {
       case "quality": save.quality = Number(t.dataset.v); stage.setQuality(save.quality); persist(); renderBook(); break;
-      case "wood": F.wood = t.dataset.v!; stage.setBlade(F.blade ? currentView() : { blade: null, bladeTypeId: F.bladeType, handleWood: F.wood }, false); if (!F.blade) preview(); renderBook(); break;
+      case "wood": F.wood = t.dataset.v!; stage.setBlade(F.blade ? currentView() : forgeView(null), false); if (!F.blade) preview(); renderBook(); break;
       case "ui": save.display.ui = t.dataset.v as Display["ui"]; applyDisplay(); persist(); renderBook(); break;
       case "bg": save.display.bg = t.dataset.v as BackdropEnv; applyDisplay(); persist(); renderBook(); break;
       case "lock": save.display.lock = t.dataset.v as LockMode; applyDisplay(); persist(); renderBook(); break;
@@ -1455,8 +1600,10 @@ function switchTab(t: Tab) {
   tab = t;
   $$(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   $$(".page").forEach((p) => (p.hidden = p.id !== "p-" + t));
+  if (stage.dummyOn && t !== "test") { stage.exitDummy(); stage.setBlade(currentView(), true); }
+  if (t === "test" && T.cat === "Gel dummy" && F.session) stage.enterDummy();
   stage.setMood(t === "test" ? "test" : t === "lab" ? "lab" : "forge");
-  stage.clearProps();
+  if (!stage.dummyOn) stage.clearProps();
   if (t !== "test") stage.clearMarkers();
   if (t === "test") renderTest();
   if (t === "book") renderBook();

@@ -14,7 +14,8 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import * as E from "../../src/engine/index.js";
 import { buildBlade, MM } from "./bladeGeom.js";
-import { cordMaterial, GlowMap, paintRust, paintSigns, propTextures, steelMaps, woodMaterial, type SteelMaps } from "./textures.js";
+import { Dummy, ZONE_AIM, type Zone } from "./dummy.js";
+import { cordMaterial, GlowMap, HANDLES, handleMaterial, paintRust, paintSigns, propTextures, steelMaps, woodMaterial, type SteelMaps } from "./textures.js";
 import workshopExr from "../assets/hdri/workshop.exr";
 import studioExr from "../assets/hdri/studio.exr";
 import warehouseExr from "../assets/hdri/warehouse.exr";
@@ -38,6 +39,8 @@ export interface BladeView {
   broken?: boolean;
   setDeg?: number;
   handleWood?: string;
+  /** Forging view: bare blade with its tang (axes: head only) — the handle goes on after heat treatment. */
+  bare?: boolean;
 }
 
 export class Stage {
@@ -69,6 +72,8 @@ export class Stage {
   private quality = 1;
   private needsFrame = true;
   private lastInteraction = 0;
+  /** The player has zoomed, panned or turned the view: leave it where they put it. */
+  private userView = false;
   private fitBox: THREE.Box3 | null = null;
   private at: ((u: number, v: number) => THREE.Vector3) | null = null;
   /** World point on the edge where tests strike (at rest). */
@@ -80,6 +85,12 @@ export class Stage {
   private lastTypeId = "";
   signs: E.SurfaceSigns | null = null;
   onFrame?: (dt: number) => void;
+  // Gel dummy mode
+  private dummy: Dummy | null = null;
+  dummyOn = false;
+  private wield = new THREE.Group();
+  /** Called when the player swipes or taps the dummy: swipe across = slash, swipe down = chop, tap = stab. */
+  onDummyGesture?: (g: { attack: E.DummyAttack; zone: Zone; speed: number; point: THREE.Vector3 }) => void;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -92,18 +103,48 @@ export class Stage {
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
-    this.controls.enablePan = false;
+    // Gallery-style viewing: pinch zooms toward the point between your fingers,
+    // two fingers drag the view around, and it stays exactly where you leave it.
+    this.controls.enablePan = true;
+    this.controls.screenSpacePanning = true;
+    this.controls.zoomToCursor = true;
     this.controls.rotateSpeed = 0.8;
-    this.controls.zoomSpeed = 0.9;
-    this.controls.minDistance = 0.4;
+    this.controls.zoomSpeed = 1.1;
+    this.controls.panSpeed = 1;
+    this.controls.minDistance = 0.12;
     this.controls.maxDistance = 40;
-    this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
-    this.controls.addEventListener("start", () => { this.lastInteraction = performance.now(); });
-    let lastTap = 0;
-    canvas.addEventListener("pointerup", () => {
+    this.controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+    // Only an actual drag/pinch counts as "the player moved the view" (a tap fires start/end too).
+    let dragging = false;
+    this.controls.addEventListener("start", () => { this.lastInteraction = performance.now(); dragging = true; });
+    this.controls.addEventListener("end", () => { dragging = false; });
+    this.controls.addEventListener("change", () => { if (dragging) this.userView = true; this.keepInView(); });
+    // Double-tap: zoom in on the spot you tapped; double-tap again to see the whole thing.
+    let lastTap = 0, lastXY = [0, 0], downXY = [0, 0];
+    let downT = 0, pointers = 0, multi = false;
+    canvas.addEventListener("pointerdown", (e) => { downXY = [e.clientX, e.clientY]; downT = performance.now(); pointers++; if (pointers > 1) multi = true; });
+    canvas.addEventListener("pointercancel", () => { pointers = Math.max(0, pointers - 1); if (!pointers) multi = false; });
+    canvas.addEventListener("pointerup", (e) => {
+      pointers = Math.max(0, pointers - 1);
+      if (this.dummyOn) {
+        const wasMulti = multi; if (!pointers) multi = false;
+        if (wasMulti) return; // two fingers: that was a pinch/pan of the view
+        const dx = e.clientX - downXY[0], dy = e.clientY - downXY[1], dist = Math.hypot(dx, dy);
+        const dt = Math.max(16, performance.now() - downT);
+        const attack: E.DummyAttack = dist < 14 ? "stab" : dy > Math.abs(dx) * 0.8 ? "chop" : "slash";
+        // Aim: where you tapped; for a swipe, the middle of the stroke.
+        const ax = dist < 14 ? e.clientX : (e.clientX + downXY[0]) / 2, ay = dist < 14 ? e.clientY : (e.clientY + downXY[1]) / 2;
+        const hit = this.dummyPick(ax, ay) ?? (attack !== "stab" ? this.dummyPick(e.clientX, e.clientY) : null);
+        if (hit) this.onDummyGesture?.({ attack, zone: hit.zone, speed: dist / dt, point: hit.point });
+        return;
+      }
+      if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 12) { lastTap = 0; return; }
       const now = performance.now();
-      if (now - lastTap < 300 && this.lockMode === "off") this.frame(true);
-      lastTap = now;
+      if (now - lastTap < 320 && Math.hypot(e.clientX - lastXY[0], e.clientY - lastXY[1]) < 40 && this.lockMode === "off") {
+        if (this.userView) this.frame(true); else this.zoomAt(e.clientX, e.clientY, 2.6);
+        lastTap = 0; return;
+      }
+      lastTap = now; lastXY = [e.clientX, e.clientY];
     });
     this.steelMat = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.25, color: 0xffffff, envMapIntensity: 1.25, anisotropy: 0.55, anisotropyRotation: 0, emissive: 0xffffff, emissiveIntensity: 0 });
     this.bevelMat = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.1, color: 0xe9edf1, envMapIntensity: 1.25, emissive: 0xffffff, emissiveIntensity: 0 });
@@ -207,6 +248,7 @@ export class Stage {
   setLock(mode: LockMode) {
     this.lockMode = mode;
     this.controls.enableZoom = mode === "off";
+    this.controls.enablePan = mode === "off";
     this.controls.enableRotate = mode !== "all";
     this.lastInteraction = performance.now();
     this.needsFrame = true;
@@ -223,8 +265,33 @@ export class Stage {
     this.needsFrame = true;
   }
 
+  /** Zoom toward a screen point (double-tap), like a photo viewer. */
+  zoomAt(clientX: number, clientY: number, factor: number) {
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    const hit = ray.intersectObject(this.root, true)[0];
+    const p = hit ? hit.point : ray.ray.at(this.camera.position.distanceTo(this.controls.target), new THREE.Vector3());
+    const fromP = this.camera.position.clone(), fromT = this.controls.target.clone();
+    const dir = fromP.clone().sub(fromT);
+    const toT = p.clone(), toP = p.clone().add(dir.multiplyScalar(1 / factor));
+    this.userView = true;
+    this.lastInteraction = performance.now();
+    this.animate(380, (k) => { const e = ease(k); this.camera.position.lerpVectors(fromP, toP, e); this.controls.target.lerpVectors(fromT, toT, e); });
+  }
+
+  /** Don't let a pan lose the blade: keep the orbit point near the assembly. */
+  private keepInView() {
+    if (!this.fitBox) return;
+    const b = this.fitBox.clone().expandByScalar(0.25);
+    const t = this.controls.target, c = t.clone().clamp(b.min, b.max);
+    if (!c.equals(t)) { const d = c.clone().sub(t); t.add(d); this.camera.position.add(d); }
+  }
+
   /** Fit the camera to the blade. */
   frame(animate: boolean) {
+    this.userView = false;
     // Fit the whole assembly (blade + handle) in both width and height.
     const box = this.fitBox ?? new THREE.Box3(new THREE.Vector3(-this.bladeLen / 2, -0.3, -0.05), new THREE.Vector3(this.bladeLen / 2, 0.3, 0.05));
     const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
@@ -323,7 +390,7 @@ export class Stage {
     this.steelMat.needsUpdate = true;
     this.bladeLen = (axe ? shape.widthMm : shape.lengthMm) * MM;
     // Handle & fittings
-    this.addHandle(t, heel, view.handleWood ?? "walnut", eye);
+    if (view.bare) this.addTang(t, heel); else this.addHandle(t, heel, view.handleWood ?? "walnut", eye);
     // Centre the assembly
     const L = this.bladeLen;
     if (axe) {
@@ -340,9 +407,11 @@ export class Stage {
     this.strike.copy(this.at ? this.at(axe ? 0.5 : 0.55, 1) : new THREE.Vector3(L * 0.55, -0.3, 0)).setZ(0);
     this.root.localToWorld(this.strike);
     if (view.setDeg) this.bend(view.setDeg);
-    const typeChanged = t.id !== this.lastTypeId;
-    this.lastTypeId = t.id;
-    if (refit && (this.lockMode === "off" || typeChanged)) this.frame(true);
+    // A new blade type, or the handle going on, changes the assembly's size: always refit then.
+    const key = t.id + (view.bare ? ":bare" : "");
+    const typeChanged = key !== this.lastTypeId;
+    this.lastTypeId = key;
+    if (typeChanged || (refit && this.lockMode === "off" && !this.userView)) this.frame(true);
     this.needsFrame = true;
   }
 
@@ -372,7 +441,7 @@ export class Stage {
     this.strike.copy(this.surfacePoint(0.5, 1)).setZ(0);
     const typeChanged = b.bladeTypeId + ":bar" !== this.lastTypeId;
     this.lastTypeId = b.bladeTypeId + ":bar";
-    if (refit && (this.lockMode === "off" || typeChanged)) this.frame(true);
+    if (refit && (typeChanged || (this.lockMode === "off" && !this.userView))) this.frame(true);
     this.needsFrame = true;
   }
 
@@ -417,6 +486,33 @@ export class Stage {
     });
   }
 
+  /** The bare tang a smith works with before the handle is fitted. Axes are just the head. */
+  private addTang(t: E.BladeType, heel: { top: number; bot: number; thick: number }) {
+    if (t.cls === "axe") return;
+    const h = Math.max(0.12, heel.top - heel.bot);
+    const mid = (heel.top + heel.bot) / 2;
+    const nihonto = ["katana", "wakizashi", "naginata"].includes(t.id);
+    const len = t.cls === "polearm" ? (nihonto ? 2.4 : 0.9) : t.cls === "sword" ? (nihonto ? 2.3 : 1.8) : 0.95;
+    const w0 = h * (nihonto ? 0.82 : 0.6), w1 = w0 * (nihonto ? 0.55 : 0.72);
+    const shape = new THREE.Shape();
+    shape.moveTo(0.02, -w0 / 2); shape.lineTo(-len, -w1 / 2); shape.quadraticCurveTo(-len - w1 * 0.4, 0, -len, w1 / 2); shape.lineTo(0.02, w0 / 2); shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: heel.thick * 0.9, bevelEnabled: true, bevelThickness: heel.thick * 0.05, bevelSize: 0.004, bevelSegments: 1 });
+    geo.translate(0, 0, -heel.thick * 0.45);
+    const mat = new THREE.MeshPhysicalMaterial({ color: 0x4d4f52, metalness: 0.85, roughness: 0.62 });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = mid;
+    this.bladeGroup.add(m);
+    // Peg hole (mekugi-ana) or pin holes so it reads as a tang, not a stub
+    const holeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+    const holes = t.cls === "sword" && !nihonto ? 0 : nihonto ? 1 : 2;
+    for (let i = 0; i < holes; i++) {
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(w1 * 0.13, w1 * 0.13, heel.thick * 1.05, 16), holeMat);
+      hole.rotation.x = Math.PI / 2;
+      hole.position.set(-len * (holes === 1 ? 0.35 : 0.3 + 0.4 * i), mid, 0);
+      this.bladeGroup.add(hole);
+    }
+  }
+
   private addHandle(t: E.BladeType, heel: { top: number; bot: number; thick: number }, wood: string, eye?: { x: number; y: number; ry: number; rz: number; topX: number; botX: number }) {
     const h = Math.max(0.12, heel.top - heel.bot);
     const mid = (heel.top + heel.bot) / 2;
@@ -428,10 +524,11 @@ export class Stage {
     if (t.cls === "axe" && eye) {
       // The haft runs through the eye, parallel to the cutting edge, end grain flush with the top of
       // the head, with a slim waist and a swelled knob at the hand end.
-      const Lh = t.id === "felling-axe" ? 4.4 : t.id === "bearded-axe" ? 3.8 : 3.0;
+      // Haft lengths: hatchet ~350 mm, tomahawk ~480, Viking bearded ~700, felling 31" (~790), double-bit ~810, Dane axe ~1.4 m.
+      const Lh = ({ hatchet: 3.5, tomahawk: 4.8, "bearded-axe": 7.0, "felling-axe": 7.9, "double-bit": 8.1, "dane-axe": 14 } as Record<string, number>)[t.id] ?? 4.5;
       const prof: [number, number][] = [[0, 0], [1, 0], [1, 0.08], [0.98, 0.16], [0.86, 0.42], [0.84, 0.62], [0.9, 0.84], [1.05, 0.93], [1.2, 0.965], [1.12, 0.988], [0.7, 0.998], [0, 1]];
       const geo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y * Lh)), 36);
-      const haft = add(new THREE.Mesh(geo, woodMaterial(wood, [1, 5])));
+      const haft = add(new THREE.Mesh(geo, handleMaterial(wood === "walnut" ? "hickory" : wood, [1, 5])));
       haft.rotation.z = Math.PI / 2; // lathe +y → scene −x (toward the hand)
       haft.scale.set(eye.ry, 1, eye.rz);
       haft.position.set(eye.topX + 0.004, eye.y, 0);
@@ -441,7 +538,7 @@ export class Stage {
       return;
     }
     if (t.cls === "polearm") {
-      const pole = add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 3.5, 24), woodMaterial(wood, [1, 6])));
+      const pole = add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 3.5, 24), handleMaterial(wood, [1, 6])));
       pole.rotation.z = Math.PI / 2;
       pole.position.set(-1.75 - 0.12, mid, 0);
       const ferrule = add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.25, 24), nihonto ? metal : steel));
@@ -457,7 +554,7 @@ export class Stage {
       const habaki = add(new THREE.Mesh(new RoundedBoxGeometry(0.28, h * 1.05, heel.thick * 2.2, 3, 0.02), metal));
       habaki.position.set(0.12, mid, 0);
       const len = t.id === "naginata" ? 0.6 : t.id === "wakizashi" ? 1.3 : 2.6;
-      const tsuka = add(new THREE.Mesh(new THREE.CapsuleGeometry(h * 0.48, len, 6, 24), cordMaterial("#151a2b", [3, 10])));
+      const tsuka = add(new THREE.Mesh(new THREE.CapsuleGeometry(h * 0.48, len, 6, 24), (HANDLES[wood]?.kind === "wood" ? cordMaterial("#151a2b", [3, 10]) : handleMaterial(wood, [2, 4]))));
       tsuka.rotation.z = Math.PI / 2;
       tsuka.scale.set(1, 1, 0.75);
       tsuka.position.set(-0.08 - len / 2 - h * 0.48, mid + 0.02, 0);
@@ -471,7 +568,7 @@ export class Stage {
       const guard = add(new THREE.Mesh(new RoundedBoxGeometry(0.12, gw, 0.14, 3, 0.04), t.id === "jian" || t.id === "dao" ? metal : steel));
       guard.position.set(-0.06, mid, 0);
       const gripLen = t.id === "claymore" ? 3.0 : t.id === "longsword" ? 2.4 : t.id === "gladius" ? 0.95 : t.id === "rapier" ? 1.0 : 1.05;
-      const grip = add(new THREE.Mesh(new THREE.CapsuleGeometry(Math.max(0.13, h * 0.32), gripLen, 6, 24), t.id === "jian" || t.id === "dao" ? cordMaterial("#3b1212", [2, 8]) : woodMaterial("ebony", [1, 3])));
+      const grip = add(new THREE.Mesh(new THREE.CapsuleGeometry(Math.max(0.13, h * 0.32), gripLen, 6, 24), wood !== "walnut" ? handleMaterial(wood, [1, 3]) : t.id === "jian" || t.id === "dao" ? cordMaterial("#3b1212", [2, 8]) : woodMaterial("ebony", [1, 3])));
       grip.rotation.z = Math.PI / 2;
       grip.position.set(-0.12 - gripLen / 2 - 0.1, mid, 0);
       const pommel = add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 28, 16), steel));
@@ -487,7 +584,7 @@ export class Stage {
       ferrule.rotation.z = Math.PI / 2;
       ferrule.scale.set(1, 1, 0.75);
       ferrule.position.set(-0.11, heel.top - hh * 0.62, 0);
-      const handle = add(new THREE.Mesh(new THREE.CylinderGeometry(hh * 0.6, hh * 0.66, len, 8), woodMaterial(wood === "walnut" ? "ho" : wood, [1, 2])));
+      const handle = add(new THREE.Mesh(new THREE.CylinderGeometry(hh * 0.6, hh * 0.66, len, 8), handleMaterial(wood === "walnut" ? "ho" : wood, [1, 2])));
       handle.rotation.z = Math.PI / 2;
       handle.scale.set(1, 1, 0.75);
       handle.position.set(-0.22 - len / 2, heel.top - hh * 0.62, 0);
@@ -495,7 +592,7 @@ export class Stage {
     }
     const bolster = add(new THREE.Mesh(new RoundedBoxGeometry(0.14, h * 1.02, Math.max(heel.thick * 3.2, 0.12), 3, 0.03), t.cls === "kitchen" ? steel : metal));
     bolster.position.set(-0.07, mid, 0);
-    const handle = add(new THREE.Mesh(new THREE.CapsuleGeometry(hh * 0.62, len, 8, 28), woodMaterial(wood, [1, 2])));
+    const handle = add(new THREE.Mesh(new THREE.CapsuleGeometry(hh * 0.62, len, 8, 28), handleMaterial(wood, [1, 2])));
     handle.rotation.z = Math.PI / 2;
     handle.scale.set(1, 1, 0.72);
     handle.position.set(-0.14 - len / 2 - hh * 0.3, heel.top - hh * 0.75, 0);
@@ -566,6 +663,163 @@ export class Stage {
   // -------------------------------------------------------------------------
   // Effects
   // -------------------------------------------------------------------------
+  // -------------------------------------------------------------------------
+  // Gel dummy
+  // -------------------------------------------------------------------------
+  enterDummy() {
+    if (!this.dummy) this.dummy = new Dummy();
+    if (this.dummyOn) return;
+    this.dummyOn = true;
+    this.clearProps();
+    this.clearMarkers();
+    this.scene.add(this.dummy.group);
+    this.scene.remove(this.root);
+    this.root.rotation.y = 0; this.tipGroup.rotation.y = 0;
+    this.wield.add(this.root);
+    this.scene.add(this.wield);
+    this.pose("rest", ZONE_AIM.chest.clone().setZ(0.9), 0);
+    this.controls.enableRotate = false;
+    this.fitBox = new THREE.Box3(new THREE.Vector3(-2.0, -3.1, -1.0), new THREE.Vector3(2.6, 4.4, 1.0));
+    this.frame(true);
+  }
+  exitDummy() {
+    if (!this.dummyOn || !this.dummy) return;
+    this.dummyOn = false;
+    this.scene.remove(this.dummy.group);
+    this.wield.remove(this.root);
+    this.scene.remove(this.wield);
+    this.wield.position.set(0, 0, 0);
+    this.wield.quaternion.identity();
+    this.scene.add(this.root);
+    this.controls.enableRotate = this.lockMode !== "all";
+    this.needsFrame = true;
+  }
+  resetDummy() { this.dummy?.reset(); this.needsFrame = true; }
+
+  /** Zone and point (dummy-local) under a screen point, or null for a miss. */
+  dummyPick(clientX: number, clientY: number): { zone: Zone; point: THREE.Vector3 } | null {
+    if (!this.dummy) return null;
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    const hit = ray.intersectObjects(this.dummy.hitMeshes, false)[0];
+    if (!hit) return null;
+    const local = this.dummy.group.worldToLocal(hit.point.clone());
+    return { zone: this.dummy.zoneAt(hit.object, local), point: local };
+  }
+  /** Front-surface aim point for a zone (when struck from the buttons). */
+  dummyAim(zone: Zone) { return this.dummy ? this.dummy.frontAt(ZONE_AIM[zone].x, ZONE_AIM[zone].y) : ZONE_AIM[zone].clone(); }
+
+  /** Root-local reference points: on the edge where it bites, and the point. */
+  private wieldRefs() {
+    const t = E.getBladeType(this.view?.blade?.bladeTypeId ?? this.view?.bladeTypeId ?? "chefs");
+    const axe = t.cls === "axe";
+    this.root.updateMatrix();
+    const edge = (this.at ? this.at(axe ? 0.5 : 0.62, 1) : new THREE.Vector3(this.bladeLen * 0.6, -0.3, 0)).setZ(0).applyMatrix4(this.root.matrix);
+    const tip = (this.at ? this.at(0.995, 0.5) : new THREE.Vector3(this.bladeLen, 0, 0)).setZ(0).applyMatrix4(this.root.matrix);
+    return { edge, tip };
+  }
+  private poseQ(kind: "rest" | E.DummyAttack, k = 1) {
+    const q = new THREE.Quaternion();
+    if (kind === "stab") return q.setFromEuler(new THREE.Euler(0, Math.PI / 2, 0));
+    if (kind === "chop") return q.setFromEuler(new THREE.Euler(0.35 + (Math.PI / 2 - 0.35) * k, 0, 0));
+    if (kind === "slash") return q.setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0.25 * (1 - k)));
+    return q.setFromEuler(new THREE.Euler(Math.PI / 2, -0.5, 0));
+  }
+  /** Put the wield so that its reference point (edge or tip) sits at `at` (dummy-local = world). */
+  private pose(kind: "rest" | E.DummyAttack, at: THREE.Vector3, k = 1) {
+    const { edge, tip } = this.wieldRefs();
+    const ref = kind === "stab" ? tip : edge;
+    const q = this.poseQ(kind, k);
+    this.wield.quaternion.copy(q);
+    this.wield.position.copy(at).sub(ref.clone().applyQuaternion(q));
+    if (kind === "rest") {
+      // Wait beside the dummy, clear of it, whatever the blade's length.
+      this.wield.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(this.root);
+      this.wield.position.x += 1.9 - box.min.x;
+      this.wield.position.y += Math.min(0, 4.2 - box.max.y);
+    }
+    this.needsFrame = true;
+  }
+
+  /** Animate a strike on the dummy and leave the wound, burst pockets and bleeding. */
+  async playDummy(st: E.DummyStrike, at: THREE.Vector3) {
+    const d = this.dummy;
+    if (!d) return;
+    const depth = st.depthMm * MM;
+    const p = at.clone();
+    const into = new THREE.Vector3(0, 0, -1);
+    if (st.attack === "stab") {
+      const from = p.clone().add(new THREE.Vector3(0, 0, 2.6));
+      await this.run(260, (k) => this.pose("stab", from.clone().lerp(p, easeOut(k) * 0.6)));
+      const enter = p.clone().addScaledVector(into, depth);
+      this.shake(0.012 + Math.min(0.04, st.energyJ / 2500));
+      vibrate(st.boneHit ? 40 : 18);
+      await this.run(220, (k) => this.pose("stab", from.clone().lerp(p, 0.6).lerp(enter, easeOut(k))));
+      d.addWound(p, into, new THREE.Vector3(1, 0, 0), 0.06 + 0.4 * MM * 40, depth, st.pockets.length > 0);
+    } else if (st.attack === "chop") {
+      const from = p.clone().add(new THREE.Vector3(0.4, 2.4, 1.8));
+      await this.run(380, (k) => { const e = k * k; this.pose("chop", from.clone().lerp(p, e), e); });
+      this.shake(0.02 + Math.min(0.06, st.energyJ / 1500));
+      vibrate(st.boneHit ? 50 : 25);
+      if (st.boneHit) this.dust(14, p.clone(), 1);
+      const enter = p.clone().addScaledVector(into, depth);
+      await this.run(140, (k) => this.pose("chop", p.clone().lerp(enter, easeOut(k)), 1));
+      d.addWound(p, into, new THREE.Vector3(1, 0, 0), Math.min(2.2, this.bladeLen * 0.35), depth, st.pockets.length > 0);
+    } else {
+      const from = p.clone().add(new THREE.Vector3(2.4, 0.15, 0.7));
+      const mid = p.clone().add(new THREE.Vector3(0.7, 0, 0));
+      await this.run(220, (k) => this.pose("slash", from.clone().lerp(mid, k), k));
+      vibrate(st.boneHit ? 40 : 15);
+      const end = p.clone().add(new THREE.Vector3(-0.8, -0.05, -depth));
+      await this.run(280, (k) => this.pose("slash", mid.clone().lerp(end, easeOut(k)), 1));
+      d.addWound(p.clone().add(new THREE.Vector3(-0.05, 0, 0)), into, new THREE.Vector3(1, 0, 0), 1.5, depth, st.pockets.length > 0);
+      if (st.boneHit) this.sparks(6, p.clone(), 0.5);
+    }
+    // Pockets: each burst one swells, then sags as it drains.
+    const burst = st.pockets.map((pk) => d.pockets.get(pk.id)).filter(Boolean) as { mesh: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; base: THREE.Vector3 }[];
+    const bleed = burst.length ? d.addBleed(p.clone(), Math.min(1, st.lethality / 100 + 0.2)) : null;
+    if (burst.length) { this.blood(10 + burst.length * 14, p.clone(), into.clone().negate()); vibrate(30); }
+    this.animate(1400, (k) => {
+      for (const b of burst) {
+        const s = k < 0.2 ? 1 + 1.6 * k : 1.32 - 0.75 * Math.min(1, (k - 0.2) / 0.8);
+        b.mesh.scale.copy(b.base).multiplyScalar(s);
+        b.mat.emissiveIntensity = 0.08 + 0.9 * (1 - k);
+      }
+      if (bleed) bleed.scale.y = Math.max(0.01, easeOut(k));
+    });
+    await this.wait(900);
+    // Pull the blade back out and return to the ready pose.
+    const out0 = this.wield.position.clone(), q0 = this.wield.quaternion.clone();
+    this.pose("rest", ZONE_AIM.chest.clone().setZ(0.9));
+    const out1 = this.wield.position.clone(), q1 = this.wield.quaternion.clone();
+    await this.run(420, (k) => { const e = ease(k); this.wield.position.lerpVectors(out0, out1, e); this.wield.quaternion.slerpQuaternions(q0, q1, e); });
+  }
+
+  /** Blood droplets thrown from a burst pocket (dark red, normal blending, fall and fade). */
+  private blood(n: number, at: THREE.Vector3, out: THREE.Vector3) {
+    const geo = new THREE.SphereGeometry(0.035, 6, 4);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x8a0710, transparent: true });
+    const mesh = new THREE.InstancedMesh(geo, mat, n);
+    const vel: THREE.Vector3[] = [];
+    for (let i = 0; i < n; i++) vel.push(out.clone().multiplyScalar(1 + Math.random() * 2.5).add(new THREE.Vector3((Math.random() - 0.5) * 2.4, Math.random() * 1.8, (Math.random() - 0.5) * 1.2)));
+    this.props.add(mesh);
+    const m4 = new THREE.Matrix4(), pos = new THREE.Vector3();
+    this.animate(1300, (k) => {
+      const t = k * 1.3;
+      for (let i = 0; i < n; i++) {
+        pos.copy(at).addScaledVector(vel[i], t);
+        pos.y -= 4.9 * t * t;
+        m4.makeScale(1, 1.4, 1).setPosition(pos);
+        mesh.setMatrixAt(i, m4);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+      mat.opacity = 1 - k * k;
+    }, () => { this.props.remove(mesh); geo.dispose(); mat.dispose(); });
+  }
+
   sparks(n = 40, at?: THREE.Vector3, hot = 1) {
     const o = at ?? new THREE.Vector3((Math.random() - 0.5) * this.bladeLen * 0.6, -0.05, 0.05);
     for (let i = 0; i < n; i++) {
@@ -838,7 +1092,7 @@ export class Stage {
       active = true;
     }
     // Idle turntable when nobody is touching it
-    if (!active && this.lockMode === "off" && !this.markers.length && now - this.lastInteraction > 6000 && this.mood !== "forge") {
+    if (!active && this.lockMode === "off" && !this.userView && !this.markers.length && !this.dummyOn && now - this.lastInteraction > 6000 && this.mood !== "forge") {
       this.root.rotation.y = Math.sin(now / 2600) * 0.35;
       this.tipGroup.rotation.y = this.root.rotation.y;
       active = true;

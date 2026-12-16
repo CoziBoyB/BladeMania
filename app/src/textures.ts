@@ -45,6 +45,39 @@ export function woodMaterial(kind: keyof typeof WOODS | string, repeat: [number,
   });
 }
 
+/** Handle scales/wraps the player can fit after heat treatment: woods plus common synthetics and wraps. */
+export const HANDLES: Record<string, { name: string; tint: string; kind: "wood" | "synthetic" | "wrap"; blurb: string }> = {
+  walnut: { name: "Walnut", tint: "#7a5233", kind: "wood", blurb: "Classic, warm, stable" },
+  oak: { name: "Oak", tint: "#b8925f", kind: "wood", blurb: "Tough, cheap, grippy" },
+  ebony: { name: "Ebony", tint: "#2a211c", kind: "wood", blurb: "Dense, glossy, heavy" },
+  rosewood: { name: "Rosewood", tint: "#6e2e22", kind: "wood", blurb: "Oily, water-resistant" },
+  ho: { name: "Magnolia (hō)", tint: "#a8a17a", kind: "wood", blurb: "Light, Japanese style" },
+  maple: { name: "Curly maple", tint: "#d9b77e", kind: "wood", blurb: "Shimmering figure" },
+  hickory: { name: "Hickory", tint: "#c49a63", kind: "wood", blurb: "Shock-proof: axe hafts" },
+  micarta: { name: "Canvas Micarta", tint: "#6b6447", kind: "synthetic", blurb: "Grippy when wet, near indestructible" },
+  g10: { name: "G10", tint: "#1e2621", kind: "synthetic", blurb: "Fibreglass: light, rot-proof" },
+  cord: { name: "Paracord wrap", tint: "#1c2233", kind: "wrap", blurb: "Cheap, grippy, field-replaceable" },
+  leather: { name: "Stacked leather", tint: "#5a3a22", kind: "wrap", blurb: "Traditional, warm in hand" },
+};
+
+export function handleMaterial(id: string, repeat: [number, number] = [1, 2]) {
+  const h = HANDLES[id] ?? HANDLES.walnut;
+  if (h.kind === "wood") return WOODS[id] ? woodMaterial(id, repeat) : woodWith(h.tint, 0.5, repeat);
+  if (h.kind === "wrap") return cordMaterial(h.tint, [repeat[0] * 2, repeat[1] * 3]);
+  const m = new THREE.MeshPhysicalMaterial({
+    map: tex(woodAlbedo, true, [repeat[0] * 3, repeat[1] * 0.6]), normalMap: tex(cordNormal, false, [repeat[0] * 4, repeat[1] * 4]),
+    color: new THREE.Color(h.tint).multiplyScalar(1.5), roughness: 0.8, metalness: 0, normalScale: new THREE.Vector2(0.25, 0.25),
+  });
+  return m;
+}
+
+function woodWith(tint: string, rough: number, repeat: [number, number]) {
+  return new THREE.MeshPhysicalMaterial({
+    map: tex(woodAlbedo, true, repeat), normalMap: tex(woodNormal, false, repeat), roughnessMap: tex(woodRough, false, repeat),
+    color: new THREE.Color(tint).multiplyScalar(1.6), roughness: rough + 0.3, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4,
+  });
+}
+
 export function cordMaterial(tint = "#1c2233", repeat: [number, number] = [2, 6]) {
   return new THREE.MeshPhysicalMaterial({
     map: tex(cordAlbedo, true, repeat), normalMap: tex(cordNormal, false, repeat), color: new THREE.Color(tint).multiplyScalar(2.2),

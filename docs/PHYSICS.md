@@ -199,6 +199,29 @@ Physical evidence a player could see with a loupe. It never names a defect, so d
 `etched` = `finish.etchDepth`. Etching makes layer-line defects far plainer, which is why smiths etch a test coupon (C, qualitative). A burn's colour is polished off partly by etching.
 `warpMm` and `patternDrift` are passed through for the renderer. Positions come from `defectSpot()`, which uses the defect's location band and a seeded `Rng`, so a defect always shows in the same place.
 
+## 7. Gel dummy (`strikeDummy`, `testgrounds.ts`)
+
+A lethality test on a ballistic-gel head and torso. Each zone is a stack of layers the blade must get through, with blood pockets at set depths.
+| Zone | Layers (mm) | Pockets (depth mm, weight) |
+|---|---|---|
+| head | skin-sim 3, scalp gel 5, synbone skull 6, brain gel 90 | temple artery 4 (0.25), brain 22 (1) |
+| neck | skin 2, gel 40, vertebra (synbone) 14, gel 30 | jugular 12 (0.8), carotid 22 (1), windpipe 30 (0.4), spine 50 (1) |
+| chest | skin 2, gel 12, rib (synbone, hit chance 0.55) 8, gel 110 | lung 28 (0.5), heart 48 (1), aorta 70 (1) |
+| belly | skin 2, gel 140 | gut 25 (0.3), liver 45 (0.6), aorta 100 (1) |
+Layer depths are G, shaped on adult anatomy. Lethality = 100·min(1, Σ weights of pockets reached) (G).
+
+- **Targets**: `gel` = FBI-style 10% gelatin, gc 2 kJ/m² (G, tuned so a 45 J stab from a pointed knife reaches ~60–90 mm, in line with HOSDB/NIJ stab energies of 24–65 J, C). `skin-sim` gc 5 kJ/m², 2 mm (G). `synbone` gc 12 kJ/m², 6 mm, HV 50, density ~780 kg/m³ (Synbone-type bone simulant; gc G, tuned so a kitchen knife does not slash through a skull but a 1.7 kg felling axe chops through).
+- **Energy**: stab = 45 J × power (C range above). Slash and chop use the chop model `½(0.35m + 0.12)v²` × power with v ≥ 9 m/s (slash) and ≥ 8 m/s (chop) (G).
+- **Cost to cut** per mm of a layer: `gc·1000·engaged·1e-6·sharpF·wedgeF` J, with engaged = min(0.6L, 140 mm) for slash, min(0.4L, 90 mm) for chop. Sharpness and wedge factors are the same as `cutOnce`.
+- **Stab resistance**: skin 25/pf N (skin puncture ~23–25 N with a sharp point, C), gel (20 + 1.5·min(width, 60))/pf N, bone 3000/pf N (skull fracture ~2 kN, C; raised for a blade edge, G). `pf` = `pointFactor(type)`: 1 needle points, 0.8 most knives, 0.55 sheepsfoot/kukri, 0.15 cleaver/nakiri, 0.1 axes (G). Depth is capped at 0.95 × blade length.
+- **Bone contact** runs one `cutOnce` against the synbone target, so chips, rolls, cracks and snaps happen and reveal defects exactly as on any other test. Gel layers wear the edge through `wearBy`.
+- Deterministic: the session `Rng` state carries through each strike.
+
+## 8. Blade dimensions (`blades.ts`)
+Axe heads were re-cut to published sizes (C, from maker specs and museum pieces): hatchet 140×80 mm head; felling axe (Dayton) 178 mm head, 121 mm bit, 1.59–1.81 kg; Viking bearded axe 155–190 mm, 110–130 mm edge, 640–800 g; tomahawk 0.45–0.9 kg; Dane axe 280×244 mm, ~966 g; double-bit 2.1–2.4 kg with haft. `spineMm` (cheek thickness) is G, tuned so the 5160 head masses land inside those ranges: hatchet 866 g, felling 1727 g, bearded 747 g, tomahawk 658 g, double-bit 1643 g, Dane 1012 g. Pine-chop scores for the axes moved to 37–47 (previously the bearded axe was over twice its real weight).
+
+The material picker shows each material's melting (solidus) point from `solidusC()`, rounded to 5 °C, so it matches what the forge uses.
+
 ## Known simplifications
 
 - Hardness → yield and K_IC are single conversions, not per-steel data.
@@ -207,4 +230,5 @@ Physical evidence a player could see with a loupe. It never names a defect, so d
 - Target fracture energies outside wood are game-balance values (U/G in the research).
 - Smelting has no thermodynamic solver: oxidation, volatilisation and carbon pickup are first-order rates in Ellingham / boiling-point order, not equilibrium calculations.
 - Surface signs are drawn from defects, not simulated: a crack's path is a seeded random walk, not a fracture solution.
+- The gel dummy is a layered 1-D path, not a wound-ballistics simulation: no temporary cavity, no angle of attack, no hydraulic effects.
 - The live quench curve is lumped capacitance (no through-thickness gradient). The hardening outcome is still `hardenedFraction()` from §1, not this curve.

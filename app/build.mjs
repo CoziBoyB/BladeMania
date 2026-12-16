@@ -28,7 +28,7 @@ const res = await build({
   minify: true,
   write: false,
   legalComments: "none",
-  loader: { ".jpg": "dataurl", ".webp": "dataurl", ".exr": "dataurl", ".ttf": "dataurl" },
+  loader: { ".jpg": "dataurl", ".webp": "dataurl", ".exr": "dataurl", ".ttf": "dataurl", ".glb": "dataurl" },
   logLevel: "warning",
 });
 const js = res.outputFiles[0].text;

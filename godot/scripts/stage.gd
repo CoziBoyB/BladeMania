@@ -172,6 +172,7 @@ func light(n: String, t := 0.8) -> void:
 	key.rotation = Vector3(deg_to_rad(L.kd.y), deg_to_rad(L.kd.x), 0)
 	rim.rotation = Vector3(deg_to_rad(L.rd.y), deg_to_rad(L.rd.x), 0)
 	fire_level = L.glow
+	sky_mat.set_shader_parameter("cap", 4.0 if L.back > 0.6 else maxf(0.06, L.back * 0.9))
 	if t <= 0.0:
 		for p in ps: p[0].set(p[1], p[2])
 		sky_mat.set_shader_parameter("bg", bg)
@@ -257,6 +258,9 @@ func _process(dt: float) -> void:
 	var j := _shake * _shake * 0.05 * s_d
 	var o := Vector3(sin(_time * 71.0), sin(_time * 89.0 + 1.0), 0) * j
 	cam.transform = Transform3D(b, s_t + b.z * s_d + b * o)
+	if beam.visible: # always behind the subject, never around the camera
+		var q := s_d / 9.0
+		beam.transform = Transform3D(Basis(Vector3.UP, s_yaw) * Basis(Vector3.BACK, 0.42) * Basis.from_scale(Vector3.ONE * q), s_t + Basis(Vector3.UP, s_yaw) * Basis(Vector3.RIGHT, s_pitch) * Vector3(3.0, 5.0, -8.5) * q)
 	cam.v_offset = -s_free.y * s_d * tan_h()
 	cam.h_offset = -s_free.x * s_d * tan_h() * aspect()
 	var dof: bool = Cfg.v.dof and orbit and zoomed()

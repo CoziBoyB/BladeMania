@@ -61,7 +61,7 @@ func _tank() -> void:
 func _tint() -> void:
 	blade.sp("oxide", Color(Eng.heatColor(colour, false)) if colour > 0 else Color.WHITE)
 	blade.sp("oxide_amt", 0.75 if colour > 0 else 0.0)
-	Sfx.play("forge" if false else "sizzle" if false else "ui_tick")
+	Sfx.play("ui_tick")
 
 func tick(dt: float) -> void:
 	var was := k

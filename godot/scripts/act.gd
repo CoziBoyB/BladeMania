@@ -99,7 +99,7 @@ func setup(stage: Stage, forge: Forge, step: String, parent: Control) -> void:
 	guide.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var top := UI.vb(6)
 	var tp := PanelContainer.new()
-	tp.add_theme_stylebox_override("panel", UI.box(Color(0.082, 0.07, 0.06, 0.86), 0, Color.TRANSPARENT, 1, 12))
+	tp.add_theme_stylebox_override("panel", UI.edge_box(true))
 	tp.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	root.add_child(tp)
 	tp.add_child(top)
@@ -114,7 +114,7 @@ func setup(stage: Stage, forge: Forge, step: String, parent: Control) -> void:
 	thermo.visible = false
 	top.add_child(thermo)
 	var bp := PanelContainer.new()
-	bp.add_theme_stylebox_override("panel", UI.box(Color(0.082, 0.07, 0.06, 0.86), 0, Color.TRANSPARENT, 1, 12))
+	bp.add_theme_stylebox_override("panel", UI.edge_box(false))
 	bp.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bp.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(bp)

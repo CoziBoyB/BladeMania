@@ -100,7 +100,7 @@ func target(id: String) -> String:
 	var r := rec()
 	var ww := weld_window()
 	match id:
-		"prep": return "Scrub it bright (90% or more) and weld under %s." % ("a sealed can" if v("prep").atmosphere == "canister" else "borax flux")
+		"prep": return "Scrub it bright (90%% or more) and weld under %s." % ("a sealed can" if v("prep").atmosphere == "canister" else "borax flux")
 		"forge-weld", "restack": return "Welding heat %d–%d °C." % [ww.x, ww.y]
 		"pattern": return "Work it between %d and %d °C." % [maxf(w.x + 60, w.y - 200), w.y - 20]
 		"shape": return "Strike between %d and %d °C. Below that the steel cracks; above it, it burns." % [w.x, w.y]
@@ -145,6 +145,12 @@ func quick() -> Dictionary:
 	var b := new_billet()
 	for id in order:
 		if id != "handle" and steps[id].on and shows(id): b = run(id, b)
+	return b
+
+## The blade this recipe gives when nothing goes wrong: the numbers to aim for.
+func plan() -> Dictionary:
+	var b := quick()
+	b.defects = []
 	return b
 
 func textbook():

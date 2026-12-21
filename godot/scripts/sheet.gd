@@ -16,19 +16,22 @@ static func open(parent: Control, title: String, icon := "", h := 0.82) -> Sheet
 	return s
 
 func _build(title: String, ic: String, h: float) -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.0)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: close())
 	add_child(dim)
 	panel = PanelContainer.new()
 	var sb := UI.box(UI.BG, 20, UI.LINE, 1, 14)
+	sb.content_margin_bottom += UI.safe_bot
 	sb.corner_radius_bottom_left = 0; sb.corner_radius_bottom_right = 0
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.anchor_left = 0; panel.anchor_right = 1; panel.anchor_top = 1.0 - h; panel.anchor_bottom = 1
+	for k in 4: panel.set_offset(k, 0.0)
 	add_child(panel)
+	for k in 4: panel.set_offset(k, 0.0)
 	var v := UI.vb(10)
 	panel.add_child(v)
 	var hd := UI.hb(10)

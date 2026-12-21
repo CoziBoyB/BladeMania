@@ -41,6 +41,17 @@ static func box(c: Color, r := 12, border := Color.TRANSPARENT, bw := 1, pad := 
 	if pad > 0: s.set_content_margin_all(pad)
 	return s
 
+## Room to leave for the camera cut-out and the gesture bar.
+static var safe_top := 0.0
+static var safe_bot := 0.0
+
+## The dark strip along the top or bottom of a full-screen scene.
+static func edge_box(top: bool, a := 0.86) -> StyleBoxFlat:
+	var b := box(Color(0.082, 0.07, 0.06, a), 0, Color.TRANSPARENT, 1, 12)
+	if top: b.content_margin_top += safe_top
+	else: b.content_margin_bottom += safe_bot
+	return b
+
 static func hc() -> bool: return Cfg.v.high_contrast
 
 static func make_theme() -> Theme:
@@ -251,6 +262,7 @@ static func chip(s: String, on: bool, cb: Callable, ic := "", size := 15) -> But
 static func icon_btn(ic: String, cb: Callable, tip := "", size := 46.0, bg := Color(0.09, 0.075, 0.06, 0.82), col := TEXT) -> Button:
 	var b := button("", cb, "plain", ic)
 	b.custom_minimum_size = Vector2(size, size)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.tooltip_text = tip
 	b.expand_icon = true
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -396,6 +408,8 @@ static func set_bar(c: Control, x: float, col = null) -> void:
 
 static func stat(name_: String, v: String, note := "", col := TEXT) -> VBoxContainer:
 	var b := vb(-2)
+	b.size_flags_stretch_ratio = 1.0
+	b.custom_minimum_size.x = 78
 	b.add_child(label(name_, 13, MUTED, "Barlow-Regular", false))
 	b.add_child(num(v, 23, col))
 	if note != "": b.add_child(label(note, 12, MUTED))
@@ -404,12 +418,13 @@ static func stat(name_: String, v: String, note := "", col := TEXT) -> VBoxConta
 static func fold(p: Node, name_: String, fill: Callable, open := false) -> void:
 	var body := vb(6)
 	body.visible = open
-	var b: Button
+	var ref: Array = [null]
 	var filled := [open]
-	b = button(("–  " if open else "+  ") + name_, func():
+	var b := button(("–  " if open else "+  ") + name_, func():
 		body.visible = not body.visible
 		if not filled[0]: filled[0] = true; fill.call(body)
-		b.text = ("–  " if body.visible else "+  ") + name_, "ghost", "", 15)
+		ref[0].text = ("–  " if body.visible else "+  ") + name_, "ghost", "", 15)
+	ref[0] = b
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	p.add_child(b)
 	p.add_child(body)

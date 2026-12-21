@@ -91,7 +91,7 @@ At 30° the engine gives 1084 ≈ 290 mm, D2 ≈ 420, S90V ≈ 630 and Rex 121 �
 - **Cut energy** (Atkins energy-balance form, C):
   - Energy needed = `Gc·area·(0.6 + 0.8(r/0.3)^0.8)·wedge` (wedge = 1 + target.wedge × (2·tan(angle/2) + thickness behind the edge)).
   - Energy available: a chop gives `½(0.35m + 0.12)v²` using the blade type's swing speed; a draw cut gives ≈ 45 N over 60% of up to 160 mm of edge. Short blades can draw-cut soft targets.
-  - **Strokes** (G, new in 2.0): a cut may take up to 6 slicing strokes, or 8 blows for pine, oak and bamboo; `strokes = ceil(needJ/availJ)`. Everything else still gets one go. The through rate is multiplied by `strokes^−0.4` in the score, so one clean pass is worth more than several. Before this, only single-stroke cuts counted, and a textbook gyuto scored 0/80 on beef.
+  - **Strokes** (G, new in 2.0): a cut may take up to 6 slicing strokes, or 8 blows for pine, oak and bamboo; `strokes = ceil(needJ/availJ)`. Everything else still gets one go. The through rate is multiplied by `strokes^−0.4` in the score, so one clean pass is worth more than several. Before this, only single-stroke cuts counted, and a textbook gyuto scored 0/80 on beef. The beef target's cutting energy moved from 2 to 1.2 kJ/m² (G) in the same change.
 - **Blunting**: `r = r0 + (2.2 − r0)·(cardEq/TCC)^0.6`. cardEq accumulates abrasiveness × sliding depth, relative to the CATRA card (= 1). The power law is front-loaded, matching the cited blunting data (24.6 → 74.5 → 120.2 N).
 - **Edge contact**: contact stress is target hardness × 9.8 × 1.5 × load × thinness, where hard hits are grit (×0.25) or knots and bone (×2.5).
   - If `1.12σ√(πa)·√thin > K_IC`, the edge **chips**. The flaw size a is max(4 × carbide size, 12 µm), plus inclusions.

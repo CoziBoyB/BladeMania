@@ -8,7 +8,7 @@ uniform float turn = 0.0;
 uniform float flat_mix = 0.0;
 uniform vec3 flat_top : source_color = vec3(0.05);
 uniform vec3 flat_bot : source_color = vec3(0.02);
-uniform float vignette = 0.0;
+uniform float cap = 4.0; // keeps bright windows from burning through a dark scene
 
 void sky() {
 	vec3 d = EYEDIR;
@@ -31,6 +31,7 @@ void sky() {
 			c /= 7.0;
 		}
 		vec3 f = mix(flat_bot, flat_top, smoothstep(-0.55, 0.65, d.y));
-		COLOR = mix(min(c, vec3(8.0)) * bg, f, flat_mix);
+		c = min(c, vec3(8.0)) * bg;
+		COLOR = mix(c / (1.0 + c / cap), f, flat_mix);
 	}
 }

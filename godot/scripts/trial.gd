@@ -73,7 +73,7 @@ func _ui(parent: Control) -> void:
 	over_.set_anchors_preset(Control.PRESET_FULL_RECT)
 	over_.paint = _paint
 	var tp := PanelContainer.new()
-	tp.add_theme_stylebox_override("panel", UI.box(Color(0.082, 0.07, 0.06, 0.86), 0, Color.TRANSPARENT, 1, 12))
+	tp.add_theme_stylebox_override("panel", UI.edge_box(true))
 	tp.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	root.add_child(tp)
 	var top := UI.vb(4)
@@ -84,7 +84,7 @@ func _ui(parent: Control) -> void:
 	coach_l = UI.rich("", 16)
 	top.add_child(coach_l)
 	var bp := PanelContainer.new()
-	bp.add_theme_stylebox_override("panel", UI.box(Color(0.082, 0.07, 0.06, 0.86), 0, Color.TRANSPARENT, 1, 12))
+	bp.add_theme_stylebox_override("panel", UI.edge_box(false))
 	bp.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bp.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(bp)

@@ -97,7 +97,7 @@ func _paint(sg: Dictionary, v: Dictionary) -> void:
 			sp("core_on", 2 if b.construction == "warikomi" else 1)
 			sp("core_col", c)
 			sp("core_rough", _tone(core[0].items[0].materialId, etched))
-		var grit: float = b.geometry.grit if b.geometry.get("grit") else 400.0
+		var grit: float = b.sharpenedGrit if b.get("sharpenedGrit") else 400.0
 		var done_grind: bool = b.completed.has("final-grind") or b.completed.has("finalGrind") or v.get("finished", false)
 		sp("polish", clampf((log(grit) / log(2.0) - 6.5) / 6.5, 0.05, 1.0) if v.get("finished", done_grind) else 0.12)
 		sp("bevel_grit", clampf((log(grit) / log(2.0) - 6.5) / 5.0, 0.1, 1.0) if b.completed.has("sharpen") or v.get("finished", false) else 0.1)

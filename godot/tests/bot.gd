@@ -186,7 +186,10 @@ func play(a: Act, shot: Callable) -> void:
 			touch(b, false)
 		"cryo":
 			a.holding = true
-			await secs(1.7)
+			for i in 400:
+				if a.k >= 1.0: break
+				await frames(1)
+			await frames(2)
 			await shot.call("cryo")
 			a.holding = false
 		"finish":

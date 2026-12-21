@@ -36,6 +36,7 @@ func _ready() -> void:
 		if OS.get_processor_count() >= 8 and OS.get_memory_info().get("physical", 0) > 7_000_000_000: p = "high"
 		elif OS.get_processor_count() <= 4: p = "battery"
 		v.merge(PRESETS[p], true)
+		v.preset = p
 
 func has(k: String) -> bool: return v.has(k)
 func val(k: String): return v[k]

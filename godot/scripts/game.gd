@@ -35,9 +35,9 @@ func rank_k() -> float:
 	var b := (n + 1) * (n + 1) * 150.0
 	return (rep - a) / (b - a)
 
-func gain(x: float) -> void:
+func gain(x: float, rew := reward) -> void:
 	var was := rank_n()
-	rep += maxf(0.0, x) * reward
+	rep += maxf(0.0, x) * rew
 	if rank_n() > was: Sfx.play("legend")
 	save()
 	changed.emit()
@@ -79,9 +79,23 @@ func famous_blade(id: String) -> Dictionary:
 	return _fam[id]
 
 func shelve(v: Dictionary, name_: String, diff: String) -> void:
-	rack.push_front({type_id = v.type_id, handle = v.handle, name = name_, blade = v.blade, diff = diff})
+	rack.push_front({session = null, type_id = v.type_id, handle = v.handle, name = name_, blade = v.blade, diff = diff})
 	if rack.size() > RACK_MAX: rack.resize(RACK_MAX)
 	forged += 1
+	save()
+
+## Puts a racked blade back in hand, with the wear it had.
+func take(e: Dictionary) -> void:
+	hold({type_id = e.type_id, handle = e.handle, blade = e.blade, finished = true, formed = true}, e.name, "", Eng.getDifficulty(e.get("diff", "apprentice")).reward)
+	if e.get("session") != null: session = e.session
+
+## Remembers what testing did to the blade in hand.
+func keep_wear() -> void:
+	if famous != "" or session == null: return
+	for e in rack:
+		if e.blade.id == session.blade.id:
+			if session.history.size() > 30: session.history = session.history.slice(-30)
+			e.session = session
 	save()
 
 ## Records a steel combination in the book.
@@ -95,7 +109,7 @@ func book(ids: Array, did_forge: bool, score := -1.0) -> void:
 	save()
 
 func scored(test: String, score: float) -> void:
-	best[test] = maxf(best.get(test, -1.0), score)
+	if famous == "": best[test] = maxf(best.get(test, -1.0), score)
 	gain(maxf(0.0, score - 40.0) / 4.0)
 
 func save() -> void:

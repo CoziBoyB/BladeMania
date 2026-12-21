@@ -97,7 +97,7 @@ func _floor() -> void:
 
 func _panel(top: bool) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UI.box(Color(0.082, 0.07, 0.06, 0.88), 0, Color.TRANSPARENT, 1, 12))
+	p.add_theme_stylebox_override("panel", UI.edge_box(top, 0.88))
 	p.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
 	if not top: p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(p)

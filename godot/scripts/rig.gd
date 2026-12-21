@@ -76,7 +76,7 @@ func _process(_dt: float) -> void:
 	im.surface_end()
 
 ## Snaps the blade: the far part becomes a loose body.
-func snap_off(pieces: Pieces, view: Dictionary) -> void:
+func snap_off(pieces: Node3D, view: Dictionary) -> void:
 	node.show_blade(view)
 	if node.tip_piece == null: return
 	var t := node.tip_piece

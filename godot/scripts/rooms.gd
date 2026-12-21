@@ -294,7 +294,7 @@ static func _backwall(r: Node3D, y: float) -> void:
 	W.rotation.y = deg_to_rad(28)
 	r.add_child(W)
 	W.add_child(Geo.node(Geo.rbox(Vector3(64, 5.0, 1.0), 0.05, Mats.pbr("brick", {tri = 0.14, tint = Color(0.86, 0.78, 0.72)})), null, Vector3(0, 2.5, 0)))
-	W.add_child(Geo.node(Geo.rbox(Vector3(64, 14, 0.7), 0.05, Mats.pbr("planks", {tri = 0.11, tint = Color(0.72, 0.58, 0.46)})), null, Vector3(0, 12, -0.1)))
+	W.add_child(Geo.node(Geo.rbox(Vector3(90, 34, 0.7), 0.05, Mats.pbr("planks", {tri = 0.11, tint = Color(0.72, 0.58, 0.46)})), null, Vector3(0, 22, -0.1)))
 	for i in 9: W.add_child(Geo.node(Geo.rbox(Vector3(0.9, 19, 0.9), 0.08, Mats.pbr("oak", {tri = 0.2, tint = Color(0.62, 0.50, 0.42)})), null, Vector3(-28 + i * 7.0, 9.5, 0.6)))
 	var put := func(n: String, p: Vector3, ry: float, s := 10.0) -> void:
 		var m := model(n, s)

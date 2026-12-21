@@ -17,7 +17,7 @@ const PRESETS := {
 	high = {scale = 1.0, aa = "msaa2", shadows = "soft", glow = true, dof = true, fps = 60.0, particles = 1.0},
 	ultra = {scale = 1.0, aa = "msaa4", shadows = "soft", glow = true, dof = true, fps = 120.0, particles = 1.5},
 }
-const BLOOD := {red = Color(0.42, 0.006, 0.012), blue = Color(0.02, 0.12, 0.62), green = Color(0.10, 0.45, 0.05), off = Color(0, 0, 0, 0)}
+const BLOOD := {red = Color(0.50, 0.010, 0.014), blue = Color(0.02, 0.12, 0.62), green = Color(0.10, 0.45, 0.05), off = Color(0, 0, 0, 0)}
 
 var v := {}
 

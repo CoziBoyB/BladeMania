@@ -5,6 +5,7 @@ uniform vec3 tint : source_color = vec3(0.93, 0.66, 0.36);
 uniform float clear_ = 0.0; // 1 = x-ray
 uniform int wn = 0;
 uniform vec4 wa[10]; // where, and how wide it gapes
+uniform vec4 wc[10]; // which way the cut faces
 uniform vec4 wb[10]; // which way it runs, and half its length
 uniform float age[10];
 uniform vec3 blood_col : source_color = vec3(0.35, 0.005, 0.01);
@@ -37,6 +38,10 @@ void fragment() {
 	float inside = 0.0, lip = 0.0, stain = 0.0;
 	for (int i = 0; i < wn; i++) {
 		vec3 q = p - wa[i].xyz;
+		float qn = dot(q, wc[i].xyz);
+		if (abs(wa[i].x) > 0.04 && p.x * wa[i].x < 0.0 && p.y < 0.95 && wa[i].y < 0.95) continue; // the other leg
+		if (qn < -0.07 || dot(on, wc[i].xyz) < -0.1) continue;
+		q -= wc[i].xyz * qn; // follow the curve of the body
 		float h = max(wb[i].w, 0.002);
 		float t = clamp(dot(q, wb[i].xyz), -h, h);
 		vec3 e = q - wb[i].xyz * t;
@@ -47,12 +52,12 @@ void fragment() {
 		// blood: a smear round the cut, and runs down from it that grow with time
 		float sm = smoothstep(0.03 + 0.02 * n, 0.0, d - w) * min(1.0, age[i] * 2.0);
 		float lat = dot(q, normalize(vec3(1.0, 0.0, 0.35)));
-		float k = texture(noise_tex, vec2(lat * 7.0, float(i) * 0.213)).r;
+		float k = texture(noise_tex, vec2(lat * 2.6, float(i) * 0.213)).r;
 		float run = min(age[i], 9.0) * 0.075 * smoothstep(0.40, 0.75, k);
 		float top = dot(wb[i].xyz, vec3(0.0, 1.0, 0.0)) * t;
 		float dy = top - q.y;
 		float side = smoothstep(h + 0.006, h * 0.7, abs(lat)) * smoothstep(0.10, 0.05, abs(q.z));
-		float dr = step(0.0, dy) * smoothstep(run, run - 0.012, dy) * side * smoothstep(0.42, 0.50, k + 0.06 * n);
+		float dr = step(0.0, dy) * smoothstep(run, run - 0.012, dy) * side * smoothstep(0.46, 0.52, k + 0.05 * n);
 		stain = max(stain, max(sm * smoothstep(0.30, 0.55, n + sm * 0.45), dr));
 	}
 	stain *= gore;

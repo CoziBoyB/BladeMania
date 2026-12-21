@@ -12,7 +12,6 @@ uniform float thr = 0.5;
 uniform float rad = 1.0;
 uniform float rough = 0.5;
 uniform float wet = 0.0;
-uniform float alpha = 1.0;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 varying vec3 p;
 void vertex() { p = VERTEX - centre; }
@@ -47,5 +46,4 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = mix(ro, 0.12, wet);
 	SPECULAR = 0.5;
-	ALPHA = alpha;
 }

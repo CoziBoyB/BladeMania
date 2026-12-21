@@ -397,15 +397,15 @@ const FX := {
 	"dust": {n = 60, life = 9.0, size = Vector2(0.02, 0.02), speed = Vector2(0.05, 0.25), spread = 180.0, grav = 0.0, col = Color(1.0, 0.92, 0.78, 0.6), soft = true, grow = 1.0, box = 5.0},
 	"chips": {n = 34, life = 1.3, size = Vector2(0.11, 0.05), speed = Vector2(3, 9), spread = 55.0, grav = -24.0, col = Color(0.80, 0.62, 0.40), lit = true, tumble = true},
 	"stone": {n = 40, life = 1.1, size = Vector2(0.09, 0.09), speed = Vector2(3, 9), spread = 65.0, grav = -26.0, col = Color(0.55, 0.54, 0.52), lit = true, tumble = true},
-	"water": {n = 110, life = 1.0, size = Vector2(0.07, 0.16), speed = Vector2(3, 10), spread = 60.0, grav = -26.0, col = Color(0.72, 0.86, 0.95, 0.75), lit = true, align = true},
-	"juice": {n = 50, life = 0.9, size = Vector2(0.05, 0.10), speed = Vector2(1.5, 5), spread = 65.0, grav = -24.0, col = Color(0.75, 0.10, 0.04, 0.9), lit = true, align = true},
-	"blood": {n = 110, life = 1.1, size = Vector2(0.06, 0.16), speed = Vector2(2, 9), spread = 30.0, grav = -26.0, col = Color(0.42, 0.006, 0.012, 0.95), lit = true, align = true},
+	"water": {n = 110, life = 1.0, round = true, size = Vector2(0.07, 0.16), speed = Vector2(3, 10), spread = 60.0, grav = -26.0, col = Color(0.72, 0.86, 0.95, 0.75), lit = true, align = true},
+	"juice": {n = 50, life = 0.9, round = true, size = Vector2(0.05, 0.10), speed = Vector2(1.5, 5), spread = 65.0, grav = -24.0, col = Color(0.75, 0.10, 0.04, 0.9), lit = true, align = true},
+	"blood": {n = 150, life = 1.1, round = true, size = Vector2(0.055, 0.12), speed = Vector2(2, 9), spread = 30.0, grav = -26.0, col = Color(0.42, 0.006, 0.012, 0.95), lit = true, align = true},
 	"gel": {n = 22, life = 1.0, size = Vector2(0.12, 0.12), speed = Vector2(2, 6), spread = 60.0, grav = -24.0, col = Color(0.90, 0.72, 0.45, 0.55), lit = true, tumble = true},
 	"bone": {n = 18, life = 1.0, size = Vector2(0.08, 0.05), speed = Vector2(3, 8), spread = 60.0, grav = -25.0, col = Color(0.93, 0.89, 0.78), lit = true, tumble = true},
 	"fluff": {n = 26, life = 2.2, size = Vector2(0.10, 0.10), speed = Vector2(0.8, 3.0), spread = 80.0, grav = -3.0, col = Color(0.90, 0.86, 0.76, 0.9), lit = true, tumble = true},
 }
 
-func _soft_dot() -> Texture2D:
+func _soft_dot(hard := 0.0) -> Texture2D:
 	var g := GradientTexture2D.new()
 	g.fill = GradientTexture2D.FILL_RADIAL
 	g.fill_from = Vector2(0.5, 0.5)
@@ -414,6 +414,7 @@ func _soft_dot() -> Texture2D:
 	var gr := Gradient.new()
 	gr.set_color(0, Color.WHITE)
 	gr.set_color(1, Color(1, 1, 1, 0))
+	if hard > 0.0: gr.add_point(hard, Color.WHITE)
 	g.gradient = gr
 	return g
 
@@ -477,11 +478,13 @@ func _make_fx(kind: String, one_shot: bool) -> GPUParticles3D:
 		sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		sm.billboard_keep_scale = true
 	if d.has("soft") or d.has("emit"): sm.albedo_texture = _dot
+	if d.has("round"): sm.albedo_texture = _drop
 	q.material = sm
 	p.draw_pass_1 = q
 	return p
 
 var _dot: Texture2D = _soft_dot()
+var _drop: Texture2D = _soft_dot(0.72)
 var _bursts := {}
 
 ## A one-off spray. dir is where it flies, amt scales how much.

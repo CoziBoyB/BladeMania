@@ -6,7 +6,7 @@ extends Node3D
 const S := 10.0
 const MAXW := 10
 const ORG := {brain = "#d9a3a0", lungL = "#c96f74", lungR = "#c96f74", heart = "#8f1417", liver = "#5b1a14", stomach = "#c98a6a", kidneyL = "#6e211c", kidneyR = "#6e211c", gut = "#c78478", windpipe = "#e6d3c4"}
-const VIEWS := {"whole": [Vector3(0, 9.6, 0), 9.6, 21.0], "head": [Vector3(0, 17.2, 0), -4.0, 8.5], "neck": [Vector3(0, 15.6, 0), -4.0, 7.5], "chest": [Vector3(0, 13.4, 0), -6.0, 9.5], "belly": [Vector3(0, 11.0, 0), -6.0, 8.5], "arms": [Vector3(2.4, 12.6, 0), -6.0, 9.5], "legs": [Vector3(0, 5.6, 0), -8.0, 13.0]}
+const VIEWS := {"upper": [Vector3(0, 13.6, 0), -5.0, 19.0], "whole": [Vector3(0, 9.4, 0), -6.0, 34.0], "head": [Vector3(0, 17.2, 0), -4.0, 8.5], "neck": [Vector3(0, 15.6, 0), -4.0, 7.5], "chest": [Vector3(0, 13.4, 0), -6.0, 9.5], "belly": [Vector3(0, 11.0, 0), -6.0, 8.5], "arms": [Vector3(2.4, 12.6, 0), -6.0, 9.5], "legs": [Vector3(0, 5.6, 0), -8.0, 13.0]}
 
 var body: Node3D
 var parts := {} # name → MeshInstance3D
@@ -72,6 +72,7 @@ func colours() -> void:
 	pool.material_override = Mats.flat(Color(c.r, c.g, c.b), 0.06, 0.0, {coat = 1.0})
 
 func xray(on: bool) -> void:
+	for n in parts: if n.begins_with("fit_"): parts[n].visible = not on
 	create_tween().tween_method(func(x: float): gel.set_shader_parameter("clear_", x), float(gel.get_shader_parameter("clear_") if gel.get_shader_parameter("clear_") != null else 0.0), 1.0 if on else 0.0, 0.4)
 
 ## Dresses the dummy: bare, leather, gambeson or mail (worn over a gambeson, like the engine has it).
@@ -84,7 +85,6 @@ func dress(o: String) -> void:
 	for k in kinds:
 		for base in ["torso", "armL", "armR", "legL", "legR"]:
 			if gone.has(base): continue
-			if base.begins_with("leg") and k[0] == 0: continue
 			var m := ShaderMaterial.new()
 			m.shader = Mats.shader("cloth")
 			m.set_shader_parameter("kind", k[0]); m.set_shader_parameter("grow", k[1])
@@ -93,7 +93,7 @@ func dress(o: String) -> void:
 			m.set_shader_parameter("nrm", Mats.tex("leather_n" if k[0] == 0 else "linen_n"))
 			m.set_shader_parameter("is_arm", base.begins_with("arm"))
 			m.set_shader_parameter("arm_end", 1.04 if k[0] < 2 else 1.22)
-			m.set_shader_parameter("hem", 0.80 if base.begins_with("leg") else 0.5)
+			m.set_shader_parameter("hem", 0.12 if base.begins_with("leg") else 0.5)
 			m.set_shader_parameter("neck", 1.505)
 			var mi := MeshInstance3D.new()
 			mi.mesh = parts["gel_" + base].mesh
@@ -161,21 +161,21 @@ func world(p: Vector3) -> Vector3: return body.global_transform * p
 
 # ---------------------------------------------------------------- damage
 
-func wound(pos: Vector3, dir: Vector3, half: float, w: float, flow: float, through_outfit: bool, part: String, gelled := true) -> void:
-	wounds.append({pos = pos, dir = dir.normalized(), h = half, w = w if gelled else 0.0, age = 0.0, flow = flow, open = through_outfit, part = part, gel = gelled})
+func wound(pos: Vector3, nrm: Vector3, dir: Vector3, half: float, w: float, flow: float, through_outfit: bool, part: String, gelled := true) -> void:
+	wounds.append({pos = pos, n = nrm.normalized(), dir = dir.normalized(), h = half, w = w if gelled else 0.0, age = 0.0, flow = flow, open = through_outfit, part = part, gel = gelled})
 	if wounds.size() > MAXW: wounds.pop_front()
 	bleeding += flow
 	_push()
 
 func _push() -> void:
-	var a := []; var b := []; var g := []; var o := []
+	var a := []; var b := []; var c := []; var g := []; var o := []
 	for w in wounds:
-		a.append(Vector4(w.pos.x, w.pos.y, w.pos.z, w.w)); b.append(Vector4(w.dir.x, w.dir.y, w.dir.z, w.h)); g.append(w.age if w.gel else 0.0); o.append(1.0 if w.open else 0.0)
-	while a.size() < MAXW: a.append(Vector4(0, -9, 0, 0)); b.append(Vector4(1, 0, 0, 0.001)); g.append(0.0); o.append(0.0)
+		a.append(Vector4(w.pos.x, w.pos.y, w.pos.z, w.w)); b.append(Vector4(w.dir.x, w.dir.y, w.dir.z, w.h)); c.append(Vector4(w.n.x, w.n.y, w.n.z, 0)); g.append(w.age if w.gel else 0.0); o.append(1.0 if w.open else 0.0)
+	while a.size() < MAXW: a.append(Vector4(0, -9, 0, 0)); b.append(Vector4(1, 0, 0, 0.001)); c.append(Vector4(0, 0, 1, 0)); g.append(0.0); o.append(0.0)
 	var gn := wounds.size()
-	gel.set_shader_parameter("wa", a); gel.set_shader_parameter("wb", b); gel.set_shader_parameter("age", PackedFloat32Array(g)); gel.set_shader_parameter("wn", gn)
+	gel.set_shader_parameter("wa", a); gel.set_shader_parameter("wb", b); gel.set_shader_parameter("wc", c); gel.set_shader_parameter("age", PackedFloat32Array(g)); gel.set_shader_parameter("wn", gn)
 	for m in cloth.values():
-		m.set_shader_parameter("wa", a); m.set_shader_parameter("wb", b); m.set_shader_parameter("open", PackedFloat32Array(o)); m.set_shader_parameter("wn", gn)
+		m.set_shader_parameter("wa", a); m.set_shader_parameter("wb", b); m.set_shader_parameter("wc", c); m.set_shader_parameter("open", PackedFloat32Array(o)); m.set_shader_parameter("wn", gn)
 
 func knock(v: Vector2) -> void: tv += v
 
@@ -253,7 +253,7 @@ func tick(dt: float, st: Stage) -> void:
 	if moved: _push()
 	if not Cfg.gore() or bleeding <= 0: return
 	var tank := maxf(0.0, 1.0 - lost / 5000.0)
-	lost = minf(5000.0, lost + bleeding * dt / 60.0 * 14.0) # time runs fast here
+	lost = minf(5000.0, lost + bleeding * dt / 60.0 * 5.0) # time runs fast here
 	if wounds.is_empty() or tank <= 0.02: return
 	var worst = null
 	for w in wounds: if worst == null or w.flow > worst.flow: worst = w

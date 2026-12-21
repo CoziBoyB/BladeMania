@@ -9,3 +9,6 @@ app/dist/
 android/assets/www/
 app/src/icons.gen.ts
 BladeMania-source.zip
+godot/.godot/
+godot/android/
+godot/export_presets.cfg.local

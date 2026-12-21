@@ -27,6 +27,8 @@ export interface TestReport {
   testName: string;
   repsRun: number;
   cutsThrough: number;
+  /** Average strokes (or blows) each finished cut took. */
+  strokes?: number;
   bessBefore: number;
   bessAfter: number;
   events: TestEvent[];
@@ -181,6 +183,7 @@ export function runTest(s: Session, testId: string): TestReport {
   };
   const bessBefore = bessOf(currentApex(s, p.tccMm));
   let cutsThrough = 0;
+  let strokeSum = 0;
   let repsRun = 0;
 
   if (s.destroyed) {
@@ -230,15 +233,17 @@ export function runTest(s: Session, testId: string): TestReport {
       const t = getTarget(test.targetId!);
       for (let i = 1; i <= test.reps && !s.destroyed; i++) {
         repsRun = i;
-        if (cutOnce(s, r, ev, i, test, t)) cutsThrough++;
+        const n = cutOnce(s, r, ev, i, test, t);
+        if (n) { cutsThrough++; strokeSum += n; }
       }
     }
   }
   s.rngState = r.state;
   const bessAfter = bessOf(currentApex(s, p.tccMm));
-  const verdict = makeVerdict(test, repsRun, cutsThrough, bessBefore, bessAfter, events, s);
+  const strokes = cutsThrough ? strokeSum / cutsThrough : 1;
+  const verdict = makeVerdict(test, repsRun, cutsThrough, bessBefore, bessAfter, events, s, strokes);
   const report: TestReport = {
-    testId, testName: test.name, repsRun, cutsThrough, bessBefore, bessAfter, events, revealed: revealedAll,
+    testId, testName: test.name, repsRun, cutsThrough, strokes, bessBefore, bessAfter, events, revealed: revealedAll,
     destroyed: s.destroyed, verdict: verdict.text, score: verdict.score,
   };
   s.history.push(report);
@@ -248,7 +253,12 @@ export function runTest(s: Session, testId: string): TestReport {
 // ---------------------------------------------------------------------------
 // Cutting
 // ---------------------------------------------------------------------------
-function cutOnce(s: Session, r: Rng, ev: (rep: number, t: EventType, m: string, d?: Defect[]) => void, rep: number, test: TestDef, t: Target): boolean {
+/** Strokes a slice may take, and blows a piece of wood may take, and still count as cut (G). */
+const SLICE_STROKES = 6;
+const CHOP_BLOWS = 8;
+
+/** Returns how many strokes or blows the cut took, or 0 if it didn't get through. */
+function cutOnce(s: Session, r: Rng, ev: (rep: number, t: EventType, m: string, d?: Defect[]) => void, rep: number, test: TestDef, t: Target): number {
   const p = s.props;
   const b = s.blade;
   const loc = localEdge(s, r);
@@ -259,7 +269,7 @@ function cutOnce(s: Session, r: Rng, ev: (rep: number, t: EventType, m: string, 
     if (test.mode === "shave") ev(rep, "slip", `Skates over the hair (apex ~${apex.toFixed(2)} µm, BESS ${Math.round(bessOf(apex))}).`);
     else if (rep <= 2 || rep === test.reps) ev(rep, "slip", `Won't bite ${t.name.toLowerCase()} — the edge skids (BESS ${Math.round(bessOf(apex))}).`);
     wearBy(s, t, 0.1 * t.thicknessMm);
-    return false;
+    return 0;
   }
   // ---- Energy balance ----------------------------------------------------------
   const sharpF = 0.6 + 0.8 * Math.pow(apex / 0.3, 0.8);
@@ -274,13 +284,16 @@ function cutOnce(s: Session, r: Rng, ev: (rep: number, t: EventType, m: string, 
   // Soft targets can be draw-cut by short blades; wood, bone and metal must be chopped.
   const sliceable = t.hv < 40 && t.gc < 20;
   const availJ = isChop ? Math.max(chopEnergyJ(b, p), sliceable ? sliceJ : 0) : test.mode === "push" ? 0.06 * 25 : test.mode === "shave" ? 0.5 : sliceJ;
-  const frac = clamp(availJ / needJ);
+  // A slice may saw back and forth, and wood may be chopped in several blows. Everything else gets one go.
+  const maxStrokes = test.mode === "slice" ? SLICE_STROKES : isChop && (t.id === "pine" || t.id === "oak" || t.id === "bamboo") ? CHOP_BLOWS : 1;
+  const strokes = Math.max(1, Math.ceil(needJ / availJ - 1e-9));
+  const through = strokes <= maxStrokes;
+  const frac = through ? 1 : clamp((availJ * maxStrokes) / needJ);
   const depthMm = t.thicknessMm * frac;
-  const through = frac >= 1;
   if (test.mode === "shave") {
     ev(rep, "shave", `Shaves cleanly (BESS ${Math.round(bessOf(apex))}).`);
   } else if (through) {
-    if (rep === 1 || rep % Math.max(1, Math.floor(test.reps / 4)) === 0) ev(rep, "cut", `Cut through ${t.name.toLowerCase()} (${Math.round((needJ / availJ) * 100)}% effort, BESS ${Math.round(bessOf(apex))}).`);
+    if (rep === 1 || rep % Math.max(1, Math.floor(test.reps / 4)) === 0) ev(rep, "cut", `Cut through ${t.name.toLowerCase()} ${strokes === 1 ? `(${Math.round((needJ / availJ) * 100)}% effort` : `(${strokes} ${isChop ? "blows" : "strokes"}`}, BESS ${Math.round(bessOf(apex))}).`);
   } else if (frac > 0.25) {
     if (rep <= 2 || rep === test.reps) ev(rep, "partial", `Only got ${Math.round(frac * 100)}% through (${depthMm.toFixed(0)} mm).`);
   } else if (rep <= 2 || rep === test.reps) {
@@ -332,7 +345,7 @@ function cutOnce(s: Session, r: Rng, ev: (rep: number, t: EventType, m: string, 
     const M = F * lateral * 0.5 * p.lengthMm;
     bodyLoad(s, r, ev, rep, M / p.sectionZmm3, "chop");
   }
-  return through && test.mode !== "shave";
+  return through && test.mode !== "shave" ? strokes : 0;
 }
 
 function wearBy(s: Session, t: Target, cutMm: number) {
@@ -434,7 +447,7 @@ function runFlex(s: Session, r: Rng, ev: (rep: number, t: EventType, m: string, 
 // ---------------------------------------------------------------------------
 // Verdict & score
 // ---------------------------------------------------------------------------
-function makeVerdict(test: TestDef, reps: number, through: number, b0: number, b1: number, events: TestEvent[], s: Session) {
+function makeVerdict(test: TestDef, reps: number, through: number, b0: number, b1: number, events: TestEvent[], s: Session, strokes = 1) {
   const chips = events.filter((e) => e.type === "chip").length;
   const rolls = events.filter((e) => e.type === "roll").length;
   if (s.destroyed && test.mode !== "teardown") return { text: "FAILED — the blade broke.", score: 0 };
@@ -467,10 +480,11 @@ function makeVerdict(test: TestDef, reps: number, through: number, b0: number, b
         const ok = events.filter((e) => e.type === "flex-ok").length;
         return { text: ok === reps ? "PASSED — edge flexed and returned every time." : chips ? "FAILED — the edge chipped on the rod." : "FAILED — the edge stayed bent.", score: Math.round((ok / reps) * 100) };
       }
-      const rate = reps ? through / reps : 0;
+      // Needing several strokes still counts, but one clean pass is worth more.
+      const rate = reps ? (through / reps) * Math.pow(strokes, -0.4) : 0;
       const sharpKept = clamp(1 - (b1 - b0) / 900);
       const score = Math.round(100 * (0.55 * rate + 0.3 * sharpKept + 0.15 * clamp(1 - (chips * 0.3 + rolls * 0.1))));
-      const parts = [`${through}/${reps} clean cuts`, `BESS ${Math.round(b0)} → ${Math.round(b1)}`];
+      const parts = [`${through}/${reps} clean cuts${strokes > 1.05 ? `, about ${strokes.toFixed(1)} ${test.mode === "chop" ? "blows" : "strokes"} each` : ""}`, `BESS ${Math.round(b0)} → ${Math.round(b1)}`];
       if (chips) parts.push(`${chips} chip${chips > 1 ? "s" : ""}`);
       if (rolls) parts.push(`${rolls} roll${rolls > 1 ? "s" : ""}`);
       return { text: parts.join(", ") + ".", score };

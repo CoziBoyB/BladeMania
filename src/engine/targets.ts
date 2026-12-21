@@ -35,7 +35,7 @@ export const TARGETS: Target[] = [
   { id: "nylon", name: "Nylon rope", gc: 14, thicknessMm: 20, engagedMm: 25, abrasive: 0.05, hv: 12, hardHitChance: 0, hardHitHv: 0, wedge: 0.6 },
   { id: "leather", name: "Veg-tan leather 4 mm", gc: 15, thicknessMm: 4, engagedMm: 60, abrasive: 0.1, hv: 20, hardHitChance: 0, hardHitHv: 0, wedge: 0.3 },
   { id: "rawhide", name: "Rawhide", gc: 25, thicknessMm: 5, engagedMm: 50, abrasive: 0.1, hv: 25, hardHitChance: 0, hardHitHv: 0, wedge: 0.5 },
-  { id: "meat", name: "Raw beef", gc: 2, thicknessMm: 40, engagedMm: 100, abrasive: 0.02, hv: 3, hardHitChance: 0.02, hardHitHv: 60, wedge: 0.2 },
+  { id: "meat", name: "Raw beef", gc: 1.2, thicknessMm: 40, engagedMm: 100, abrasive: 0.02, hv: 3, hardHitChance: 0.02, hardHitHv: 60, wedge: 0.2 },
   { id: "fish", name: "Whole fish", gc: 1.2, thicknessMm: 40, engagedMm: 80, abrasive: 0.03, hv: 3, hardHitChance: 0.1, hardHitHv: 45, wedge: 0.15 },
   { id: "bone", name: "Beef bone", gc: 2.5, thicknessMm: 30, engagedMm: 40, abrasive: 0.15, hv: 50, hardHitChance: 0.4, hardHitHv: 65, wedge: 1.2 },
   { id: "pine", name: "Pine 2×4 (cross-grain)", gc: 12, thicknessMm: 89, engagedMm: 38, abrasive: 0.03, hv: 4, hardHitChance: 0.12, hardHitHv: 25, wedge: 1.0 },

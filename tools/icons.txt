@@ -1,0 +1,8 @@
+anvil-impact axe-swing bamboo barbed-spear battle-axe bowie-knife broadsword broken-bone camping-tent cancel cardboard-box cauldron chain-mail
+check-mark chemical-drop chest chest-armor chisel crossed-swords crowbar crystal-cluster cycle diamond-hard drop expand eye-target feather files fire fire-bowl
+fishbone fizzing-flask flame flamer flat-hammer half-log info katana kitchen-knives leather-boot leather-vest log magnifying-glass meat-cleaver melting-metal
+metal-bar metal-plate nails oak open-book padlock padlock-open paper plain-dagger rock rolling-dices rope-coil skull-crack snowflake-2 sparkles spiral-bloom stack
+stone-wheel sun sword-hilt sword-slice sword-smithing tap target-arrows test-tubes thermometer-cold thermometer-hot thrust-bend tomato water-bottle water-drop water-splash
+wood-axe wood-pile gear volume undo next back plus eye vault trophy dummy photo orbit close
+bleeding-heart spinning-blades sword-brandish piercing-sword human-target boots shirt robe knight-banner scroll-unfurled crown gem-pendant hand-saw metal-disc hourglass
+stopwatch paint-brush sharp-smile lantern-flame vibrating-smartphone eyeball brain heart-organ lungs stomach leg arm forward-sun torch

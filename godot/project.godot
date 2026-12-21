@@ -5,6 +5,12 @@ config/name="BladeMania"
 config/version="2.0"
 config/features=PackedStringArray("4.7", "Mobile")
 
+[importer_defaults]
+texture={
+"compress/mode": 2,
+"mipmaps/generate": true
+}
+
 [rendering]
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true

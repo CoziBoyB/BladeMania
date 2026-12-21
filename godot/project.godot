@@ -1,9 +1,28 @@
 config_version=5
 
 [application]
-config/name="BladeMania"
+config/name="BladeMania 2"
 config/version="2.0"
+config/description="Forge, inspect and test blades on a real metallurgy model."
+run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/bg_color=Color(0.082, 0.07, 0.06, 1)
+boot_splash/show_image=false
+run/low_processor_mode=false
+
+[autoload]
+Cfg="*res://scripts/settings.gd"
+Sfx="*res://scripts/sfx.gd"
+
+[display]
+window/size/viewport_width=450
+window/size/viewport_height=975
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+theme/default_font_multichannel_signed_distance_field=false
 
 [importer_defaults]
 texture={
@@ -11,6 +30,13 @@ texture={
 "mipmaps/generate": true
 }
 
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
 [rendering]
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=2048

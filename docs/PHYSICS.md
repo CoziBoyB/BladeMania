@@ -44,6 +44,8 @@ Matrix carbon in high-Cr steels is capped at `0.02 + 0.004·(T−900)·(12/Cr)`.
 | Forced air | 0.18 |
 | Still air | 0.07 |
 
+**Quench cracking** (G): `S = (crack·(1 + 0.3·agitation))^2.4 · (C_sol/0.75)^1.5`, scaled by the section-thickness ratio, residual stress, stress risers, coarse grain, mixed expansion, low Ms and clay, and by 0.6 for an interrupted quench. The chance of a crack is `sigmoid(6(S − 1)) · (1.15 − 0.3·skill)`. The exponent on the quenchant term was 0.8 in 1.x. That made oil nearly as harsh as water, and a carefully made 1095 bowie in the recommended oil cracked in about 70% of forgings. At 2.4 the same blade cracks in about 2%, W2 in fast oil in about 13%, and 1084 in water nearly always.
+
 Calibration anchors (C, KSN):
 - 3 mm 1095 hardens in AAA.
 - 6 mm 1095/W2 doesn't fully harden in Parks 50.

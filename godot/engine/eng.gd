@@ -1150,7 +1150,7 @@ static func quench(b0, p):
 	var thicknessRatio = (b["geometry"]["spineMm"] / maxf(0.2, b["geometry"]["behindEdgeMm"]))
 	var grain = JS.maxa(JS.iter(JS.map(b["phases"], func(x): return x["grainUm"])))
 	var cteMix = cteSpread(b)
-	var S = (pow((q["crack"] * ((1.0 + (0.3 * p["agitation"])))), 0.8) * pow((cSol / 0.75), 1.5))
+	var S = (pow((q["crack"] * ((1.0 + (0.3 * p["agitation"])))), 2.4) * pow((cSol / 0.75), 1.5))
 	S *= (0.75 + (0.06 * minf(thicknessRatio, 12.0)))
 	S *= (1.0 + (0.8 * b["residualStress"]))
 	S *= (1.35 if JS.some(b["defects"], func(d): return (d["kind"] == "stress-riser")) else 1.0)

@@ -763,7 +763,7 @@ export function quench(b0: Blade, p: { medium: QuenchMedium; agitation: number; 
   const thicknessRatio = b.geometry.spineMm / Math.max(0.2, b.geometry.behindEdgeMm);
   const grain = Math.max(...b.phases.map((x) => x.grainUm));
   const cteMix = cteSpread(b);
-  let S = Math.pow(q.crack * (1 + 0.3 * p.agitation), 0.8) * Math.pow(cSol / 0.75, 1.5);
+  let S = Math.pow(q.crack * (1 + 0.3 * p.agitation), 2.4) * Math.pow(cSol / 0.75, 1.5);
   S *= 0.75 + 0.06 * Math.min(thicknessRatio, 12);
   S *= 1 + 0.8 * b.residualStress;
   S *= b.defects.some((d) => d.kind === "stress-riser") ? 1.35 : 1;

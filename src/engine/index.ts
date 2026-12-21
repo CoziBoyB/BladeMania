@@ -12,3 +12,5 @@ export * from "./recipes.js";
 export * from "./thermal.js";
 export * from "./reactions.js";
 export * from "./inspect.js";
+export * from "./difficulty.js";
+export * from "./famous.js";

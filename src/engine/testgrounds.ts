@@ -498,26 +498,59 @@ export const revealedDefects = (s: Session) => s.blade.defects.filter((d) => d.r
 // Reaching bone runs the normal edge-contact model (chips, rolls, body load), so hidden
 // flaws can surface here like anywhere else in the Test Grounds.
 // ---------------------------------------------------------------------------
-export type DummyAttack = "slash" | "chop" | "stab";
-export type DummyZone = "head" | "neck" | "chest" | "belly";
-export interface DummyLayer { name: string; target: "skin-sim" | "gel" | "synbone"; mm: number; boneChance?: number }
-export interface DummyPocket { id: string; name: string; atMm: number; weight: number }
-export const DUMMY_ZONES: Record<DummyZone, { name: string; layers: DummyLayer[]; pockets: DummyPocket[] }> = {
+//   draw:       a pressed, pulled cut: slower than a slash (0.75 v) but it saws the full edge
+//               through, which cuts soft layers for 45 % less and does nothing for bone (G).
+//   lunge:      a two-handed stab with body weight, 90 J × power (G; double the one-handed 45 J).
+//   twist:      a stab, then a wrench of the blade: opens pockets up to 12 mm away from the path (G).
+export type DummyAttack = "slash" | "chop" | "stab" | "draw" | "lunge" | "twist";
+export type DummyZone = "head" | "neck" | "chest" | "belly" | "shoulder" | "arm" | "forearm" | "thigh" | "shin";
+export type DummyOutfit = "bare" | "leather" | "gambeson" | "mail";
+export interface DummyLayer { name: string; target: "skin-sim" | "gel" | "synbone" | "leather" | "linen" | "chainmail"; mm: number; boneChance?: number }
+/** flow = blood through that vessel or organ, mL/min (resting physiology, rounded). */
+export interface DummyPocket { id: string; name: string; atMm: number; weight: number; flow: number }
+/** What the dummy wears over the torso, arms and legs, outermost first. Head and neck stay bare. */
+export const DUMMY_OUTFITS: Record<DummyOutfit, { name: string; layers: DummyLayer[] }> = {
+  bare: { name: "Bare gel", layers: [] },
+  leather: { name: "Leather jacket", layers: [{ name: "leather jacket", target: "leather", mm: 2 }] },
+  gambeson: { name: "Quilted gambeson", layers: [{ name: "gambeson", target: "linen", mm: 12 }] },
+  mail: { name: "Mail over gambeson", layers: [{ name: "mail", target: "chainmail", mm: 3 }, { name: "gambeson", target: "linen", mm: 8 }] },
+};
+export const DUMMY_ZONES: Record<DummyZone, { name: string; layers: DummyLayer[]; pockets: DummyPocket[]; dressed?: boolean; severs?: boolean }> = {
   head: { name: "Head", layers: [
     { name: "skin", target: "skin-sim", mm: 3 }, { name: "scalp gel", target: "gel", mm: 5 },
     { name: "skull", target: "synbone", mm: 6 }, { name: "brain gel", target: "gel", mm: 90 }],
-    pockets: [{ id: "temple", name: "temple artery", atMm: 4, weight: 0.25 }, { id: "brain", name: "brain", atMm: 22, weight: 1 }] },
-  neck: { name: "Neck", layers: [
+    pockets: [{ id: "temple", name: "temple artery", atMm: 4, weight: 0.25, flow: 20 }, { id: "brain", name: "brain", atMm: 22, weight: 1, flow: 750 }] },
+  neck: { name: "Neck", severs: true, layers: [
     { name: "skin", target: "skin-sim", mm: 2 }, { name: "neck gel", target: "gel", mm: 40 },
     { name: "vertebra", target: "synbone", mm: 14 }, { name: "back gel", target: "gel", mm: 30 }],
-    pockets: [{ id: "jugular", name: "jugular vein", atMm: 12, weight: 0.8 }, { id: "carotid", name: "carotid artery", atMm: 22, weight: 1 }, { id: "windpipe", name: "windpipe", atMm: 30, weight: 0.4 }, { id: "spine", name: "spinal cord", atMm: 50, weight: 1 }] },
-  chest: { name: "Chest", layers: [
+    pockets: [{ id: "jugular", name: "jugular vein", atMm: 12, weight: 0.8, flow: 350 }, { id: "carotid", name: "carotid artery", atMm: 22, weight: 1, flow: 400 }, { id: "windpipe", name: "windpipe", atMm: 30, weight: 0.4, flow: 0 }, { id: "spine", name: "spinal cord", atMm: 50, weight: 1, flow: 0 }] },
+  chest: { name: "Chest", dressed: true, layers: [
     { name: "skin", target: "skin-sim", mm: 2 }, { name: "chest gel", target: "gel", mm: 12 },
     { name: "rib", target: "synbone", mm: 8, boneChance: 0.55 }, { name: "chest cavity gel", target: "gel", mm: 110 }],
-    pockets: [{ id: "lung", name: "lung", atMm: 28, weight: 0.5 }, { id: "heart", name: "heart", atMm: 48, weight: 1 }, { id: "aorta", name: "aorta", atMm: 70, weight: 1 }] },
-  belly: { name: "Belly", layers: [
+    pockets: [{ id: "lung", name: "lung", atMm: 28, weight: 0.5, flow: 600 }, { id: "heart", name: "heart", atMm: 48, weight: 1, flow: 5000 }, { id: "aorta", name: "aorta", atMm: 70, weight: 1, flow: 4500 }] },
+  belly: { name: "Belly", dressed: true, layers: [
     { name: "skin", target: "skin-sim", mm: 2 }, { name: "abdominal gel", target: "gel", mm: 140 }],
-    pockets: [{ id: "gut", name: "gut", atMm: 25, weight: 0.3 }, { id: "liver", name: "liver", atMm: 45, weight: 0.6 }, { id: "aorta", name: "abdominal aorta", atMm: 100, weight: 1 }] },
+    pockets: [{ id: "gut", name: "gut", atMm: 25, weight: 0.3, flow: 300 }, { id: "liver", name: "liver", atMm: 45, weight: 0.6, flow: 1400 }, { id: "aorta", name: "abdominal aorta", atMm: 100, weight: 1, flow: 3000 }] },
+  shoulder: { name: "Shoulder", dressed: true, layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "shoulder gel", target: "gel", mm: 14 },
+    { name: "collarbone", target: "synbone", mm: 11, boneChance: 0.65 }, { name: "deep shoulder gel", target: "gel", mm: 70 }],
+    pockets: [{ id: "deltoid", name: "shoulder muscle", atMm: 8, weight: 0.1, flow: 15 }, { id: "subclavian", name: "subclavian artery", atMm: 38, weight: 0.8, flow: 500 }] },
+  arm: { name: "Upper arm", dressed: true, severs: true, layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "bicep gel", target: "gel", mm: 32 },
+    { name: "arm bone", target: "synbone", mm: 10 }, { name: "tricep gel", target: "gel", mm: 34 }],
+    pockets: [{ id: "bicep", name: "bicep", atMm: 10, weight: 0.1, flow: 15 }, { id: "brachial", name: "brachial artery", atMm: 26, weight: 0.5, flow: 100 }] },
+  forearm: { name: "Forearm", dressed: true, severs: true, layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "forearm gel", target: "gel", mm: 14 },
+    { name: "forearm bones", target: "synbone", mm: 9, boneChance: 0.85 }, { name: "inner forearm gel", target: "gel", mm: 26 }],
+    pockets: [{ id: "tendons", name: "tendons", atMm: 6, weight: 0.15, flow: 0 }, { id: "radial", name: "radial artery", atMm: 9, weight: 0.3, flow: 40 }] },
+  thigh: { name: "Thigh", dressed: true, severs: true, layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "thigh gel", target: "gel", mm: 58 },
+    { name: "thigh bone", target: "synbone", mm: 16 }, { name: "hamstring gel", target: "gel", mm: 62 }],
+    pockets: [{ id: "quad", name: "thigh muscle", atMm: 15, weight: 0.1, flow: 25 }, { id: "femoral", name: "femoral artery", atMm: 34, weight: 0.9, flow: 350 }] },
+  shin: { name: "Lower leg", dressed: true, severs: true, layers: [
+    { name: "skin", target: "skin-sim", mm: 2 }, { name: "shin gel", target: "gel", mm: 5 },
+    { name: "shin bone", target: "synbone", mm: 13 }, { name: "calf gel", target: "gel", mm: 75 }],
+    pockets: [{ id: "tibial", name: "tibial artery", atMm: 34, weight: 0.35, flow: 60 }, { id: "calf", name: "calf muscle", atMm: 45, weight: 0.1, flow: 20 }] },
 };
 
 export interface DummyStrike {
@@ -527,6 +560,13 @@ export interface DummyStrike {
   path: { name: string; target: string; mm: number; cut: number }[];
   pockets: DummyPocket[];
   boneHit: boolean; boneThrough: boolean;
+  outfit: DummyOutfit;
+  /** Clothing or armour kept the blade off the gel. */
+  stoppedByOutfit: boolean;
+  /** An edge cut went right through a neck or limb. */
+  severed: boolean;
+  /** Blood flow opened up, mL/min. */
+  bleed: number;
   /** 0–100: how many blood pockets were opened, weighted by how vital they are. */
   lethality: number;
   report: TestReport;
@@ -543,7 +583,10 @@ export function pointFactor(bladeTypeId: string | null): number {
   return 0.8;
 }
 
-export function strikeDummy(s: Session, attack: DummyAttack, zone: DummyZone, power = 1): DummyStrike {
+const ATTACK_PAST: Record<DummyAttack, string> = { slash: "Slashed", chop: "Chopped", stab: "Stabbed", draw: "Draw-cut", lunge: "Lunged into", twist: "Stabbed and twisted" };
+
+export function strikeDummy(s: Session, attack: DummyAttack, zone: DummyZone, power = 1, outfit: DummyOutfit = "bare"): DummyStrike {
+  const stabbing = attack === "stab" || attack === "lunge" || attack === "twist";
   const p = s.props, b = s.blade;
   const r = new Rng(1); r.state = s.rngState;
   const test = getTest(`dummy-${attack}`);
@@ -554,46 +597,50 @@ export function strikeDummy(s: Session, attack: DummyAttack, zone: DummyZone, po
   power = clamp(power, 0.1, 1);
   const Z = DUMMY_ZONES[zone];
   const path: DummyStrike["path"] = [];
-  let energyJ = 0, depth = 0, boneHit = false, boneThrough = false;
+  let energyJ = 0, depth = 0, gear = 0, boneHit = false, boneThrough = false;
+  const layers = Z.dressed ? [...DUMMY_OUTFITS[outfit].layers, ...Z.layers] : Z.layers;
+  const nGear = layers.length - Z.layers.length;
   if (s.destroyed) {
     ev(1, "info", "The blade is broken.");
   } else {
     const bt = b.bladeTypeId ? getBladeType(b.bladeTypeId) : null;
     const m = p.massG / 1000;
-    const v = attack === "slash" ? Math.max(bt?.swingMs ?? 10, 9) : Math.max(bt?.swingMs ?? 10, 8);
-    energyJ = attack === "stab" ? 45 * power : 0.5 * (0.35 * m + 0.12) * v * v * power;
+    const v = attack === "chop" ? Math.max(bt?.swingMs ?? 10, 8) : Math.max(bt?.swingMs ?? 10, 9) * (attack === "draw" ? 0.75 : 1);
+    energyJ = attack === "lunge" ? 90 * power : stabbing ? 45 * power : 0.5 * (0.35 * m + 0.12) * v * v * power;
     const loc = localEdge(s, r);
     const apex = currentApex(s, loc.tcc);
     const angleRad = (p.edgeAngle * Math.PI) / 180;
     const sharpF = 0.6 + 0.8 * Math.pow(apex / 0.3, 0.8);
-    const engaged = attack === "slash" ? Math.min(p.lengthMm * 0.6, 140) : Math.min(p.lengthMm * 0.4, 90);
+    const engaged = attack !== "chop" ? Math.min(p.lengthMm * 0.6, 140) : Math.min(p.lengthMm * 0.4, 90);
     const pf = pointFactor(b.bladeTypeId);
     const widthMm = b.geometry.widthMm;
-    const maxDepth = attack === "stab" ? p.lengthMm * 0.95 : Infinity;
+    const maxDepth = stabbing ? p.lengthMm * 0.95 : Infinity;
     let E = energyJ;
-    for (const L of Z.layers) {
+    for (let li = 0; li < layers.length; li++) {
+      const L = layers[li];
       const t = getTarget(L.target);
       let mm = L.mm;
       // Between the ribs: the path may miss the bone entirely.
       if (L.boneChance !== undefined && !r.chance(L.boneChance)) { path.push({ name: "between the ribs", target: "gel", mm, cut: 1 }); depth += mm; continue; }
       let perMm: number; // J per mm of this layer
-      if (attack === "stab") {
-        const F = L.target === "skin-sim" ? 25 / Math.max(0.3, pf) : L.target === "gel" ? (20 + 1.5 * Math.min(widthMm, 60)) / Math.max(0.3, pf) : 3000 / pf;
+      if (stabbing) {
+        const F = L.target === "skin-sim" ? 25 / Math.max(0.3, pf) : L.target === "gel" ? (20 + 1.5 * Math.min(widthMm, 60)) / Math.max(0.3, pf)
+          : L.target === "leather" ? 900 / pf : L.target === "linen" ? 1400 / pf : L.target === "chainmail" ? 18000 / pf : 3000 / pf;
         perMm = F / 1000;
       } else {
         const wedgeF = 1 + t.wedge * (Math.tan(angleRad / 2) * 2 + p.behindEdgeMm);
-        perMm = t.gc * 1000 * engaged * 1e-6 * sharpF * wedgeF;
+        perMm = t.gc * 1000 * engaged * 1e-6 * sharpF * wedgeF * (attack === "draw" && t.hv < 40 ? 0.55 : 1);
       }
-      if (attack === "stab") mm = Math.min(mm, Math.max(0, maxDepth - depth));
+      if (stabbing) mm = Math.min(mm, Math.max(0, maxDepth - depth - gear));
       const need = perMm * mm;
       const cut = need <= 0 ? 0 : Math.min(1, E / need);
       path.push({ name: L.name, target: L.target, mm: L.mm, cut: mm < L.mm ? cut * (mm / L.mm) : cut });
-      depth += mm * cut;
+      if (li < nGear) gear += mm * cut; else depth += mm * cut;
       E -= need * cut;
-      if (L.target === "synbone") {
-        boneHit = true; boneThrough = cut >= 1;
+      if (L.target === "synbone" || L.target === "chainmail") {
+        if (L.target === "synbone") { boneHit = true; boneThrough = cut >= 1; }
         // Edge against bone: the normal contact-stress model decides chips, rolls and body loads.
-        const sub: TestDef = { ...test, mode: attack === "stab" ? "push" : "chop", targetId: "synbone", reps: 1 };
+        const sub: TestDef = { ...test, mode: stabbing ? "push" : "chop", targetId: L.target, reps: 1 };
         const before = events.length;
         cutOnce(s, r, ev, 1, sub, t);
         // Keep only damage events from the contact model; depth is decided here.
@@ -603,11 +650,16 @@ export function strikeDummy(s: Session, attack: DummyAttack, zone: DummyZone, po
       if (cut < 1 || s.destroyed) break;
     }
   }
-  const pockets = Z.pockets.filter((k) => depth >= k.atMm);
+  const reach = depth + (attack === "twist" && depth > 5 ? 12 : 0);
+  const pockets = Z.pockets.filter((k) => reach >= k.atMm);
+  const bleed = pockets.reduce((a, k) => a + k.flow, 0);
   const lethality = Math.round(clamp(pockets.reduce((a, k) => a + k.weight, 0)) * 100);
   const stopped = path.find((x) => x.cut < 1);
+  const stoppedByOutfit = !!stopped && path.length <= nGear;
+  const severed = !!Z.severs && !stabbing && !stopped && path.length === layers.length;
   const msg = s.destroyed && events.some((e) => e.type === "snap") ? "The blade broke in the dummy."
-    : `${attack === "stab" ? "Stabbed" : attack === "chop" ? "Chopped" : "Slashed"} ${Z.name.toLowerCase()} ${Math.round(depth)} mm deep${stopped ? `, stopped in the ${stopped.name}` : ", all the way through"}.`;
+    : stoppedByOutfit ? `The ${stopped!.name} stopped it. No mark on the gel.`
+    : `${ATTACK_PAST[attack]} ${Z.name.toLowerCase()} ${Math.round(depth)} mm deep${stopped ? `, stopped in the ${stopped.name}` : severed ? " and took it clean off" : ", all the way through"}.`;
   ev(1, depth > 5 ? "cut" : "stall", msg);
   if (pockets.length) ev(1, "info", `Opened ${pockets.map((k) => k.name).join(", ")}.`);
   else ev(1, "info", "No blood pockets reached.");
@@ -619,5 +671,5 @@ export function strikeDummy(s: Session, attack: DummyAttack, zone: DummyZone, po
     score: s.destroyed ? 0 : lethality,
   };
   s.history.push(report);
-  return { attack, zone, power, energyJ, depthMm: depth, path, pockets, boneHit, boneThrough, lethality, report };
+  return { attack, zone, power, energyJ, depthMm: depth, path, pockets, boneHit, boneThrough, outfit, stoppedByOutfit, severed, bleed, lethality, report };
 }

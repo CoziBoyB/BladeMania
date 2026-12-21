@@ -23,3 +23,20 @@ test("gel dummy is deterministic", () => {
   assert.equal(a.depthMm, b.depthMm);
   assert.deepEqual(a.pockets.map((p) => p.id), b.pockets.map((p) => p.id));
 });
+
+const dressed = (bt, attack, zone, outfit) => E.strikeDummy(E.startSession(E.textbookBlade(["5160"], "mono", bt), "dummy"), attack, zone, 1, outfit);
+
+test("gel dummy: every attack works on every zone and outfit", () => {
+  for (const a of ["slash", "chop", "stab", "draw", "lunge", "twist"]) for (const z of Object.keys(E.DUMMY_ZONES)) for (const o of Object.keys(E.DUMMY_OUTFITS)) {
+    const k = dressed("arming", a, z, o);
+    assert.ok(Number.isFinite(k.depthMm) && Number.isFinite(k.bleed), `${a} ${z} ${o}`);
+  }
+});
+
+test("gel dummy: armour protects, lunges go deeper, a big axe takes a limb and a pocket knife doesn't", () => {
+  assert.ok(dressed("arming", "slash", "chest", "mail").depthMm < dressed("arming", "slash", "chest", "bare").depthMm);
+  assert.equal(dressed("edc", "slash", "belly", "mail").stoppedByOutfit, true);
+  assert.ok(dressed("dagger", "lunge", "thigh", "bare").depthMm > dressed("dagger", "stab", "thigh", "bare").depthMm);
+  assert.equal(dressed("felling-axe", "chop", "forearm", "bare").severed, true);
+  assert.equal(dressed("edc", "chop", "thigh", "bare").severed, false);
+});

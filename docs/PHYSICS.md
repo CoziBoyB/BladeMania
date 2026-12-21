@@ -215,12 +215,30 @@ Layer depths are G, shaped on adult anatomy. Lethality = 100·min(1, Σ weights 
 - **Cost to cut** per mm of a layer: `gc·1000·engaged·1e-6·sharpF·wedgeF` J, with engaged = min(0.6L, 140 mm) for slash, min(0.4L, 90 mm) for chop. Sharpness and wedge factors are the same as `cutOnce`.
 - **Stab resistance**: skin 25/pf N (skin puncture ~23–25 N with a sharp point, C), gel (20 + 1.5·min(width, 60))/pf N, bone 3000/pf N (skull fracture ~2 kN, C; raised for a blade edge, G). `pf` = `pointFactor(type)`: 1 needle points, 0.8 most knives, 0.55 sheepsfoot/kukri, 0.15 cleaver/nakiri, 0.1 axes (G). Depth is capped at 0.95 × blade length.
 - **Bone contact** runs one `cutOnce` against the synbone target, so chips, rolls, cracks and snaps happen and reveal defects exactly as on any other test. Gel layers wear the edge through `wearBy`.
+- **More zones (all G, adult anatomy rounded)**: shoulder (skin 2, gel 14, collarbone 11 at 0.65 chance, gel 70), upper arm (2/32/bone 10/34), forearm (2/14/bone 9 at 0.85/26), thigh (2/58/bone 16/62), lower leg (2/5/bone 13/75). Neck and limbs report `severed` when an edge cut passes every layer.
+- **More attacks (G)**: `draw` swings at 0.75× speed but costs 45% less per mm in soft layers (HV < 40) because it saws; `lunge` is a two-handed 90 J stab; `twist` is a stab that also opens pockets within 12 mm of where the point stopped.
+- **Outfits (G)**: leather jacket 2 mm, gambeson 12 mm linen (`linen` target, gc 9), mail 3 mm over 8 mm linen, worn on the torso, arms and legs. Stab resistance in N: leather 900/pf, linen 1400/pf, mail 18000/pf (a mail link costs ~54 J, so a 45 J stab stops and a 90 J lunge gets through). Mail contact runs the normal edge-contact model, so it chips and rolls edges.
+- **Bleed**: each pocket has a `flow` in mL/min, resting physiological blood flow rounded (heart 5000, carotid 400, femoral 350, brachial 100; G for how a cut translates to it). `bleed` is their sum.
 - Deterministic: the session `Rng` state carries through each strike.
 
 ## 8. Blade dimensions (`blades.ts`)
 Axe heads were re-cut to published sizes (C, from maker specs and museum pieces): hatchet 140×80 mm head; felling axe (Dayton) 178 mm head, 121 mm bit, 1.59–1.81 kg; Viking bearded axe 155–190 mm, 110–130 mm edge, 640–800 g; tomahawk 0.45–0.9 kg; Dane axe 280×244 mm, ~966 g; double-bit 2.1–2.4 kg with haft. `spineMm` (cheek thickness) is G, tuned so the 5160 head masses land inside those ranges: hatchet 866 g, felling 1727 g, bearded 747 g, tomahawk 658 g, double-bit 1643 g, Dane 1012 g. Pine-chop scores for the axes moved to 37–47 (previously the bearded axe was over twice its real weight).
 
 The material picker shows each material's melting (solidus) point from `solidusC()`, rounded to 5 °C, so it matches what the forge uses.
+
+## 9. Famous blades (`famous.ts`)
+Ten blades forged through the ordinary steps with a careful smith (skill 1), then set to their recorded or typical size. The first attempt without a planted defect is kept (up to 12). Nothing about a blade's fame touches the physics.
+| Blade | Metal used | Basis |
+|---|---|---|
+| Goujian | tin bronze (12% Sn) | real alloy is bronze, higher tin at the edge (C); 55.6 cm overall, 8.4 cm hilt, 4.6 cm wide (C) |
+| Tutankhamun's dagger | Gibeon meteorite | real blade is meteoric iron, ~11% Ni, 0.6% Co (C); size U |
+| Ulfberht | wootz | high-carbon, low-slag steel up to ~1.2% C (C); crucible origin disputed; size U |
+| Honjō Masamune | 1075 edge, 1045/1060 body, clay | folded tamahagane (C); typical katana size (U), the sword is missing |
+| Bowie's knife | 1095 | size from Rezin Bowie's letter, 9¼ × 1½ in (U); steel G |
+| Excalibur, Durendal, Gram, Vorpal, Harker's kukri | 3V, L6, 1084/15N20, Rex 121, 5160 | fiction: metals and sizes are G |
+
+## 10. Difficulty (`difficulty.ts`)
+Four levels (all G) set smith skill (0.9 / 0.6 / 0.35 / 0.1), hands-on tolerance (1.6 / 1 / 0.65 / 0.4), pace (0.6 / 1 / 1.15 / 1.3), guide zones, number readouts, redo, and a score multiplier (1 / 1.25 / 1.6 / 2). `stepQuality(miss)` is flat to 0.35 of a band, then falls linearly to 0 at 2 bands. Formulas are the same at every level.
 
 ## Known simplifications
 

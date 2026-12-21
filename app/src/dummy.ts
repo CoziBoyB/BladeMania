@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type * as E from "../../src/engine/index.js";
 import skullUrl from "../assets/models/skull.glb";
 
-export type Zone = E.DummyZone;
+export type Zone = "head" | "neck" | "chest" | "belly";
 
 export interface Pocket { id: string; mesh: THREE.Mesh; mat: THREE.MeshPhysicalMaterial; base: THREE.Vector3 }
 

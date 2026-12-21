@@ -8,6 +8,7 @@ import { Stage, vibrate, type BackdropEnv, type BladeView, type LockMode } from 
 import { LEARN, runAction, type ActCtx } from "./actions.js";
 import { drawQuenchChart } from "./chart.js";
 import { ICONS } from "./icons.gen.js";
+import type { Zone as OldZone } from "./dummy.js";
 
 // ---------------------------------------------------------------------------
 // Tiny DOM helpers
@@ -1274,7 +1275,7 @@ const GROUPS: [string, string[]][] = [
   ["Metal & abuse", ["copper", "brass", "nail", "sheet", "mail", "armor", "granite", "spine", "pry", "flex"]],
   ["Lab", ["soak", "teardown"]],
 ];
-const T = { busy: false, feed: [] as string[], why: "" as string, loupe: 50, cat: "Sharpness", zone: "neck" as E.DummyZone, power: 0.8, strike: null as E.DummyStrike | null, strikes: 0 };
+const T = { busy: false, feed: [] as string[], why: "" as string, loupe: 50, cat: "Sharpness", zone: "neck" as OldZone, power: 0.8, strike: null as E.DummyStrike | null, strikes: 0 };
 
 /** Plain names and how-to-avoid notes for each kind of flaw (shown only once a test reveals it). */
 const FLAW: Partial<Record<E.DefectKind, { name: string; fix: string }>> = {
@@ -1375,7 +1376,7 @@ function renderTest() {
   <section class="card"><h3>Results</h3><div id="feed">${T.feed.join("") || `<p class="muted small">Pick a test. Drag the stage to watch from any angle.</p>`}</div></section>`;
 }
 
-const ZONE_NAMES: [E.DummyZone, string][] = [["head", "Head"], ["neck", "Neck"], ["chest", "Chest"], ["belly", "Belly"]];
+const ZONE_NAMES: [OldZone, string][] = [["head", "Head"], ["neck", "Neck"], ["chest", "Chest"], ["belly", "Belly"]];
 const ATTACKS: [E.DummyAttack, string, string, string][] = [["slash", "Slash", "sword-slice", "swipe across"], ["chop", "Chop", "axe-swing", "swipe down"], ["stab", "Stab", "plain-dagger", "tap"]];
 
 /** The gel dummy panel: pick a target and a strike (or swipe the dummy), see how deep it went. */
@@ -1400,7 +1401,7 @@ function dummyHtml(s: E.Session) {
   </section>`;
 }
 
-async function strikeUI(attack: E.DummyAttack, zone: E.DummyZone, power: number, at?: ReturnType<Stage["dummyAim"]>) {
+async function strikeUI(attack: E.DummyAttack, zone: OldZone, power: number, at?: ReturnType<Stage["dummyAim"]>) {
   const s = F.session;
   if (!s || T.busy || s.destroyed) return;
   T.busy = true;
@@ -1498,7 +1499,7 @@ function wireTest() {
       if (T.cat === "Gel dummy") stage.enterDummy(); else if (stage.dummyOn) { stage.exitDummy(); stage.setBlade(currentView(), true); stage.frame(true); }
       renderTest(); buzz(6); return;
     }
-    if (t.dataset.dz) { T.zone = t.dataset.dz as E.DummyZone; renderTest(); buzz(6); return; }
+    if (t.dataset.dz) { T.zone = t.dataset.dz as OldZone; renderTest(); buzz(6); return; }
     if (t.dataset.da === "reset") { stage.resetDummy(); T.strike = null; T.strikes = 0; renderTest(); return; }
     if (t.dataset.da) { if (!stage.dummyOn) stage.enterDummy(); await strikeUI(t.dataset.da as E.DummyAttack, T.zone, T.power); return; }
     if (t.dataset.t === "whole") { stage.clearMarkers(); stage.frame(true); return; }

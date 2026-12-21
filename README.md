@@ -20,7 +20,29 @@ npm run playground       # rebuilds playground/index.html
 node scripts/scenario.mjs   # good vs sloppy forging, run through the test grounds
 ```
 
-## Mobile app (Android)
+## BladeMania 2 (Godot app)
+
+`godot/` is the current mobile app, rebuilt in Godot 4.7.2. It runs the same physics: `tools/ts2gd.mjs` translates `src/engine/` to `godot/engine/eng.gd`, and `tools/parity.sh` checks both versions give the same numbers. Never edit `eng.gd` or `scripts/data.gd` by hand. `data.gd` comes from `node tools/gen_data.mjs`.
+
+- **Forge**: every step is its own hands-on 3D scene, from scrubbing to sharpening, with the handle fitted after heat treatment.
+- **Difficulty**: Apprentice, Journeyman, Master and Legend change target widths, guides, redos and reputation. Pick it at the top of the screen.
+- **Test**: 29 tests to swipe through. "Why?" explains the result, and flaws are ringed on the blade.
+- **Gel dummy**: six attacks, four outfits, bones, blood pockets and an X-ray view.
+- **Vault**: ten famous blades from history, myth and public-domain stories with their metals, plus the blades you forged.
+- **Lab** and **Book**: steel combos, the crucible, an alloy designer, records and credits.
+- **Inspect**: a full-screen 360° view with preset angles and lights.
+- **Settings**: display, picture quality, sound and play options.
+
+```bash
+godot --path godot                     # play on a computer
+tools/parity.sh                        # TypeScript and GDScript engines agree
+godot --headless --path godot res://tests/run_app.tscn -- - design,vault,lab   # scripted tour
+ANDROID_SDK=~/Android/Sdk tools/build-godot-apk.sh   # signed BladeMania2.apk (needs the 4.7.2 export templates)
+```
+
+Assets and licences are listed in `godot/CREDITS.md` and in the app under Book → Credits.
+
+## Version 1 mobile app (Android, WebView)
 
 `app/` is a touch-first game that runs on the engine, and `android/` wraps it as an offline APK (a WebView with no network permission).
 

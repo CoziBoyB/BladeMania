@@ -49,7 +49,8 @@ func finished_blade(type := "bowie") -> void:
 	app.pages.forge.quick()
 func tour() -> void:
 	await bot.frames(3)
-	if on("welcome") and not Game.seen.is_empty() and sheet(): await shot("welcome"); await close()
+	if on("welcome"):
+		app._welcome(); await shot("welcome"); await close()
 	if on("design"): await shot("design")
 	if on("design2"): app.scroll.scroll_vertical = 420; await shot("design2"); app.scroll.scroll_vertical = 900; await shot("design3", 0.3)
 	if on("shape"): press("Shape"); await shot("shape"); await close()
@@ -86,7 +87,7 @@ func tour() -> void:
 		app.go("test")
 		app.pages.test.done("oak", Eng.runTest(Game.session, "oak"), "")
 		await shot("test_after")
-		app.pages.test.done("spine", Eng.runTest(Game.session, "spine"), "why")
+		app.pages.test.done("teardown", Eng.runTest(Game.session, "teardown"), "why")
 		await shot("why"); await close()
 		app.inspect(Game.look(), app.pages.test.info()); await shot("inspect_start", 0.5); await shot("inspect_flaw0", 3.0)
 		if not app.scene.info.flaws.is_empty(): app.scene._flaw(0); await shot("inspect_flaw", 1.5)

@@ -6,7 +6,7 @@ extends Node3D
 const S := 10.0
 const MAXW := 10
 const ORG := {brain = "#d9a3a0", lungL = "#c96f74", lungR = "#c96f74", heart = "#8f1417", liver = "#5b1a14", stomach = "#c98a6a", kidneyL = "#6e211c", kidneyR = "#6e211c", gut = "#c78478", windpipe = "#e6d3c4"}
-const VIEWS := {"upper": [Vector3(0, 13.6, 0), -5.0, 19.0], "whole": [Vector3(0, 9.4, 0), -6.0, 34.0], "head": [Vector3(0, 17.2, 0), -4.0, 8.5], "neck": [Vector3(0, 15.6, 0), -4.0, 7.5], "chest": [Vector3(0, 13.4, 0), -6.0, 9.5], "belly": [Vector3(0, 11.0, 0), -6.0, 8.5], "arms": [Vector3(2.4, 12.6, 0), -6.0, 9.5], "legs": [Vector3(0, 5.6, 0), -8.0, 13.0]}
+const VIEWS := {"upper": [Vector3(0, 14.5, 0), -5.0, 20.0], "whole": [Vector3(0, 9.4, 0), -6.0, 34.0], "head": [Vector3(0, 17.2, 0), -4.0, 8.5], "neck": [Vector3(0, 15.6, 0), -4.0, 7.5], "chest": [Vector3(0, 13.4, 0), -6.0, 9.5], "belly": [Vector3(0, 11.0, 0), -6.0, 8.5], "arms": [Vector3(2.4, 12.6, 0), -6.0, 9.5], "legs": [Vector3(0, 5.6, 0), -8.0, 13.0]}
 
 var body: Node3D
 var parts := {} # name → MeshInstance3D

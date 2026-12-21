@@ -147,7 +147,7 @@ func reset() -> void: last = null
 func why() -> void:
 	var s: Dictionary = Game.session
 	var r: Dictionary = last
-	var sh := Sheet.open(app.root, "Why it broke" if r.destroyed else ("What went wrong" if r.score < 70 else "What the test found"), "magnifying-glass", 0.84)
+	var sh := Sheet.open(app.root, "What was inside" if r.testId == "teardown" else "Why it broke" if r.destroyed else ("What went wrong" if r.score < 70 else "What the test found"), "magnifying-glass", 0.84)
 	var n := func(t: String) -> int: return r.events.filter(func(e): return e.type == t).size()
 	sh.body.add_child(UI.label(r.verdict, 18))
 	var hp := []
